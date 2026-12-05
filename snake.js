@@ -115,7 +115,11 @@ document.querySelector("#refresh").addEventListener("click", (e) => {
 })
 
 function generatePellet() {
-    return pointFromSpherical(Math.random() * Math.PI * 2, Math.random() * Math.PI);
+    // Sample z = cos(phi) uniformly. Sampling phi uniformly bunches pellets at the poles.
+    var z = Math.random() * 2 - 1;
+    var pellet = pointFromSpherical(Math.random() * Math.PI * 2, Math.acos(z));
+    normalizePoint(pellet);
+    return pellet;
 }
 
 function updatePelletCountDisplay() {
@@ -146,6 +150,15 @@ function copyPoint(src, dest) {
     dest.y = src.y;
     dest.z = src.z;
     return dest;
+}
+
+// Rotations are reapplied every frame, and rounding error walks points off the unit sphere.
+function normalizePoint(pt) {
+    var len = Math.sqrt(pt.x * pt.x + pt.y * pt.y + pt.z * pt.z);
+    if (len === 0) return;
+    pt.x /= len;
+    pt.y /= len;
+    pt.z /= len;
 }
 
 function addSnakeNode() {
@@ -320,6 +333,7 @@ function rotateZ(a, pt) {
             y = inPoints[i].y;
         inPoints[i].x = cosA * x - sinA * y;
         inPoints[i].y = sinA * x + cosA * y;
+        normalizePoint(inPoints[i]);
     }
 }
 
@@ -337,6 +351,7 @@ function rotateY(a, pt) {
             z = inPoints[i].z;
         inPoints[i].x = cosA * x + sinA * z;
         inPoints[i].z = - sinA * x + cosA * z;
+        normalizePoint(inPoints[i]);
     }
 }
 
