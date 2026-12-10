@@ -1,0 +1,32 @@
+# SnakeSim Backlog
+Updated: 2026-12-05
+## To Do
+- [S] Delete the two old codex branches and the unused leaderboard/ PHP folder (deletion needs Commander yes) (source: Brief.md)
+- [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
+- [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
+- [S] Point Brief.md at this backlog instead of the deleted Open-Questions file (source: scan run 2026-12-05)
+## In Progress
+## Blocked by Open Questions
+- [S] Q15: Keep the repo public, or move the work to a new private repo? (GitHub will not make a fork private.) Blocks hosting and what can go in the repo (source: Brief.md)
+- [M] Q3: How big is "massively scaled up"? Blocks Phase 1 scale (source: Brief.md)
+- [M] Q4: What does the sphere hold (a galaxy of systems, or planets in the volume)? Blocks Phase 2 layout (source: Brief.md)
+- [M] Q5: How deep are colonies (a claim, or a MoO2-style economy)? Blocks Phase 4 (source: Brief.md)
+- [M] Q6: Combat style (tactical screen, automatic, or another turn-based form)? Blocks Phase 3 (source: Brief.md)
+- [M] Q7: Ship handling (constant speed vs thrust and drift; fixed ship vs design)? Blocks Phase 1 flight (source: Brief.md)
+- [S] Q8: Is there tech and research? Blocks Phase 5 (source: Brief.md)
+- [S] Q9: Aliens: only enemies, or factions with trade and diplomacy? Blocks Phase 3 (source: Brief.md)
+- [S] Q10: What is kept from Snake (tail, pellets, growth, self-collision)? Blocks Phase 1 (source: Brief.md)
+- [S] Q11: What does winning look like? Blocks later goals (source: Brief.md)
+- [M] Q12: Tech stack: stay with plain JavaScript and canvas, or move to WebGL or a library? Blocks future builds (source: Brief.md)
+- [S] Q13: Platforms: browser only, or keep phone controls? Blocks UI (source: Brief.md)
+- [S] Q14: Add a leaderboard of our own later? Blocks Phase 6 (source: Brief.md)
+- [S] Q16: Art, names, and lore: stand alone, or link to RetroStellar or the story projects? Blocks content (source: Brief.md)
+- [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
+- [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
+## Recently Done (last 10)
+- [S] Re-normalized unit vectors and fixed pole-bunching in pellet placement (commit 872e5fd) (source: Code-Notes.md)
+- [S] Added a project README note, crediting upstream and keeping the MIT notice (commit a288a6a) (source: Roadmap.md)
+- [S] Fixed leftover merge-conflict markers at the end of index.html (commit 8b04638) (source: Brief.md)
+- [S] Updated Roadmap.md and Spec.md: marked analytics removal done and pointed Open-Questions references to this backlog (source: Roadmap.md)
+- [S] Refreshed Code-Notes.md to master a5e2ea7 and dropped Open-Questions references (source: Code-Notes.md)
+- [S] Removed inherited analytics, reCAPTCHA, and server leaderboard calls (commit a5e2ea7) (source: Brief.md)
