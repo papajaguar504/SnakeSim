@@ -12,7 +12,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | 17 | Faster than light | Warp only (approved, below). Normal flight and cruise are now slower than light: 2 % and 10 %. |
 | 18 | Flight model | The ship slows when you let go, has a top speed, and in cruise goes where the nose points. In real space it would coast. |
 | 19 | No gravity on the ship | Orbits and station keeping are flown by the autopilot under power. |
-| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 200 x faster than real gravity would (never over 200 units/s), so it can be seen. |
+| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 50 x faster than real gravity would (never over 200 units/s), so it can be seen. |
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
 | 22 | Star colours and lighting | Star colours are game choices and all stars light planets equally strongly. |
 
