@@ -2,7 +2,7 @@
 Updated: 2026-12-12
 
 ## Now (next up, in order)
-- [M] Planet types: draft the table (type, where it forms per star type, size, moon count, moon composition) for the Commander to mark up. Concept only (source: Commander)
+- [M] Planet types: draft table in Planet-Types.md, waiting for the Commander's markup. Concept only (source: Commander)
 - [L] System generator rework, before any saves exist: everything follows the star type using real physics (planet types, distances, speeds), wider spacing, moons per the rule in System-Concepts.md; keep orbit rings clear of neighbouring orbits. Changes the frozen golden test (source: Commander)
 
 ## Next
