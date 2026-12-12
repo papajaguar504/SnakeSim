@@ -8,13 +8,14 @@ export function createControls(canvas, pad) {
   const keys = new Set();
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
-  let wantReset = false, wantStop = false, wantWarp = 0, wantTarget = [], wantPick = null, downX = 0, downY = 0;
+  let wantReset = false, wantStop = false, wantWarp = 0, wantGo = false, wantTarget = [], wantPick = null, downX = 0, downY = 0;
 
   addEventListener('keydown', (e) => {
     const k = norm(e.key);
     if (k === 'Home') { wantReset = true; e.preventDefault(); return; }
     if (k === 'x') { wantStop = true; return; }
     if (k === 't') { wantTarget.push('cycle'); return; }
+    if (k === 'g') { wantGo = true; return; }
     if (k === 'Escape') { wantTarget.push('clear'); return; }
     if (k === '.') { wantWarp = 1; return; }
     if (k === ',') { wantWarp = -1; return; }
@@ -76,8 +77,8 @@ export function createControls(canvas, pad) {
     },
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
     takeCommands() {
-      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick };
-      wantReset = wantStop = false; wantWarp = 0; wantTarget = []; wantPick = null;
+      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick, go: wantGo };
+      wantReset = wantStop = false; wantWarp = 0; wantTarget = []; wantPick = null; wantGo = false;
       return c;
     },
   };

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { rng, deriveSeed } from '../core/rng.js';
 
@@ -255,4 +255,91 @@ test('after hitting a body the ship has no speed left pointing into it', () => {
   const s = sim.ship, d = Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z);
   const into = (s.vx * (body.x - s.x) + s.vy * (body.y - s.y) + s.vz * (body.z - s.z)) / d;
   assert.ok(into < 1, `speed into the body ${into}`);
+});
+
+// ---- fly-to autopilot ----
+const IDLE = emptyInput();
+// Engage fly-to on body `id` from the home spawn (or a given pose) and run until it finishes or time runs out.
+function flyTo(id, { pose, seconds = 400, seed = 1234 } = {}) {
+  const sim = createSim(seed);
+  if (pose) resetShip(sim, pose);
+  setTarget(sim, id);
+  assert.equal(engageAutopilot(sim), true);
+  let closest = Infinity, t = 0;
+  for (; t < seconds && sim.autopilot; t += C.STEP) {
+    step(sim, IDLE, C.STEP);
+    closest = Math.min(closest, targetInfo(sim).range);
+  }
+  return { sim, closest, seconds: t };
+}
+const stopGap = (sim) => Math.max(C.AP_STOP_MIN, targetInfo(sim).body.radius * C.AP_STOP_FRAC);
+
+test('fly-to needs a target', () => {
+  const sim = createSim(1);
+  assert.equal(engageAutopilot(sim), false);
+  assert.equal(sim.autopilot, null);
+});
+
+test('fly-to from the spawn arrives near the planet, stops there, and never touches it', () => {
+  const { sim, closest, seconds } = flyTo(1);
+  assert.equal(sim.autopilot, null, `still running after ${seconds}s`);
+  const gap = stopGap(sim);
+  assert.ok(closest >= gap - 5, `got within ${closest}, wanted to stop at ${gap}`);
+  for (let i = 0; i < 600; i++) step(sim, IDLE, C.STEP);   // coast to rest
+  const r = targetInfo(sim).range;
+  assert.ok(r > gap - 60 && r < gap + 150, `settled at ${r}, wanted about ${gap}`);
+  assert.ok(speedOf(sim) < 15, `speed ${speedOf(sim)}`);
+});
+
+test('fly-to crosses the whole system to the outermost planet and stops short of it', () => {
+  const sim0 = createSim(1234), outer = sim0.world.bodies.length - 1;
+  const { sim, closest, seconds } = flyTo(outer, { seconds: 600 });
+  assert.equal(sim.autopilot, null, `still running after ${seconds}s`);
+  assert.ok(closest >= stopGap(sim) - 5, `closest ${closest}`);
+  assert.ok(seconds < 300, `took ${seconds}s`);
+});
+
+test('fly-to the star stops well outside it', () => {
+  const { sim, closest } = flyTo(0, { pose: { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 } });
+  assert.equal(sim.autopilot, null);
+  assert.ok(closest >= stopGap(sim) - 5 && closest > 1000, `closest ${closest}`);
+});
+
+test('fly-to turns around first when the target is behind', () => {
+  const sim0 = createSim(1234), p = sim0.world.bodies[1];
+  const { sim, closest } = flyTo(1, { pose: { x: p.x, y: p.y + 6000, z: p.z, yaw: 0, pitch: 0 } });   // above the planet, facing -Z
+  assert.equal(sim.autopilot, null);
+  assert.ok(closest >= stopGap(sim) - 5);
+});
+
+test('any manual flying input cancels fly-to, but boost and looking around do not', () => {
+  for (const key of ['thrust', 'reverse', 'side', 'turn', 'pitch', 'cruise', 'steering']) {
+    const sim = createSim(1234); setTarget(sim, 1); engageAutopilot(sim);
+    step(sim, { ...emptyInput(), [key]: key === 'side' || key === 'turn' || key === 'pitch' ? 1 : true }, C.STEP);
+    assert.equal(sim.autopilot, null, `${key} should cancel`);
+  }
+  const sim = createSim(1234); setTarget(sim, 1); engageAutopilot(sim);
+  step(sim, { ...emptyInput(), boost: true }, C.STEP);
+  assert.ok(sim.autopilot, 'boost alone keeps it running');
+});
+
+test('changing or clearing the target, stopping, or resetting cancels fly-to', () => {
+  const make = () => { const s = createSim(1234); setTarget(s, 1); engageAutopilot(s); return s; };
+  let s = make(); cycleTarget(s); step(s, IDLE, C.STEP); assert.equal(s.autopilot, null);
+  s = make(); setTarget(s, null); step(s, IDLE, C.STEP); assert.equal(s.autopilot, null);
+  s = make(); stopShip(s); assert.equal(s.autopilot, null);
+  s = make(); resetShip(s); assert.equal(s.autopilot, null);
+});
+
+test('fly-to is deterministic', () => {
+  const a = flyTo(2, { seconds: 120 }).sim.ship, b = flyTo(2, { seconds: 120 }).sim.ship;
+  assert.deepEqual(a, b);
+});
+
+test('fly-to already inside its stopping range just finishes', () => {
+  const sim = createSim(1234); setTarget(sim, 1); engageAutopilot(sim);
+  const b = sim.world.bodies[1];
+  resetShip(sim, { x: b.x + b.radius + 100, y: b.y, z: b.z, yaw: 0, pitch: 0 }); engageAutopilot(sim);
+  step(sim, IDLE, C.STEP);
+  assert.equal(sim.autopilot, null);
 });

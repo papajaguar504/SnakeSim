@@ -2,6 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies } from './world.js';
+import { autopilotControl } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -10,6 +11,7 @@ export function createSim(seed, cfg = CONFIG) {
     seed, cfg,
     t: 0,                         // ship time in seconds (never warped)
     target: null,                 // id of the selected body (0 = star), or null
+    autopilot: null,              // { target } while flying to a body on its own, else null
     worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
     clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
@@ -27,6 +29,7 @@ export function resetShip(sim, pose) {
     const ux = p.x / d, uy = p.y / d, uz = p.z / d, gap = sim.cfg.SPAWN_GAP;
     pose = { x: p.x - ux * gap, y: p.y - uy * gap + 300, z: p.z - uz * gap, yaw: Math.atan2(-ux, -uz), pitch: Math.asin(uy) * 0.5 };
   }
+  sim.autopilot = null;
   Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, vx: 0, vy: 0, vz: 0, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
 }
@@ -58,7 +61,17 @@ export function changeWarp(sim, dir) {
   sim.clock.scale = L[Math.max(0, Math.min(L.length - 1, i + dir))];
 }
 
-export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; }
+export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim.autopilot = null; }
+
+// Start flying to the selected body. Returns false if nothing is selected.
+export function engageAutopilot(sim) {
+  if (sim.target === null) return false;
+  sim.autopilot = { target: sim.target };
+  return true;
+}
+
+// Any real flying input takes the controls back. Boost is a modifier, so it does not count.
+const isManual = (i) => i.thrust || i.reverse || i.side || i.turn || i.pitch || i.cruise || i.steering || i.steerYaw || i.steerPitch;
 
 // Direction vectors for a heading. yaw turns about world up, pitch tips the nose.
 export function heading(yaw, pitch) {
@@ -81,8 +94,18 @@ export function emptyInput() {
   };
 }
 
-export function step(sim, input, dt = sim.cfg.STEP) {
+export function step(sim, realInput, dt = sim.cfg.STEP) {
   const c = sim.cfg, s = sim.ship, p = sim.prev;
+  let input = realInput;
+  if (sim.autopilot) {
+    const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
+    if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
+    else {
+      const ap = autopilotControl(s, body, c);
+      if (ap.arrived) sim.autopilot = null;
+      else input = { ...realInput, ...ap.input };
+    }
+  }
   p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.pitch = s.pitch;
   const ease = (rate) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
 

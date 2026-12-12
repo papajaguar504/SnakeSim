@@ -134,3 +134,13 @@ test('a right-mouse release the page never saw cannot leave steering stuck (A/D 
   t.key('w'); t.key('d'); t.fly(1);
   assert.ok(Math.abs(t.sim.ship.yaw) > 0.2);
 });
+
+test('G engages fly-to on the selected target, and any flying key then cancels it', async () => {
+  const t = await setup();
+  t.key('g'); assert.equal(t.controls.takeCommands().go, true);
+  assert.equal(t.controls.takeCommands().go, false, 'one press is one command');
+  const { setTarget, engageAutopilot } = await import('../core/sim.js');
+  setTarget(t.sim, 1); engageAutopilot(t.sim);
+  t.fly(0.5); assert.ok(t.sim.autopilot, 'runs with hands off');
+  t.key('w'); t.fly(0.1); assert.equal(t.sim.autopilot, null, 'W takes the controls back');
+});
