@@ -23,7 +23,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
-- [S] Prototype navigation reworked 2026-12-11: WASD thrust and turn with smoothing, drag to look, glide on release, slide along the edge of space (source: Commander)
+- [S] Prototype navigation reworked 2026-12-11: W/S thrust and reverse, A/D strafe, arrows and drag to turn and look, all with smoothing, glide on release, slide along the edge of space (source: Commander)
 - [S] Turn model decided 2026-12-11: MVP moves the ship a fixed jump per turn (option A). Variable distance with thrust (option B) is wanted later (source: Commander)
 - [S] Q12 decided 2026-12-11: tech stack is three.js (WebGL) (source: Commander)
 - [S] Q15 decided 2026-12-09: the repo stays public (source: Commander)

@@ -10,7 +10,7 @@
   #hud { position: absolute; left: 10px; top: 10px; line-height: 1.5; pointer-events: none; text-shadow: 0 0 4px #000; }
   #help { position: absolute; left: 10px; bottom: 10px; opacity: .7; pointer-events: none; }
   #reticle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1px solid #66ffcc88; border-radius: 50%; pointer-events: none; }
-  #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px; gap: 8px; }
+  #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; }
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
 </style>
@@ -18,9 +18,12 @@
 <body>
 <div id="hud"></div>
 <div id="reticle"></div>
-<div id="help">W/S: thrust and reverse. A/D: turn. R/F or Up/Down: pitch. Drag: look. Shift: boost. X: stop. Home: reset.</div>
+<div id="help">W/S: thrust and reverse. A/D: strafe. Drag: look. Arrows or R/F: turn and pitch. Shift: boost. X: stop. Home: reset.</div>
 <div id="pad">
+  <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>
+  <button data-k="d">&#9654;<br><small>strafe</small></button>
+  <span></span>
   <button data-k="s">&#9660;<br><small>reverse</small></button>
 </div>
 
@@ -31,6 +34,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const R = 100;            // radius of the playable sphere (scale is undecided, Q3)
 const THRUST = 40;        // forward acceleration, units/s^2
 const REVERSE = 0.5;      // reverse thrust as a share of forward thrust
+const STRAFE = 0.8;       // sideways thrust as a share of forward thrust
 const MAX_SPEED = 30;     // units/s (x1.8 with boost)
 const DRAG = 0.9;         // how fast the ship slows when you let go (higher = stops sooner)
 const TURN_RATE = 1.5;    // radians/s at full key press
@@ -143,14 +147,14 @@ addEventListener('resize', () => {
 
 // ---- Loop ----
 const hud = document.getElementById('hud');
-const fwd = new THREE.Vector3(), up = new THREE.Vector3(), want = new THREE.Vector3();
+const fwd = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), want = new THREE.Vector3();
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
 
   // Turning: key sets a target turn rate, actual rate eases toward it
-  const turnIn = (keys.has('a') || keys.has('ArrowLeft') ? 1 : 0) - (keys.has('d') || keys.has('ArrowRight') ? 1 : 0);
+  const turnIn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
   const pitchIn = (keys.has('r') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('f') || keys.has('ArrowDown') ? 1 : 0);
   yawVel += (turnIn * TURN_RATE - yawVel) * ease(TURN_EASE, dt);
   pitchVel += (pitchIn * TURN_RATE - pitchVel) * ease(TURN_EASE, dt);
@@ -159,11 +163,14 @@ renderer.setAnimationLoop((now) => {
   ship.quaternion.setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
   fwd.set(0, 0, -1).applyQuaternion(ship.quaternion);
   up.set(0, 1, 0).applyQuaternion(ship.quaternion);
+  right.set(1, 0, 0).applyQuaternion(ship.quaternion);
 
-  // Thrust: accelerate along the nose, glide and slow down by drag
+  // Thrust: accelerate along the nose (W/S) or sideways (A/D), glide and slow down by drag
   const boost = keys.has('Shift') ? 1.8 : 1;
   const thrustIn = (keys.has('w') ? 1 : 0) - (keys.has('s') ? REVERSE : 0);
+  const strafeIn = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
   vel.addScaledVector(fwd, thrustIn * THRUST * boost * dt);
+  vel.addScaledVector(right, strafeIn * THRUST * STRAFE * boost * dt);
   vel.multiplyScalar(Math.exp(-DRAG * dt));
   const maxSpeed = MAX_SPEED * boost;
   if (vel.length() > maxSpeed) vel.setLength(maxSpeed);
