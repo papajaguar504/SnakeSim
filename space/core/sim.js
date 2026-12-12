@@ -64,6 +64,7 @@ export function step(sim, input, dt = sim.cfg.STEP) {
   const { fwd, right } = heading(s.yaw, s.pitch);
 
   const boost = input.boost ? c.BOOST : 1;
+  const speedBefore = Math.hypot(s.vx, s.vy, s.vz);
   if (input.cruise) {
     // Cruise: velocity eases toward full speed along the nose, so steering curves the whole path
     const k = ease(c.CRUISE_EASE);
@@ -80,8 +81,11 @@ export function step(sim, input, dt = sim.cfg.STEP) {
     const drag = Math.exp(-c.DRAG * dt);
     s.vx *= drag; s.vy *= drag; s.vz *= drag;
     const sp = Math.hypot(s.vx, s.vy, s.vz), maxSpeed = c.MAX_SPEED * boost;
-    if (sp > maxSpeed) {   // shed excess speed smoothly (this is the drop out of cruise)
-      const k = (maxSpeed + (sp - maxSpeed) * Math.exp(-c.DROPOUT * dt)) / sp;
+    if (sp > maxSpeed) {
+      // Thrust can never push you past the cap (hard clamp). Speed you already carried over the cap, from
+      // cruise or from releasing boost, is shed smoothly instead of snapping.
+      const limit = speedBefore <= maxSpeed ? maxSpeed : Math.min(sp, maxSpeed + (speedBefore - maxSpeed) * Math.exp(-c.DROPOUT * dt));
+      const k = limit / sp;
       s.vx *= k; s.vy *= k; s.vz *= k;
     }
   }

@@ -4,12 +4,12 @@ export const CONFIG = Object.freeze({
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 200000,               // radius of the playable space (placeholder scale, Backlog Q3)
-  THRUST: 40,              // forward acceleration, units/s^2
+  THRUST: 133,             // forward acceleration, units/s^2 (scaled 3.33x with MAX_SPEED so acceleration time is unchanged)
   REVERSE: 0.5,            // reverse thrust as a share of forward thrust
   STRAFE: 0.8,             // sideways thrust as a share of forward thrust
-  MAX_SPEED: 30,           // units/s
+  MAX_SPEED: 100,          // top normal speed, units/s
   BOOST: 1.8,              // Shift multiplier on thrust and top speed
-  CRUISE_SPEED: 3000,      // units/s while cruising
+  CRUISE_SPEED: 2000,      // units/s while cruising
   CRUISE_EASE: 1,          // how fast cruise speed builds
   DROPOUT: 2,              // how fast excess speed is shed after leaving cruise
   DRAG: 0.9,               // how fast the ship slows when you let go

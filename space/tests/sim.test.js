@@ -46,20 +46,18 @@ test('heading vectors are unit length, perpendicular, and match the conventions'
   assert.ok(heading(0.5, 0).fwd.x < 0, 'positive yaw turns left');
 });
 
-test('holding W settles at a steady top speed', () => {
-  // Known quirk, kept on purpose so the feel matches the last playtest: since cruise was added, the speed
-  // limit is a soft pull-back instead of a hard cap, so W alone settles a little above MAX_SPEED (about 34).
+test('holding W tops out at exactly MAX_SPEED', () => {
   const sim = run(createSim(1), 10, { thrust: 1 });
-  assert.ok(speedOf(sim) > 25 && speedOf(sim) < C.MAX_SPEED * 1.3, `speed ${speedOf(sim)}`);
+  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < 1e-6, `speed ${speedOf(sim)}`);
   assert.ok(sim.ship.z < -100, 'moved forward (-Z)');
 });
 
-test('strafe distance matches the closed-form drag model (about 50 units)', () => {
+test('strafe distance matches the closed-form drag model (within 2%)', () => {
   // hold D 1.5 s then coast 2.5 s: x = a/k*(t-(1-e^-kt)/k) + v/k*(1-e^-k*2.5), a=THRUST*STRAFE, k=DRAG
   const sim = createSim(1); run(sim, 1.5, { side: 1 }); run(sim, 2.5);
   const a = C.THRUST * C.STRAFE, k = C.DRAG, t = 1.5, v = a / k * (1 - Math.exp(-k * t));
   const expected = a / k * (t - (1 - Math.exp(-k * t)) / k) + v / k * (1 - Math.exp(-k * 2.5));
-  assert.ok(Math.abs(sim.ship.x - expected) < 1.0, `x ${sim.ship.x} vs ${expected}`);
+  assert.ok(Math.abs(sim.ship.x - expected) < expected * 0.02, `x ${sim.ship.x} vs ${expected}`);   // fixed-step vs continuous maths
   assert.ok(Math.abs(sim.ship.z) < 1e-9 && sim.ship.yaw === 0, 'no forward motion and no turning');
 });
 
@@ -68,12 +66,21 @@ test('W+D without the right mouse turns the ship; with it, strafes', () => {
   assert.ok(turned.ship.yaw < -0.5, `yaw ${turned.ship.yaw}`);
   const strafed = run(createSim(1), 2.5, { thrust: 1, side: 1, steering: true });
   assert.ok(Math.abs(strafed.ship.yaw) < 1e-12, 'heading unchanged');
-  assert.ok(strafed.ship.x > 30, `strafed right, x ${strafed.ship.x}`);
+  assert.ok(strafed.ship.x > 100, `strafed right, x ${strafed.ship.x}`);
+});
+
+test('boost raises the cap, and releasing it eases back down instead of snapping', () => {
+  const sim = run(createSim(1), 10, { thrust: 1, boost: true });
+  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED * C.BOOST) < 1e-6, `boosted ${speedOf(sim)}`);
+  run(sim, 0.1, { thrust: 1 });
+  assert.ok(speedOf(sim) > C.MAX_SPEED * 1.2, 'still above the cap just after release');
+  run(sim, 6, { thrust: 1 });
+  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < 0.5, `settled ${speedOf(sim)}`);
 });
 
 test('D alone strafes and does not turn', () => {
   const sim = run(createSim(1), 2, { side: 1 });
-  assert.ok(sim.ship.x > 20 && sim.ship.yaw === 0);
+  assert.ok(sim.ship.x > 60 && sim.ship.yaw === 0);
 });
 
 test('mouse steering changes heading but not speed', () => {
