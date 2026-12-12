@@ -1,25 +1,39 @@
 // The simulation: pure, deterministic, no three.js and no DOM.
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
-import { createWorld } from './world.js';
+import { createWorld, advanceBodies } from './world.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export function createSim(seed, cfg = CONFIG) {
   const sim = {
     seed, cfg,
-    t: 0,                         // simulation time in seconds
-    clock: { scale: 1 },          // time-warp multiplier (used by the main loop)
+    t: 0,                         // ship time in seconds (never warped)
+    worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
+    clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
     ship: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 },
     prev: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },   // last step's pose, for smooth drawing between steps
   };
+  resetShip(sim);
   return sim;
 }
 
-export function resetShip(sim) {
-  Object.assign(sim.ship, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 });
-  Object.assign(sim.prev, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
+// Put the ship at rest. With no pose it goes to the home spawn: on the star side of the first planet, facing it.
+export function resetShip(sim, pose) {
+  if (!pose) {
+    const p = sim.world.bodies[1], d = Math.hypot(p.x, p.y, p.z) || 1;
+    const ux = p.x / d, uy = p.y / d, uz = p.z / d, gap = sim.cfg.SPAWN_GAP;
+    pose = { x: p.x - ux * gap, y: p.y - uy * gap + 300, z: p.z - uz * gap, yaw: Math.atan2(-ux, -uz), pitch: Math.asin(uy) * 0.5 };
+  }
+  Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, vx: 0, vy: 0, vz: 0, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
+  Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
+}
+
+// Step the world time-warp up (+1) or down (-1) through the configured levels.
+export function changeWarp(sim, dir) {
+  const L = sim.cfg.WARP_LEVELS, i = Math.max(0, L.indexOf(sim.clock.scale));
+  sim.clock.scale = L[Math.max(0, Math.min(L.length - 1, i + dir))];
 }
 
 export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; }
@@ -100,6 +114,8 @@ export function step(sim, input, dt = sim.cfg.STEP) {
     if (out > 0) { s.vx -= out * nx; s.vy -= out * ny; s.vz -= out * nz; }
   }
   sim.t += dt;
+  sim.worldT += dt * sim.clock.scale;
+  advanceBodies(sim.world, sim.worldT);
 }
 
 export function speedOf(sim) { return Math.hypot(sim.ship.vx, sim.ship.vy, sim.ship.vz); }

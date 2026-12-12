@@ -17,6 +17,11 @@ export const CONFIG = Object.freeze({
   TURN_EASE: 7,            // higher = snappier turning
   AD_TURN: 0.4,            // A/D turn rate while thrusting, share of TURN_RATE
   MAX_PITCH: 1.45,         // just under 90 degrees
+  SPAWN_GAP: 6000,         // how far from the first planet the ship starts
+  ORBIT_A0: 40000,         // reference orbit radius for the period rule
+  ORBIT_T0: 3000,          // orbital period (seconds) at ORBIT_A0; period grows as radius^1.5, like Kepler's third law
+  ORBIT_MAX_FRAC: 0.8,     // outermost orbit as a share of R
+  WARP_LEVELS: [1, 10, 100, 1000],   // time-warp multipliers for the world (the ship's own physics never speeds up)
 });
 
 export const VIEW = Object.freeze({

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
+import { orbitPosition } from '../core/system.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -15,10 +16,7 @@ export function createView(sim, parent) {
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, VIEW.CAMERA_FAR);
 
-  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.9));
-  const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
-  sunLight.position.set(1, 0.6, 0.4);
-  scene.add(sunLight);
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.25));   // faint ambient so night sides are not pure black
 
   // Boundary of the space
   scene.add(new THREE.Mesh(
@@ -52,11 +50,26 @@ export function createView(sim, parent) {
   dust.frustumCulled = false;
   scene.add(dust);
 
-  // Bodies: drawn from the world data
+  // Star: a glowing sphere with a soft corona, and the light that shines on everything. Type sets color and brightness.
+  const star = sim.world.system.star;
+  const starMesh = new THREE.Mesh(new THREE.SphereGeometry(star.radius, 32, 20), new THREE.MeshBasicMaterial({ color: star.color }));
+  scene.add(starMesh);
+  scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(star.radius * 1.35, 32, 20),
+    new THREE.MeshBasicMaterial({ color: star.color, transparent: true, opacity: 0.12 + 0.1 * star.lum, blending: THREE.AdditiveBlending, depthWrite: false })
+  ));
+  scene.add(new THREE.PointLight(star.color, 4 * star.lum, 0, 0));   // decay 0: far planets are lit as well as near ones
+
+  // Planets: drawn from the world data, plus a faint ring for each orbit
+  const meshes = new Map();
   for (const b of sim.world.bodies) {
+    if (b.kind !== 'planet') continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 24, 16), new THREE.MeshLambertMaterial({ color: b.color }));
-    m.position.set(b.x, b.y, b.z);
     scene.add(m);
+    meshes.set(b, m);
+    const pts = [], tmp = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < 180; i++) { orbitPosition(b.def, (i / 180) * Math.PI * 2, tmp); pts.push(new THREE.Vector3(tmp.x, tmp.y, tmp.z)); }
+    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x2a5a78, transparent: true, opacity: 0.45 })));
   }
 
   // Ship: a cone pointing along -Z (its forward)
@@ -83,6 +96,7 @@ export function createView(sim, parent) {
     // alpha: how far we are between the previous and current simulation step (0..1)
     render(sim, alpha, dt, look) {
       const s = sim.ship, p = sim.prev;
+      for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
       const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;
       const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;
       ship.position.set(x, y, z);

@@ -2,7 +2,8 @@
 Updated: 2026-12-11
 ## To Do
 - [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
-- [L] Follow the phased plan in Roadmap.md: A foundation (split modules, fixed timestep, tests), B EVE-style navigation (targets, approach/orbit/keep range, align and warp, system map), C one star system on rails, D planet orbit state, E galaxy and star-to-star travel, then a Commander decision gate on the core loop (source: Commander, 2026-12-11)
+- [L] Follow the phased plan in Roadmap.md (re-ordered 2026-12-11): A foundation (done), B one star system with planets on rails and time warp (first piece built), C trimmed navigation (select, fly-to with slowdown, orbit), D planet orbit state, E galaxy and star-to-star travel, then a Commander decision gate on the core loop (source: Commander, 2026-12-11)
+- [M] Phase B next pieces: planet names and types, ellipses, moons, sensible spawn and scale check by flying it (source: Roadmap.md)
 - [S] Delete the two old codex branches and the unused leaderboard/ PHP folder (deletion needs Commander yes) (source: Brief.md)
 - [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
 - [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
@@ -24,6 +25,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [M] Star system built 2026-12-11: star at the centre (type sets colour and brightness), six planets on circular rails, time warp on , and . (world only), HUD readouts, 21 tests. Direction set by Commander: one system loaded at a time, not an EVE clone (source: Commander)
 - [S] Speeds set 2026-12-11: normal top speed 100, cruise 2000, hard cap restored (the old 34 quirk is gone). Thrust scaled 3.33x so acceleration time is unchanged (source: Commander)
 - [M] Roadmap Phase A done 2026-12-11: modules, fixed timestep, sim clock, seeded streams, 13 tests (source: Roadmap.md)
 - [S] Real-time decided 2026-12-11: the game flies in real time. Turns may return later only as a pause-and-plan layer for colonies or combat, if wanted (source: Commander)

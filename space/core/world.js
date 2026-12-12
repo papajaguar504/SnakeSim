@@ -1,15 +1,26 @@
-// What exists in space, as plain data. The renderer draws it; nothing here knows about three.js.
-import { rng, deriveSeed, randInSphere } from './rng.js';
-
-const COLORS = [0xc86a3a, 0x3a8fc8, 0x7ac83a, 0xc8b33a, 0x9a5ac8, 0x3ac8a8, 0xc83a6a, 0x888888];
+// What exists in the current star system, as plain data. The renderer draws it; nothing here knows about three.js.
+import { generateSystem, planetAt } from './system.js';
 
 export function createWorld(seed, cfg) {
-  const rand = rng(deriveSeed(seed, 'planets'));
-  const bodies = [];
-  for (let i = 0; i < COLORS.length; i++) {
-    const radius = 300 + rand() * 600;
-    const p = i === 0 ? { x: 4000, y: 500, z: -15000 } : randInSphere(rand, cfg.R * 0.85);   // body 0 placed close for testing
-    bodies.push({ id: i, kind: 'planet', name: `Planet ${i + 1}`, radius, color: COLORS[i], x: p.x, y: p.y, z: p.z });
+  const system = generateSystem(seed, cfg);
+  const bodies = [{ id: 0, kind: 'star', name: `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } }];
+  for (const p of system.planets) bodies.push({ id: p.id, kind: 'planet', name: p.name, radius: p.radius, color: p.color, def: p, x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
+  const world = { system, bodies };
+  placeBodies(world, 0);
+  return world;
+}
+
+// Move every planet to its position at world time t. Keeps the previous position for smooth drawing.
+export function advanceBodies(world, t) {
+  for (const b of world.bodies) {
+    if (b.kind !== 'planet') continue;
+    b.prev.x = b.x; b.prev.y = b.y; b.prev.z = b.z;
+    planetAt(b.def, t, b);
   }
-  return { bodies };
+}
+
+// Same, but with no interpolation (first placement, or a jump in time).
+export function placeBodies(world, t) {
+  advanceBodies(world, t);
+  for (const b of world.bodies) { b.prev.x = b.x; b.prev.y = b.y; b.prev.z = b.z; }
 }

@@ -8,12 +8,14 @@ export function createControls(canvas, pad) {
   const keys = new Set();
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
-  let wantReset = false, wantStop = false;
+  let wantReset = false, wantStop = false, wantWarp = 0;
 
   addEventListener('keydown', (e) => {
     const k = norm(e.key);
     if (k === 'Home') { wantReset = true; e.preventDefault(); return; }
     if (k === 'x') { wantStop = true; return; }
+    if (k === '.') { wantWarp = 1; return; }
+    if (k === ',') { wantWarp = -1; return; }
     if (HANDLED.includes(k)) { keys.add(k); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => keys.delete(norm(e.key)));
@@ -63,6 +65,6 @@ export function createControls(canvas, pad) {
       return input;
     },
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
-    takeCommands() { const c = { reset: wantReset, stop: wantStop }; wantReset = wantStop = false; return c; },
+    takeCommands() { const c = { reset: wantReset, stop: wantStop, warp: wantWarp }; wantReset = wantStop = false; wantWarp = 0; return c; },
   };
 }

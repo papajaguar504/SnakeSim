@@ -52,22 +52,25 @@ Sizes follow the Backlog tags: S small, M medium, L large.
 Result: `space/` is now modules (`core/`, `render/`, `input/`, `ui/`, `main.js`), a fixed 60 Hz step with interpolated drawing, a sim clock with a time-scale field, a separate seeded stream per subsystem, and 13 `node --test` tests (run `node --test` inside `space/`). In headless Chrome the new build matched the old build's flight to within 1 unit on six scripted manoeuvres. Original plan:
 Split `space/index.html` into modules: `core/` (ship, flight model, clock, config, seeded RNG), `render/`, `input/`, `ui/`. Fixed-step loop with interpolation. Sim clock with time warp. First `node --test` tests: flight is deterministic for a seed and a recorded input list; same seed gives the same sky. Feel must be identical to today, and that is the pass condition.
 
-### Phase B: EVE-style navigation (L). This is the "more basic navigation" step.
-- Targets: click an object or pick it from an overview list. Range, bearing and speed readouts on the HUD.
-- Commands on a target: **Approach**, **Orbit at range** (with a range setting), **Keep at range**, **Stop**. Manual flight cancels the command.
-- **Align and warp to target:** align takes time, warp starts only near full speed, accelerates and then decelerates, and exits at a chosen distance. This replaces the Space-cruise hack.
-- Safety rules: no flying through bodies, auto-drop out of warp at the destination.
-- A system map (top-down, zoomable) and a compass/HUD so you can tell where things are.
-- Test: scripted flights check that Approach arrives, Orbit holds its range, warp lands at the target distance.
+### Phase B: One star system (M). Star first, then trimmed navigation. Re-ordered 2026-12-11
+Why first: the Commander does not want an EVE clone. The game loads ONE star system at a time, with a star at the centre and planets orbiting it. Everything else (targets, travel, planet screens, the galaxy) hangs off that. See the decision note in Backlog.
+- The system is plain data from a seed (`GENERATOR_VERSION` 1): star type (M, K, G, F or A) sets colour, size and brightness; about six planets on circular orbits, tilted a little; period grows as radius to the power 1.5.
+- Planets are on rails: position is a pure function of world time. Time warp (`,` and `.`, x1 / x10 / x100 / x1000) speeds up the world only; the ship's physics never changes.
+- One point light at the star colours and lights everything. Orbit rings are drawn faintly.
+- Tests: same seed same system, 200 seeds all sane, orbit radius holds, planet returns after one period, warp scales world time but not the ship, spawn faces planet 1.
+- Still open inside this phase: ellipses (add once circles are solid), moons, planet names beyond "Planet N".
+- Status: first piece built 2026-12-11 (star, six planets on rails, warp, HUD, 21 tests).
 
-### Phase C: One real star system (M)
-Sun plus planets and moons on Kepler rails from seeded orbital elements, at believable scale (target: about one minute of warp from the sun to the outermost planet). Start with near-circular orbits and add ellipses once the maths is tested. Time warp control. Names, sizes and a few body types.
+### Phase C: Trimmed navigation (M)
+Kept: select a target (click or a short list), range and bearing readouts with target brackets, **fly to target** with automatic slowdown at a set distance, **orbit** at a range.
+Dropped from the old EVE-style plan: keep-at-range, the full overview list, combat commands, align-and-warp timing, a top-down system map unless it turns out to be needed.
+Test: scripted flights check that fly-to arrives and slows at the set distance and orbit holds its range.
 
 ### Phase D: Planet state (M)
 State machine (flying, orbiting, map, paused). Orbital insertion burn: a short scripted burn and approach, then the orbit screen with the planet large and the ship circling. Action menu on that screen with placeholders only. Leaving orbit returns you to space at the planet.
 
 ### Phase E: Galaxy and star-to-star travel (L)
-A seeded galaxy of systems (generator version frozen once saves exist), a galaxy map, and long-range travel: choose a destination, set the course, and the ship auto-travels while you watch a monitoring HUD, with time warp. Needs the decision on what the galaxy holds (Backlog Q4).
+A seeded galaxy of systems (generator version frozen once saves exist), a galaxy map, and long-range travel: choose a destination, set the course, and the ship auto-travels while you watch a monitoring HUD, with time warp. One system is loaded at a time; a galaxy is a list of system records, and arriving rebuilds the scene from the new record behind the cruise tunnel. Open details: where interstellar cruise may start (clear of the star) and what the edge of a system becomes. Needs the decision on what the galaxy holds (Backlog Q4).
 
 ### Decision gate before Phase F: pick the core loop
 Do not build gameplay on top of navigation until the Commander picks one small loop and its first version. EVE's loop is trade, mine and fight. MoO2's is colonise, research and fight. Candidate for a first slice: explore and scan planets, found a colony, earn income, upgrade the ship. Backlog Q4 to Q6 and Q9 are answered here, one at a time.
