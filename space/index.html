@@ -18,7 +18,7 @@
 <body>
 <div id="hud"></div>
 <div id="reticle"></div>
-<div id="help">W/S: thrust and reverse. A/D: strafe. Drag: look. Arrows or R/F: turn and pitch. Shift: boost. X: stop. Home: reset.</div>
+<div id="help">W/S: thrust and reverse. A/D: strafe. Right-drag: steer. Left-drag: look around. Arrows or R/F: turn and pitch. Shift: boost. X: stop. Home: reset.</div>
 <div id="pad">
   <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>
@@ -41,6 +41,7 @@ const TURN_RATE = 1.5;    // radians/s at full key press
 const TURN_EASE = 7;      // higher = snappier turning, lower = floatier
 const LOOK_SENS = 0.005;  // radians per pixel of drag
 const MAX_PITCH = 1.45;   // just under 90 degrees
+const RECENTER = 3;       // how fast the free-look camera eases back behind the ship on release (0 = stays where you left it)
 
 // ---- Seeded random so the sky is the same every load ----
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -93,12 +94,14 @@ scene.add(ship);
 
 // ---- Flight state ----
 let yaw = 0, pitch = 0, yawVel = 0, pitchVel = 0;
+let camYaw = 0, camPitch = 0;   // free-look offset of the camera around the ship (does not change heading)
 const vel = new THREE.Vector3();
 const camPos = new THREE.Vector3();
 let camInit = false;
 function reset() {
   ship.position.set(0, 0, 0);
   yaw = pitch = yawVel = pitchVel = 0;
+  camYaw = camPitch = 0;
   vel.set(0, 0, 0);
   camInit = false;
 }
@@ -116,17 +119,33 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(norm(e.key)));
 addEventListener('blur', () => keys.clear());
 
-// Drag to look (mouse or touch)
-let dragging = false, lastX = 0, lastY = 0;
+// Mouse: right-drag steers the ship, left-drag orbits the camera around it (heading unchanged).
+// Touch has no right button, so a finger drag steers.
+let dragMode = null, lastX = 0, lastY = 0;
 const dom = renderer.domElement;
-dom.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; dom.setPointerCapture(e.pointerId); dom.style.cursor = 'grabbing'; });
+dom.addEventListener('contextmenu', (e) => e.preventDefault());
+dom.addEventListener('pointerdown', (e) => {
+  if (dragMode) return;
+  dragMode = (e.pointerType === 'mouse' && e.button === 0) ? 'look' : 'steer';
+  lastX = e.clientX; lastY = e.clientY;
+  dom.setPointerCapture(e.pointerId); dom.style.cursor = 'grabbing';
+});
 dom.addEventListener('pointermove', (e) => {
-  if (!dragging) return;
-  yaw -= (e.clientX - lastX) * LOOK_SENS;
-  pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch - (e.clientY - lastY) * LOOK_SENS));
+  if (!dragMode) return;
+  const dx = (e.clientX - lastX) * LOOK_SENS, dy = (e.clientY - lastY) * LOOK_SENS;
+  if (dragMode === 'steer') {
+    yaw -= dx;
+    pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch - dy));
+  } else {
+    camYaw -= dx;
+    camPitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, camPitch - dy));
+  }
   lastX = e.clientX; lastY = e.clientY;
 });
-const stopDrag = () => { dragging = false; dom.style.cursor = 'grab'; };
+const stopDrag = () => {
+  if (dragMode === 'look') camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw));   // shortest way back
+  dragMode = null; dom.style.cursor = 'grab';
+};
 dom.addEventListener('pointerup', stopDrag);
 dom.addEventListener('pointercancel', stopDrag);
 
@@ -147,7 +166,7 @@ addEventListener('resize', () => {
 
 // ---- Loop ----
 const hud = document.getElementById('hud');
-const fwd = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), want = new THREE.Vector3();
+const fwd = new THREE.Vector3(), up = new THREE.Vector3(), right = new THREE.Vector3(), want = new THREE.Vector3(), lookFwd = new THREE.Vector3(), camQ = new THREE.Quaternion();
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
 let last = performance.now();
 renderer.setAnimationLoop((now) => {
@@ -187,12 +206,19 @@ renderer.setAnimationLoop((now) => {
 
   // Chase camera: trails the ship, eases into place, widens FOV with speed
   const speed = vel.length();
-  want.copy(ship.position).addScaledVector(fwd, -(11 + speed * 0.12)).addScaledVector(up, 4);
+  // Free-look: while left-dragging, orbit the camera around the ship; ease back behind it on release
+  if (dragMode !== 'look' && RECENTER > 0) {
+    const k = ease(RECENTER, dt);
+    camYaw -= camYaw * k; camPitch -= camPitch * k;
+  }
+  camQ.setFromEuler(new THREE.Euler(camPitch, camYaw, 0, 'YXZ')).premultiply(ship.quaternion);
+  lookFwd.set(0, 0, -1).applyQuaternion(camQ);
+  want.set(0, 4, 11 + speed * 0.12).applyQuaternion(camQ).add(ship.position);
   if (!camInit) { camPos.copy(want); camInit = true; }
   camPos.lerp(want, ease(6, dt));
   camera.position.copy(camPos);
   camera.up.set(0, 1, 0);
-  camera.lookAt(ship.position.x + fwd.x * 12, ship.position.y + fwd.y * 12, ship.position.z + fwd.z * 12);
+  camera.lookAt(ship.position.x + lookFwd.x * 12, ship.position.y + lookFwd.y * 12, ship.position.z + lookFwd.z * 12);
   const fov = 60 + Math.min(speed / MAX_SPEED, 1.8) * 12;
   if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 
