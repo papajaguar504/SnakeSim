@@ -55,7 +55,7 @@ How deep the colony side goes, and the other open design questions, are in Open-
 
 ## Tech / Tools
 - Today: plain JavaScript, HTML, 2D canvas. The inherited online leaderboard is disabled.
-- Future stack: TBD. See Open-Questions.
+- Future stack: three.js (WebGL), decided 2026-12-11. The current canvas code stays until the three.js prototype replaces it.
 
 ## Next Up
 1. A small prototype of the ship flying through the volume of the scaled-up sphere, with turn-based movement (Roadmap phase 1 is a proposal only). The open sub-questions in Spec 5.1 should be settled, or tried in the prototype.
@@ -65,8 +65,6 @@ How deep the colony side goes, and the other open design questions, are in Open-
 The full list is in [Backlog](Backlog.md). Volume vs surface, and turn-based vs real-time, are decided. The big ones still open:
 - How the volume physics and camera work (the sub-questions under Spec 5.1).
 - How deep is the colony and economy side?
-- Stay with plain JavaScript and canvas, or move to WebGL / a game library?
-- Keep the repo public?
 
 ## Rules
 - Git: commit and push directly to the default branch (master for this repo). No branches or pull requests. Pushing is part of any code order and needs no extra step (Commander's order, 2026-12-04).

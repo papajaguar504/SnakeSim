@@ -63,7 +63,7 @@ Each is open except where a decision is noted. The questions behind them are in 
 - 5.10 Goal and win or lose conditions. TBD.
 - 5.11 What is kept from Snake (tail, pellets, growth, self-collision). TBD.
 - 5.12 Controls and platforms (keyboard, touch, phone). TBD.
-- 5.13 Tech stack (plain JS and canvas, WebGL, a game library, TypeScript). TBD.
+- 5.13 Tech stack: three.js (WebGL). Decided 2026-12-11.
 - 5.14 Saves, hosting, and whether to have a leaderboard of our own later. TBD. The Commander ordered the original author's analytics, reCAPTCHA and server leaderboard calls removed (2026-12-04). Done in commit a5e2ea7.
 - 5.15 Art, names, lore, and any link to the Commander's other universes. TBD.
 
