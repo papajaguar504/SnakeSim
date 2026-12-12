@@ -11,6 +11,7 @@ export function menuItems(body, autopilotActive, cfg = CONFIG) {
   for (const [ring, name, like] of RINGS) {
     items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${Math.round(orbitRange(body, cfg, ring))} up`, key: ring === 'medium' ? 'O' : '' });
   }
+  items.push({ action: 'details', label: 'Details', key: '' });
   if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
   return items;
 }

@@ -7,6 +7,8 @@ Menu items: **Fly to**, **Orbit: Low**, **Orbit: Medium**, **Orbit: High** (each
 
 Keys G (Fly to), O (Orbit, Medium ring) and T (target) stay as keyboard shortcuts and are documented as such in `space/CONTROLS.md` for the game guide. Touch (long-press) is later.
 
+Added 2026-12-12: **Details**, a window about the body (name, type, size, distance in AU, orbital period, temperature, zone).
+
 ## Orbit rings (distance from the body's centre, in body radii)
 Real Earth figures (from memory, standard values; Earth radius 6,371 km):
 

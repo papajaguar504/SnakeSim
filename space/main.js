@@ -5,14 +5,22 @@ import { createView } from './render/view.js';
 import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
 import { createMenu } from './ui/menu.js';
+import { createDetails } from './ui/details.js';
+import { bodyDetails } from './core/science.js';
 
 const SEED = 1234;
 const sim = createSim(SEED);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
 const hud = createHud(document.getElementById('hud'));
+const details = createDetails(document.body);
 const menu = createMenu(document.body, (action, id, ring) => {
   if (action === 'cancel') { cancelAutopilot(sim); return; }
+  if (action === 'details') {   // looking something up never changes the target or the autopilot
+    const body = sim.world.bodies.find((b) => b.id === id);
+    details.show(body.name, bodyDetails(body, sim.world.system, sim.cfg));
+    return;
+  }
   setTarget(sim, id);
   if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });

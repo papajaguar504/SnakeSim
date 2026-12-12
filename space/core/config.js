@@ -23,6 +23,7 @@ export const CONFIG = Object.freeze({
   ORBIT_A0: 40000,         // reference orbit radius for the period rule
   ORBIT_T0: 3000,          // orbital period (seconds) at ORBIT_A0; period grows as radius^1.5, like Kepler's third law. Planets move at roughly 50 to 100 units/s.
   ORBIT_MAX_FRAC: 0.8,     // outermost orbit as a share of R
+  UNITS_PER_AU: 40000,     // what the Details window calls 1 AU. A stand-in until the system rework sets real distances
   AP_STOP_MIN: 500,        // autopilot stops at least this far above a surface
   AP_STOP_FRAC: 0.5,       // ...or this share of the body's radius, whichever is larger
   AP_CRUISE_DIST: 2500,    // autopilot drops out of cruise this far from its stopping point
