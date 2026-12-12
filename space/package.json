@@ -1,0 +1,7 @@
+{
+  "name": "snakesim-space",
+  "private": true,
+  "type": "module",
+  "description": "Space prototype. No dependencies, no build step. Run tests with: node --test",
+  "scripts": { "test": "node --test" }
+}

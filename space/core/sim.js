@@ -1,0 +1,102 @@
+// The simulation: pure, deterministic, no three.js and no DOM.
+// Same seed + same inputs + same number of steps = same result.
+import { CONFIG } from './config.js';
+import { createWorld } from './world.js';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+export function createSim(seed, cfg = CONFIG) {
+  const sim = {
+    seed, cfg,
+    t: 0,                         // simulation time in seconds
+    clock: { scale: 1 },          // time-warp multiplier (used by the main loop)
+    world: createWorld(seed, cfg),
+    ship: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 },
+    prev: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },   // last step's pose, for smooth drawing between steps
+  };
+  return sim;
+}
+
+export function resetShip(sim) {
+  Object.assign(sim.ship, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 });
+  Object.assign(sim.prev, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
+}
+
+export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; }
+
+// Direction vectors for a heading. yaw turns about world up, pitch tips the nose.
+export function heading(yaw, pitch) {
+  const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch);
+  return {
+    fwd:   { x: -cp * sy, y: sp, z: -cp * cy },
+    right: { x: cy,       y: 0,  z: -sy },
+    up:    { x: sp * sy,  y: cp, z: sp * cy },
+  };
+}
+
+export function emptyInput() {
+  return {
+    thrust: 0, reverse: 0,       // W and S, 0 or 1
+    side: 0,                     // A/D axis: D = +1, A = -1
+    turn: 0, pitch: 0,           // arrow keys / R,F axes: left and up = +1
+    cruise: false, boost: false,
+    steering: false,             // right mouse button held
+    steerYaw: 0, steerPitch: 0,  // mouse steering, radians to add this step
+  };
+}
+
+export function step(sim, input, dt = sim.cfg.STEP) {
+  const c = sim.cfg, s = sim.ship, p = sim.prev;
+  p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.pitch = s.pitch;
+  const ease = (rate) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
+
+  // Direct steering (right-drag), then keyboard turning
+  s.yaw += input.steerYaw;
+  s.pitch = clamp(s.pitch + input.steerPitch, -c.MAX_PITCH, c.MAX_PITCH);
+
+  // A/D turn the ship gently while thrusting, unless steering with the mouse; otherwise they strafe
+  const adTurns = (input.thrust || input.cruise) && !input.steering;
+  const turnIn = clamp(input.turn - (adTurns ? input.side * c.AD_TURN : 0), -1, 1);
+  s.yawVel += (turnIn * c.TURN_RATE - s.yawVel) * ease(c.TURN_EASE);
+  s.pitchVel += (input.pitch * c.TURN_RATE - s.pitchVel) * ease(c.TURN_EASE);
+  s.yaw += s.yawVel * dt;
+  s.pitch = clamp(s.pitch + s.pitchVel * dt, -c.MAX_PITCH, c.MAX_PITCH);
+  const { fwd, right } = heading(s.yaw, s.pitch);
+
+  const boost = input.boost ? c.BOOST : 1;
+  if (input.cruise) {
+    // Cruise: velocity eases toward full speed along the nose, so steering curves the whole path
+    const k = ease(c.CRUISE_EASE);
+    s.vx += (fwd.x * c.CRUISE_SPEED - s.vx) * k;
+    s.vy += (fwd.y * c.CRUISE_SPEED - s.vy) * k;
+    s.vz += (fwd.z * c.CRUISE_SPEED - s.vz) * k;
+  } else {
+    const thrustIn = input.thrust - input.reverse * c.REVERSE;
+    const strafeIn = adTurns ? 0 : input.side;
+    const fa = thrustIn * c.THRUST * boost * dt, sa = strafeIn * c.THRUST * c.STRAFE * boost * dt;
+    s.vx += fwd.x * fa + right.x * sa;
+    s.vy += fwd.y * fa + right.y * sa;
+    s.vz += fwd.z * fa + right.z * sa;
+    const drag = Math.exp(-c.DRAG * dt);
+    s.vx *= drag; s.vy *= drag; s.vz *= drag;
+    const sp = Math.hypot(s.vx, s.vy, s.vz), maxSpeed = c.MAX_SPEED * boost;
+    if (sp > maxSpeed) {   // shed excess speed smoothly (this is the drop out of cruise)
+      const k = (maxSpeed + (sp - maxSpeed) * Math.exp(-c.DROPOUT * dt)) / sp;
+      s.vx *= k; s.vy *= k; s.vz *= k;
+    }
+  }
+  s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
+
+  // Edge of space: slide along the boundary instead of leaving
+  const dist = Math.hypot(s.x, s.y, s.z);
+  if (dist > c.R) {
+    const nx = s.x / dist, ny = s.y / dist, nz = s.z / dist;
+    s.x = nx * c.R; s.y = ny * c.R; s.z = nz * c.R;
+    const out = s.vx * nx + s.vy * ny + s.vz * nz;
+    if (out > 0) { s.vx -= out * nx; s.vy -= out * ny; s.vz -= out * nz; }
+  }
+  sim.t += dt;
+}
+
+export function speedOf(sim) { return Math.hypot(sim.ship.vx, sim.ship.vy, sim.ship.vz); }
+export function distFromCenter(sim) { return Math.hypot(sim.ship.x, sim.ship.y, sim.ship.z); }

@@ -1,0 +1,35 @@
+// Wires the pieces together: input -> fixed-step simulation -> drawing and HUD.
+import { CONFIG } from './core/config.js';
+import { createSim, step, resetShip, stopShip } from './core/sim.js';
+import { createView } from './render/view.js';
+import { createControls } from './input/controls.js';
+import { createHud } from './ui/hud.js';
+
+const SEED = 1234;
+const sim = createSim(SEED);
+const view = createView(sim, document.body);
+const controls = createControls(view.dom, document.getElementById('pad'));
+const hud = createHud(document.getElementById('hud'));
+
+let acc = 0, last = performance.now();
+view.renderer.setAnimationLoop((now) => {
+  const frame = Math.min((now - last) / 1000, 0.25); last = now;
+
+  const cmds = controls.takeCommands();
+  if (cmds.reset) { resetShip(sim); view.snap(); }
+  if (cmds.stop) stopShip(sim);
+
+  // Fixed-step simulation: always advances in equal slices, however fast the screen refreshes
+  const input = controls.sample();
+  acc += frame * sim.clock.scale;
+  let n = 0;
+  while (acc >= CONFIG.STEP && n < CONFIG.MAX_STEPS_PER_FRAME) {
+    step(sim, input, CONFIG.STEP);
+    input.steerYaw = input.steerPitch = 0;   // mouse steering is applied once
+    acc -= CONFIG.STEP; n++;
+  }
+  if (n === CONFIG.MAX_STEPS_PER_FRAME) acc = 0;   // too far behind: drop the backlog
+
+  view.render(sim, acc / CONFIG.STEP, frame, controls.takeLook());
+  hud.update(sim, input);
+});

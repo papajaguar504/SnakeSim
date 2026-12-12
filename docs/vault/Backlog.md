@@ -7,6 +7,7 @@ Updated: 2026-12-11
 - [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
 - [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
 - [S] Point Brief.md at this backlog instead of the deleted Open-Questions file (source: scan run 2026-12-05)
+- [S] Top speed quirk: since cruise was added, holding W settles at about 34 instead of the 30 cap because the limit is a soft pull-back. Kept for now so the feel matches playtests. Decide whether to restore a hard cap outside cruise (source: Phase A tests, 2026-12-11)
 ## In Progress
 ## Blocked by Open Questions
 - [M] Q3: How big is "massively scaled up"? Blocks Phase 1 scale (source: Brief.md)
@@ -24,6 +25,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [M] Roadmap Phase A done 2026-12-11: modules, fixed timestep, sim clock, seeded streams, 13 tests (source: Roadmap.md)
 - [S] Real-time decided 2026-12-11: the game flies in real time. Turns may return later only as a pause-and-plan layer for colonies or combat, if wanted (source: Commander)
 - [S] Prototype navigation reworked 2026-12-11: W/S thrust and reverse, A/D strafe, arrows and drag to turn and look, all with smoothing, glide on release, slide along the edge of space (source: Commander)
 - [S] Turn model decided 2026-12-11: MVP moves the ship a fixed jump per turn (option A). Variable distance with thrust (option B) is wanted later (source: Commander)

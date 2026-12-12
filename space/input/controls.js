@@ -1,0 +1,68 @@
+// Turns keyboard, mouse and touch into the simulation's input object. No game logic lives here.
+import { VIEW } from '../core/config.js';
+
+const HANDLED = ['w','a','s','d','r','f',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'];
+const norm = (k) => (k.length === 1 ? k.toLowerCase() : k);
+
+export function createControls(canvas, pad) {
+  const keys = new Set();
+  let dragMode = null, lastX = 0, lastY = 0;
+  let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
+  let wantReset = false, wantStop = false;
+
+  addEventListener('keydown', (e) => {
+    const k = norm(e.key);
+    if (k === 'Home') { wantReset = true; e.preventDefault(); return; }
+    if (k === 'x') { wantStop = true; return; }
+    if (HANDLED.includes(k)) { keys.add(k); e.preventDefault(); }
+  });
+  addEventListener('keyup', (e) => keys.delete(norm(e.key)));
+  addEventListener('blur', () => keys.clear());
+
+  // Mouse: right-drag steers the ship, left-drag orbits the camera. Touch has no right button, so it steers.
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('pointerdown', (e) => {
+    if (dragMode) return;
+    dragMode = (e.pointerType === 'mouse' && e.button === 0) ? 'look' : 'steer';
+    lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const dx = (e.clientX - lastX) * VIEW.LOOK_SENS, dy = (e.clientY - lastY) * VIEW.LOOK_SENS;
+    if (dragMode === 'steer') { steerYaw -= dx; steerPitch -= dy; } else { lookYaw -= dx; lookPitch -= dy; }
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  const stopDrag = () => { dragMode = null; canvas.style.cursor = 'grab'; };
+  canvas.addEventListener('pointerup', stopDrag);
+  canvas.addEventListener('pointercancel', stopDrag);
+
+  // On-screen buttons (hold)
+  pad.querySelectorAll('button').forEach((b) => {
+    const k = b.dataset.k;
+    b.addEventListener('pointerdown', (e) => { keys.add(k); b.classList.add('on'); b.setPointerCapture(e.pointerId); });
+    const up = () => { keys.delete(k); b.classList.remove('on'); };
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+  });
+
+  const axis = (pos, neg) => (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
+  return {
+    // Called once per drawn frame. Steering deltas are consumed here and applied in the first step.
+    sample() {
+      const input = {
+        thrust: keys.has('w') ? 1 : 0, reverse: keys.has('s') ? 1 : 0,
+        side: axis('d', 'a'),
+        turn: axis('ArrowLeft', 'ArrowRight'),
+        pitch: (keys.has('r') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('f') || keys.has('ArrowDown') ? 1 : 0),
+        cruise: keys.has(' '), boost: keys.has('Shift'),
+        steering: dragMode === 'steer',
+        steerYaw, steerPitch,
+      };
+      steerYaw = steerPitch = 0;
+      return input;
+    },
+    takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
+    takeCommands() { const c = { reset: wantReset, stop: wantStop }; wantReset = wantStop = false; return c; },
+  };
+}

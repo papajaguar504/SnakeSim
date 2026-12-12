@@ -1,0 +1,30 @@
+// All tuning numbers live here. Units are arbitrary "units", seconds, and radians.
+// CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
+export const CONFIG = Object.freeze({
+  STEP: 1 / 60,            // fixed simulation step, seconds
+  MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
+  R: 200000,               // radius of the playable space (placeholder scale, Backlog Q3)
+  THRUST: 40,              // forward acceleration, units/s^2
+  REVERSE: 0.5,            // reverse thrust as a share of forward thrust
+  STRAFE: 0.8,             // sideways thrust as a share of forward thrust
+  MAX_SPEED: 30,           // units/s
+  BOOST: 1.8,              // Shift multiplier on thrust and top speed
+  CRUISE_SPEED: 3000,      // units/s while cruising
+  CRUISE_EASE: 1,          // how fast cruise speed builds
+  DROPOUT: 2,              // how fast excess speed is shed after leaving cruise
+  DRAG: 0.9,               // how fast the ship slows when you let go
+  TURN_RATE: 1.5,          // radians/s at full key press
+  TURN_EASE: 7,            // higher = snappier turning
+  AD_TURN: 0.4,            // A/D turn rate while thrusting, share of TURN_RATE
+  MAX_PITCH: 1.45,         // just under 90 degrees
+});
+
+export const VIEW = Object.freeze({
+  LOOK_SENS: 0.005,        // radians per pixel of mouse drag
+  RECENTER: 3,             // free-look camera easing back behind the ship (0 = stays)
+  SKY_RADIUS: 4e5,
+  SKY_STARS: 1500,
+  DUST_COUNT: 700,
+  DUST_CELL: 1200,
+  CAMERA_FAR: 1e6,
+});

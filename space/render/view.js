@@ -1,0 +1,123 @@
+// Everything three.js. Reads the simulation, never changes it.
+import * as THREE from 'three';
+import { VIEW } from '../core/config.js';
+import { rng, deriveSeed, randInSphere } from '../core/rng.js';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+
+export function createView(sim, parent) {
+  const cfg = sim.cfg;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // log depth: near and far objects both render cleanly
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setSize(innerWidth, innerHeight);
+  parent.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, VIEW.CAMERA_FAR);
+
+  scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.9));
+  const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
+  sunLight.position.set(1, 0.6, 0.4);
+  scene.add(sunLight);
+
+  // Boundary of the space
+  scene.add(new THREE.Mesh(
+    new THREE.SphereGeometry(cfg.R, 32, 20),
+    new THREE.MeshBasicMaterial({ color: 0x2266aa, wireframe: true, transparent: true, opacity: 0.12, side: THREE.BackSide })
+  ));
+
+  // Stars: a distant shell that follows the camera, so they never parallax
+  const skyRand = rng(deriveSeed(sim.seed, 'sky'));
+  const starPos = [];
+  for (let i = 0; i < VIEW.SKY_STARS; i++) {
+    const v = randInSphere(skyRand, 1), l = Math.hypot(v.x, v.y, v.z) || 1;
+    starPos.push(v.x / l * VIEW.SKY_RADIUS, v.y / l * VIEW.SKY_RADIUS, v.z / l * VIEW.SKY_RADIUS);
+  }
+  const sky = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3)),
+    new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false })
+  );
+  sky.frustumCulled = false;
+  scene.add(sky);
+
+  // Space dust: a lattice of specks that wraps around the ship, so you can see speed and drift
+  const dustRand = rng(deriveSeed(sim.seed, 'dust'));
+  const dustBase = new Float64Array(VIEW.DUST_COUNT * 3);
+  for (let i = 0; i < dustBase.length; i++) dustBase[i] = dustRand() * VIEW.DUST_CELL;
+  const dustAttr = new THREE.Float32BufferAttribute(new Float32Array(VIEW.DUST_COUNT * 3), 3);
+  const dust = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute('position', dustAttr),
+    new THREE.PointsMaterial({ color: 0x99bbff, size: 1.8, sizeAttenuation: false, transparent: true, opacity: 0.7 })
+  );
+  dust.frustumCulled = false;
+  scene.add(dust);
+
+  // Bodies: drawn from the world data
+  for (const b of sim.world.bodies) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 24, 16), new THREE.MeshLambertMaterial({ color: b.color }));
+    m.position.set(b.x, b.y, b.z);
+    scene.add(m);
+  }
+
+  // Ship: a cone pointing along -Z (its forward)
+  const shipGeo = new THREE.ConeGeometry(0.8, 2.6, 12);
+  shipGeo.rotateX(-Math.PI / 2);
+  const ship = new THREE.Mesh(shipGeo, new THREE.MeshLambertMaterial({ color: 0xff5533 }));
+  scene.add(ship);
+
+  addEventListener('resize', () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  // Camera state (presentation only)
+  let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false;
+  const camRel = new THREE.Vector3();           // camera offset from the ship, so it never lags at high speed
+  const want = new THREE.Vector3(), camQ = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const lookFwd = new THREE.Vector3();
+
+  return {
+    renderer, dom: renderer.domElement,
+    snap() { camInit = false; camYaw = camPitch = 0; },
+    // alpha: how far we are between the previous and current simulation step (0..1)
+    render(sim, alpha, dt, look) {
+      const s = sim.ship, p = sim.prev;
+      const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;
+      const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;
+      ship.position.set(x, y, z);
+      ship.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
+      const speed = Math.hypot(s.vx, s.vy, s.vz);
+
+      // Free-look: left-drag orbits the camera around the ship; it eases back behind on release
+      if (look.active) { camYaw -= look.dyaw; camPitch = clamp(camPitch - look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }
+      else {
+        if (wasLooking) camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw));   // shortest way back
+        if (VIEW.RECENTER > 0) { const k = ease(VIEW.RECENTER, dt); camYaw -= camYaw * k; camPitch -= camPitch * k; }
+      }
+      wasLooking = look.active;
+      camQ.setFromEuler(euler.set(camPitch, camYaw, 0, 'YXZ')).premultiply(ship.quaternion);
+      lookFwd.set(0, 0, -1).applyQuaternion(camQ);
+      want.set(0, 4, 11 + Math.min(speed * 0.12, 40)).applyQuaternion(camQ);
+      if (!camInit) { camRel.copy(want); camInit = true; }
+      camRel.lerp(want, ease(6, dt));
+      camera.position.set(x + camRel.x, y + camRel.y, z + camRel.z);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(x + lookFwd.x * 12, y + lookFwd.y * 12, z + lookFwd.z * 12);
+      const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12;
+      if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
+
+      // Sky follows the camera; dust wraps around the ship
+      sky.position.copy(camera.position);
+      dust.position.set(x, y, z);
+      const da = dustAttr.array, S = VIEW.DUST_CELL;
+      for (let i = 0; i < VIEW.DUST_COUNT; i++) {
+        da[i * 3]     = (((dustBase[i * 3]     - x) % S) + S) % S - S / 2;
+        da[i * 3 + 1] = (((dustBase[i * 3 + 1] - y) % S) + S) % S - S / 2;
+        da[i * 3 + 2] = (((dustBase[i * 3 + 2] - z) % S) + S) % S - S / 2;
+      }
+      dustAttr.needsUpdate = true;
+      renderer.render(scene, camera);
+    },
+  };
+}

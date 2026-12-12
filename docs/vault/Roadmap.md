@@ -20,7 +20,7 @@ Sources are listed at the bottom. "Market-tested" here means these are patterns 
 6. **Fixed timestep, simulation apart from drawing.** The common advice for browser games is a fixed-step simulation (e.g. 60 per second) with rendering separate, which gives determinism, testing and time warp. This is also how your other projects are built (pure Core, seeded, tested).
 7. **Scope kills space games.** Every space-sim postmortem I found says the same thing: build one complete small loop first, and integrate systems as you go instead of building them in isolation. These are mostly blog postmortems of mixed quality, so treat this as common advice, not hard data. It matches your CornerStoreSim vertical-slice rule.
 
-## Where the code stands (space/index.html, 281 lines)
+## Where the code stood before Phase A (space/index.html, 281 lines; this list is history, see Phase A for the fix)
 Good, keep: the flight model and feel, the cruise, free-look camera, camera-relative chase offset, dust and sky for motion cues, seeded RNG, log depth buffer.
 
 Gaps against the research:
@@ -48,7 +48,8 @@ Gaps against the research:
 ## Phases
 Sizes follow the Backlog tags: S small, M medium, L large.
 
-### Phase A: Foundation (M)
+### Phase A: Foundation (M). DONE 2026-12-11
+Result: `space/` is now modules (`core/`, `render/`, `input/`, `ui/`, `main.js`), a fixed 60 Hz step with interpolated drawing, a sim clock with a time-scale field, a separate seeded stream per subsystem, and 13 `node --test` tests (run `node --test` inside `space/`). In headless Chrome the new build matched the old build's flight to within 1 unit on six scripted manoeuvres. Original plan:
 Split `space/index.html` into modules: `core/` (ship, flight model, clock, config, seeded RNG), `render/`, `input/`, `ui/`. Fixed-step loop with interpolation. Sim clock with time warp. First `node --test` tests: flight is deterministic for a seed and a recorded input list; same seed gives the same sky. Feel must be identical to today, and that is the pass condition.
 
 ### Phase B: EVE-style navigation (L). This is the "more basic navigation" step.
