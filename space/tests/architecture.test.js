@@ -45,8 +45,8 @@ test('structure: space/ holds only the agreed folders and files', () => {
   assert.deepEqual(readdirSync(ROOT).sort(), allowed.sort(), 'new or missing top-level entry in space/: if intended, update this list and Code-Notes.md');
 });
 
-test('vendored three.js is untouched (r160, official build)', () => {
-  const sha = createHash('sha256').update(readFileSync(join(ROOT, 'vendor/three.module.js'))).digest('hex');
+test('vendored three.js is untouched (r160, official build; line endings ignored so Windows checkouts pass)', () => {
+  const sha = createHash('sha256').update(readFileSync(join(ROOT, 'vendor/three.module.js'), 'latin1').replace(/\r\n/g, '\n'), 'latin1').digest('hex');
   assert.equal(sha, '76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495');
   assert.ok(existsSync(join(ROOT, 'vendor/three.LICENSE')));
   assert.match(read('index.html'), /"three":\s*"\.\/vendor\/three\.module\.js"/, 'import map must point at the vendored copy');
