@@ -1,7 +1,7 @@
 // Warp: line up, charge, travel, drop out and hold station.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, step, setTarget, engageWarp, targetInfo, emptyInput, speedOf, engageAutopilot, engageOrbit } from '../core/sim.js';
+import { createSim, step, setTarget, engageWarp, targetInfo, emptyInput, speedOf, engageAutopilot, engageOrbit, stopShip, cancelAutopilot } from '../core/sim.js';
 import { stopRange, orbitRange, warpSeconds } from '../core/autopilot.js';
 
 const HOME = createSim(481).world.home;
@@ -48,14 +48,31 @@ test('warp reaches a moon of a far gas giant, and works while time warp speeds u
   }
 });
 
-test('taking the controls during warp drops back to normal speed at once', () => {
-  const sim = start(OUTER);
-  run(sim, 20);
+test('warp is a direct shot: nothing drops the ship out until it arrives', () => {
+  const sim = start(OUTER), plain = start(OUTER);
+  run(sim, 20); run(plain, 20);
   assert.equal(sim.warping, true);
+  stopShip(sim);
+  cancelAutopilot(sim);
+  assert.equal(engageAutopilot(sim), false);
+  assert.equal(engageOrbit(sim), false);
+  assert.equal(engageWarp(sim), false);
+  setTarget(sim, HOME);   // looking at something else is allowed
+  const mash = { ...emptyInput(), thrust: 1, turn: 1, pitch: 1, side: 1, cruise: true };
+  run(sim, 5, mash); run(plain, 5);
+  assert.equal(sim.warping, true);
+  assert.deepEqual(sim.ship, plain.ship, 'the controls moved the ship');
+  arrive(sim);
+  assert.equal(sim.target, OUTER, 'holds station at the body it warped to');
+  checkThere(sim);
+});
+
+test('before the jump starts, the controls still cancel warp', () => {
+  const sim = start(OUTER);
+  run(sim, sim.cfg.STEP);
+  assert.equal(sim.warping, false);
   run(sim, sim.cfg.STEP, { ...emptyInput(), thrust: 1 });
   assert.equal(sim.autopilot, null);
-  assert.equal(sim.warping, false);
-  assert.ok(speedOf(sim) <= sim.cfg.MAX_SPEED + 1, `speed ${speedOf(sim)}`);
 });
 
 test('a short hop does not warp', () => {

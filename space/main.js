@@ -23,6 +23,7 @@ const menu = createMenu(document.body, (action, id, ring) => {
     return;
   }
   if (action === 'align') { engageAlign(sim, id); return; }
+  if (sim.warping) return;   // a menu opened before the jump started
   setTarget(sim, id);
   if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });

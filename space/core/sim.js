@@ -65,15 +65,17 @@ export function changeWarp(sim, dir) {
   sim.clock.scale = L[Math.max(0, Math.min(L.length - 1, i + dir))];
 }
 
-export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim.autopilot = null; }
+// Warp is a direct shot: once travelling, no order, stop or flying input touches it until it drops out by itself.
+// (A technology to drop out early is to be researched later: docs/vault/Backlog.md.)
+export function stopShip(sim) { if (sim.warping) return; sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim.autopilot = null; }
 
 // Hand the controls back to the pilot. The ship keeps its speed and the target stays selected.
-export function cancelAutopilot(sim) { sim.autopilot = null; }
+export function cancelAutopilot(sim) { if (!sim.warping) sim.autopilot = null; }
 
 // Every order to go somewhere: `then` is what to do there ('approach' or 'orbit'). Farther than `warpOver` units
 // from where the ship will end up, it warps most of the way first. Returns false if nothing is selected.
 function engage(sim, then, ring, warpOver) {
-  if (sim.target === null) return false;
+  if (sim.warping || sim.target === null) return false;
   const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
   const ap = sim.autopilot = { target: sim.target, mode: then, arrived: false, ring };
   if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - endRange(b, c, then, ring) > warpOver) {
@@ -83,7 +85,7 @@ function engage(sim, then, ring, warpOver) {
 }
 
 // Face the selected body and keep facing it, at whatever speed the ship already has. It never speeds up or slows down.
-// Warp is a direct shot: while travelling in warp this does nothing, and the target stays as it was.
+// While travelling in warp this does nothing, and the target stays as it was.
 export function engageAlign(sim, id = sim.target) {
   if (sim.warping || id === null) return false;
   setTarget(sim, id);
@@ -131,7 +133,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   let input = realInput, apVel = null, warpVel = null, holdSpeed = false;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
-    if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
+    if (!body || (!sim.warping && (sim.target !== sim.autopilot.target || isManual(realInput)))) sim.autopilot = null;   // target changed or the pilot took over
     else {
       const bv = bodyVelocity(sim.world.bodies, body, sim.worldT), k = sim.clock.scale;
       const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
@@ -142,12 +144,13 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
         holdSpeed = true;
       } else if (a.mode === 'warp') {
         const w = warpControl(a, s, body, vel, c);
-        input = { ...realInput, ...w.input };
+        input = { ...(w.vel || a.phase === 'done' ? emptyInput() : realInput), ...w.input };   // travelling: the controls are dead
         warpVel = w.vel;
         if (a.phase === 'done') {   // drop out: carry on with the order (fly-to or orbit) at approach speed
           const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz), v = Math.min(a.speed, c.AP_APPROACH_SPEED);
           s.vx = vel.x + dx / d * v; s.vy = vel.y + dy / d * v; s.vz = vel.z + dz / d * v;
           a.mode = a.then; sim.warping = false;
+          sim.target = a.target;   // another body may have been selected on the way; the order is still for this one
         }
       } else {
         const ap = autopilotControl(s, body, vel, c, a.mode, a.ring, sim.world.system.star.mass);
@@ -157,7 +160,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
       }
     }
   }
-  if (sim.warping && !warpVel) {   // warp broken off (the pilot took over, or a new order): the bubble collapses, no warp speed is kept
+  if (sim.warping && !warpVel) {   // warp ended some other way: the bubble collapses, no warp speed is kept
     const sp = Math.hypot(s.vx, s.vy, s.vz);
     if (sp > c.MAX_SPEED) { const k = c.MAX_SPEED / sp; s.vx *= k; s.vy *= k; s.vz *= k; }
   }

@@ -24,8 +24,8 @@ test('the menu offers Cancel autopilot only while one is active', () => {
   assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'align', 'details', 'cancel']);
 });
 
-test('Align to is not offered while travelling in warp', () => {
-  assert.ok(!menuItems({ radius: 500 }, true, undefined, true).some((i) => i.action === 'align'));
+test('while travelling in warp the menu gives no orders, only Details', () => {
+  assert.deepEqual(menuItems({ radius: 500 }, true, undefined, true).map((i) => i.action), ['details']);
 });
 
 test('choosing an entry reports the body and closes the menu', () => {
