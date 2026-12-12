@@ -1,37 +1,93 @@
-# SnakeSim: Roadmap (PROPOSAL)
+# SnakeSim: Roadmap
 
-**Nothing here is approved or decided, except where it repeats a decision already in the Spec.** It is a starting shape for the Commander to cut up. Each phase would end with a Commander check before the next one starts. Phase content still depends on the remaining answers in Backlog.md.
+Written 2026-12-11 after a round of research and a read of the prototype (`space/index.html`). This replaces the old turn-based proposal. **Status: proposed by Claude, not yet approved by the Commander.** Items marked DECIDED repeat decisions already made.
 
-Decided inputs used below: the ship flies through the VOLUME of the sphere (D10); the game is turn-based (D11); the original author's analytics, reCAPTCHA and server leaderboard calls were removed in commit a5e2ea7 (order, 2026-12-04).
+## What we are building (DECIDED so far)
+- A real-time, 3D space game flown in a browser (three.js, no build step), in the spirit of EVE Online's sense of scale and navigation, with Master of Orion 2 flavour for planets and colonies.
+- Fluid flight: W/S thrust, A/D turn (or strafe with right mouse), mouse look, hold Space to cruise. Locked in on 2026-12-11.
+- Solar systems are big; getting from planet to planet and star to star is a trip you start and monitor, not a hop.
+- Planets become a state of the game: orbital insertion burn, then an orbit screen with the planet large and the ship circling it.
+- The repo is public. Notes and code only, nothing private.
 
-## Phase 0: Housekeeping
-- Add the local path and a project README note (credit upstream, keep the MIT notice).
-- Fix the merge-conflict markers in `index.html` (not yet ordered).
-- Remove the inherited analytics, reCAPTCHA and server leaderboard calls: DONE, commit a5e2ea7 (2026-12-04).
-- Decide public or private (Backlog Q15).
+## What the research says (short version)
+Sources are listed at the bottom. "Market-tested" here means these are patterns that shipped, successful games use. I found no sales or market data, so nothing below is a prediction about whether this game sells.
 
-## Phase 1: Fly the volume
-- Replace the snake with a ship that moves through the interior of the sphere, one turn at a time.
-- Generalize the surface physics to 3D movement inside the sphere (see Spec 5.1). Pull the constants into one config.
-- Make the space much bigger. Re-normalize vectors so long sessions stay accurate.
-- Check how it feels at several scales. This is the "keep the physics" test, now in volume and in turns.
+1. **EVE is not a free-flight game.** You command the ship: pick a target, then Approach, Orbit at a range, Keep at Range, or Align and Warp. Double-clicking empty space is the manual option. Your WASD flight is closer to Elite or Freelancer. We keep free flight and add the EVE command layer on top. Both drive the same ship.
+2. **Two scales, one rule.** EVE loads a local "grid" (typically about 16,000 km across) whenever you arrive somewhere, flies it at sublight speed, and crosses between grids by warp. Warp needs you to be lined up and near full speed, and align time depends on ship mass. Our version: a small local space, plus a warp/cruise between places that starts with an align and ends at a set distance from the target.
+3. **Big coordinates need care.** Star Citizen had to move to 64-bit positions to avoid jitter at large distances. JavaScript numbers are already 64-bit, and as far as I know three.js does its camera-relative maths on the CPU, so we should get this nearly for free. That is from my own knowledge, not from the research. A headless test rendered cleanly at about 87,000 units, but a still image cannot show shimmer, so judge it by eye in motion. Revisit if we go orders of magnitude bigger.
+4. **Planets are on rails.** The standard approach (Kerbal-style games, many indie devs) fixes each planet to a Kepler orbit worked out from orbital elements, so its position is a function of time. Only the ship is integrated step by step. Time warp is standard, and is capped near bodies or during burns. Elite Dangerous also tracks elliptical orbit elements per body.
+5. **Generated universes must be frozen.** Elite's creators have said that changing the generator would alter the whole galaxy. So: generate from a seed with a version number, and never silently change the generator after saves exist.
+6. **Fixed timestep, simulation apart from drawing.** The common advice for browser games is a fixed-step simulation (e.g. 60 per second) with rendering separate, which gives determinism, testing and time warp. This is also how your other projects are built (pure Core, seeded, tested).
+7. **Scope kills space games.** Every space-sim postmortem I found says the same thing: build one complete small loop first, and integrate systems as you go instead of building them in isolation. These are mostly blog postmortems of mixed quality, so treat this as common advice, not hard data. It matches your CornerStoreSim vertical-slice rule.
 
-## Phase 2: A populated space
-- Stars and planets placed in the volume (exact layout still open).
-- Discovering a planet (getting close, a scan, a reveal).
-- A minimap or radar, since the space is huge.
+## Where the code stands (space/index.html, 281 lines)
+Good, keep: the flight model and feel, the cruise, free-look camera, camera-relative chase offset, dust and sky for motion cues, seeded RNG, log depth buffer.
 
-## Phase 3: Aliens and combat
-- Alien ships that move in the same volume, on the same turn structure.
-- Weapons, damage, loss and respawn.
-- First combat style, chosen in Backlog Q6 (turn-based; form still open).
+Gaps against the research:
+- **One file, one loop.** Simulation, input, camera and drawing are tangled together. Fine for a prototype, wrong for what comes next.
+- **Variable timestep.** Time per frame is capped but not fixed, so runs are not reproducible and time warp is not possible.
+- **No game clock.** Orbits need a simulation time separate from wall time.
+- **No data model.** Planets are three.js meshes. They should be plain data (id, kind, orbit, size) that the renderer draws.
+- **Input drives the ship directly.** EVE-style commands need an action layer (approach, orbit, keep range, warp) that keys, mouse, UI and autopilot all share.
+- **No targeting or overview list.** No selection, no range readouts.
+- **No game states.** The orbit screen and maps need a state machine (flying, orbiting, map, paused).
+- **Cruise is a speed override.** It does not align, slow down at the destination, or stop you flying through a planet.
+- **No tests.** Everything has been checked by headless flight scripts only.
+- **Dead code in the repo root.** The old Snake game (`index.html`, `snake.js`, leaderboard files) is unused. Removing it needs the Commander's yes (already in Backlog).
 
-## Phase 4: Colonies
-- Found a colony on a discovered planet.
-- A simple colony screen and output.
+## Principles for every phase
+1. Pure, deterministic simulation in `core/` (no three.js, no DOM). Rendering, input and UI are thin layers over it.
+2. Fixed timestep with an interpolated render. One sim clock, with a time-warp multiplier.
+3. All tuning numbers in one config file. Scale is a config question, not a code question.
+4. Plain data objects for bodies, ships and systems. No class hierarchies, no ECS until we feel the pain.
+5. Everything generated comes from a seed plus a generator version.
+6. Each system ships with tests (`node --test`, no dependencies) and a flight script that still passes.
+7. Every phase ends playable, then the Commander checks it. No new phase starts on an unplayable build.
+8. No build step. Plain ES modules served as files, so GitHub Pages hosting stays trivial.
 
-## Phase 5: Tech and economy
-- Research and upgrades, scaled to what the Commander wants (Backlog Q8).
+## Phases
+Sizes follow the Backlog tags: S small, M medium, L large.
 
-## Phase 6: Polish
-- Saves, sound, art, tutorial, hosting.
+### Phase A: Foundation (M)
+Split `space/index.html` into modules: `core/` (ship, flight model, clock, config, seeded RNG), `render/`, `input/`, `ui/`. Fixed-step loop with interpolation. Sim clock with time warp. First `node --test` tests: flight is deterministic for a seed and a recorded input list; same seed gives the same sky. Feel must be identical to today, and that is the pass condition.
+
+### Phase B: EVE-style navigation (L). This is the "more basic navigation" step.
+- Targets: click an object or pick it from an overview list. Range, bearing and speed readouts on the HUD.
+- Commands on a target: **Approach**, **Orbit at range** (with a range setting), **Keep at range**, **Stop**. Manual flight cancels the command.
+- **Align and warp to target:** align takes time, warp starts only near full speed, accelerates and then decelerates, and exits at a chosen distance. This replaces the Space-cruise hack.
+- Safety rules: no flying through bodies, auto-drop out of warp at the destination.
+- A system map (top-down, zoomable) and a compass/HUD so you can tell where things are.
+- Test: scripted flights check that Approach arrives, Orbit holds its range, warp lands at the target distance.
+
+### Phase C: One real star system (M)
+Sun plus planets and moons on Kepler rails from seeded orbital elements, at believable scale (target: about one minute of warp from the sun to the outermost planet). Start with near-circular orbits and add ellipses once the maths is tested. Time warp control. Names, sizes and a few body types.
+
+### Phase D: Planet state (M)
+State machine (flying, orbiting, map, paused). Orbital insertion burn: a short scripted burn and approach, then the orbit screen with the planet large and the ship circling. Action menu on that screen with placeholders only. Leaving orbit returns you to space at the planet.
+
+### Phase E: Galaxy and star-to-star travel (L)
+A seeded galaxy of systems (generator version frozen once saves exist), a galaxy map, and long-range travel: choose a destination, set the course, and the ship auto-travels while you watch a monitoring HUD, with time warp. Needs the decision on what the galaxy holds (Backlog Q4).
+
+### Decision gate before Phase F: pick the core loop
+Do not build gameplay on top of navigation until the Commander picks one small loop and its first version. EVE's loop is trade, mine and fight. MoO2's is colonise, research and fight. Candidate for a first slice: explore and scan planets, found a colony, earn income, upgrade the ship. Backlog Q4 to Q6 and Q9 are answered here, one at a time.
+
+### Phase F: First gameplay loop (L)
+The smallest version of the chosen loop, end to end, with a win or lose condition.
+
+### Phase G: Saves, polish, hosting (M)
+Save and load from a seed plus an action log or a state snapshot, sound, art pass, tutorial, GitHub Pages.
+
+## Explicitly not doing (for now)
+- Multiplayer or an EVE-style persistent economy.
+- Real n-body gravity. Planets stay on rails.
+- Landing on planet surfaces.
+- Multiple ship types, fleets and a combat system, until the loop gate.
+- Anything in the Snake game.
+
+## Sources
+- EVE navigation, grid and warp: https://wiki.eveuniversity.org/Advanced_Piloting_Techniques , https://wiki.eveuniversity.org/Manual_Piloting , mirrored pages on on-grid maneuvering and in-system navigation (https://mov-edx-aex.github.io/sc-wiki-clone/On-grid_maneuvering.html , https://mov-edx-aex.github.io/sc-wiki-clone/In-system_navigation_and_maneuvering.html)
+- Large coordinates: https://starcitizen.tools/User:DocAndy/Sandbox/p04 , https://gamersnexus.net/gg/2622-star-citizen-sean-tracy-64bit-engine-tech-edge-blending
+- Elite Dangerous orbits and generator stability: https://forums.frontier.co.uk/goto/post?id=5935112
+- Orbits on rails and time warp: https://mogacreative.itch.io/orbital-dogfight/devlog/134173/orbit-on-rails-solved , https://the-nope-slope.itch.io/orbits/devlog/359967/cheesing-keplers-laws-for-better-performance , https://pkg.go.dev/github.com/jasonfen/terminal-space-program@v0.8.6
+- Fixed timestep and simulation/render split: https://abratabia.com/threejs/game-loop.php , https://abratabia.com/game-architecture/
+- Scope and vertical slices: https://www.wayline.io/blog/ambitions-end-one-more-feature-sunk-space-sim , https://www.wayline.io/blog/spacebound-souls-scope-kills-indie-teams
