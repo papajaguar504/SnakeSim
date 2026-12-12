@@ -1,8 +1,8 @@
 // Warp: line up, charge, travel, drop out and hold station.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, step, setTarget, engageWarp, targetInfo, emptyInput, speedOf } from '../core/sim.js';
-import { stopRange, warpSeconds } from '../core/autopilot.js';
+import { createSim, step, setTarget, engageWarp, targetInfo, emptyInput, speedOf, engageAutopilot, engageOrbit } from '../core/sim.js';
+import { stopRange, orbitRange, warpSeconds } from '../core/autopilot.js';
 
 const HOME = createSim(481).world.home;
 const OUTER = Math.max(...createSim(481).world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id));
@@ -65,4 +65,32 @@ test('a short hop does not warp', () => {
 
 test('warp needs a target', () => {
   assert.equal(engageWarp(createSim(1)), false);
+});
+
+test('Fly to and every orbit ring warp to a far target, then finish the order without overshooting', () => {
+  for (const [order, ring] of [[engageAutopilot], [engageOrbit, 'low'], [engageOrbit, 'medium'], [engageOrbit, 'high']]) {
+    const sim = createSim(481);
+    const giant = sim.world.bodies.filter((b) => b.kind === 'planet').reduce((a, b) => (b.radius > a.radius ? b : a));
+    setTarget(sim, giant.id);
+    order(sim, ring);
+    assert.equal(sim.autopilot.mode, 'warp');
+    const end = ring ? orbitRange(giant, sim.cfg, ring) : stopRange(giant, sim.cfg);
+    let t = 0, closest = Infinity;
+    for (; t < 400 && !sim.autopilot.arrived; t += sim.cfg.STEP) {
+      step(sim, emptyInput(), sim.cfg.STEP);
+      if (sim.autopilot.mode !== 'warp') closest = Math.min(closest, targetInfo(sim).range);
+    }
+    assert.ok(sim.autopilot.arrived, `${ring}: not there, ${targetInfo(sim).range} out`);
+    assert.equal(sim.autopilot.mode, ring ? 'orbit' : 'approach');
+    assert.ok(closest > end - 100, `${ring}: overshot to ${closest}, wanted ${end}`);
+  }
+});
+
+test('a near target is flown to without warp', () => {
+  const sim = createSim(481);
+  setTarget(sim, sim.world.home);
+  engageAutopilot(sim);
+  assert.equal(sim.autopilot.mode, 'approach');
+  engageOrbit(sim, 'high');
+  assert.equal(sim.autopilot.mode, 'orbit');
 });

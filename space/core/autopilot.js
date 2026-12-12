@@ -20,6 +20,9 @@ export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
   return Math.min(c.ORBIT_SPEED_MAX, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
 }
 
+// How far above the surface the autopilot ends up: on the ring when orbiting, else at the stopping gap.
+export function endRange(body, c, mode, ring = 'medium') { return mode === 'orbit' ? orbitRange(body, c, ring) : stopRange(body, c); }
+
 // How long a warp over this many units takes, in seconds (not counting lining up and charging).
 export function warpSeconds(distance, c) {
   return Math.min(c.WARP_MAX_SECONDS, c.WARP_SECONDS * (distance / c.UNITS_PER_AU) ** c.WARP_TIME_EXP);
@@ -29,7 +32,7 @@ export function warpSeconds(distance, c) {
 // Returns { input, vel }: vel is set only while travelling and is applied at once. a.phase 'done' means drop out.
 export function warpControl(a, s, body, bodyVel, c) {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
-  const left = d - body.radius - stopRange(body, c);
+  const left = d - body.radius - endRange(body, c, a.then, a.ring);
   const wantYaw = Math.atan2(-dx, -dz), wantPitch = clamp(Math.asin(clamp(dy / d, -1, 1)), -c.MAX_PITCH, c.MAX_PITCH);
   const yawErr = wrap(wantYaw - s.yaw), pitchErr = wantPitch - s.pitch, maxTurn = c.AP_TURN * c.STEP;
   const input = { steerYaw: clamp(yawErr * 0.2, -maxTurn, maxTurn), steerPitch: clamp(pitchErr * 0.2, -maxTurn, maxTurn) };
@@ -51,7 +54,7 @@ export function warpControl(a, s, body, bodyVel, c) {
 export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium', starMass = 1) {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
   const orbit = mode === 'orbit';
-  const r = (d - body.radius) - (orbit ? orbitRange(body, c, ring) : stopRange(body, c));   // distance left to travel (negative = too close)
+  const r = (d - body.radius) - endRange(body, c, mode, ring);   // distance left to travel (negative = too close)
 
   // Aim: turn at a limited rate toward the target
   const wantYaw = Math.atan2(-dx, -dz), wantPitch = Math.asin(clamp(dy / d, -1, 1));

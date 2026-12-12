@@ -2,7 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
-import { autopilotControl, warpControl, stopRange } from './autopilot.js';
+import { autopilotControl, warpControl, endRange } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -70,30 +70,26 @@ export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim
 // Hand the controls back to the pilot. The ship keeps its speed and the target stays selected.
 export function cancelAutopilot(sim) { sim.autopilot = null; }
 
-// Warp to the selected body, then hold station there. Too close to warp: just fly. Returns false if nothing is selected.
-export function engageWarp(sim) {
-  if (!engageAutopilot(sim)) return false;
+// Every order to go somewhere: `then` is what to do there ('approach' or 'orbit'). Farther than `warpOver` units
+// from where the ship will end up, it warps most of the way first. Returns false if nothing is selected.
+function engage(sim, then, ring, warpOver) {
+  if (sim.target === null) return false;
   const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
-  if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - stopRange(b, c) > c.WARP_MIN) {
-    Object.assign(sim.autopilot, { mode: 'warp', phase: 'align', charge: 0, speed: 0 });
+  const ap = sim.autopilot = { target: sim.target, mode: then, arrived: false, ring };
+  if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - endRange(b, c, then, ring) > warpOver) {
+    Object.assign(ap, { mode: 'warp', then, phase: 'align', charge: 0, speed: 0 });
   }
   return true;
 }
 
-// Start flying to the selected body. Returns false if nothing is selected.
-export function engageAutopilot(sim) {
-  if (sim.target === null) return false;
-  sim.autopilot = { target: sim.target, mode: 'approach', arrived: false };
-  return true;
-}
+// Warp to the selected body, then hold station there. Too close to warp: just fly.
+export function engageWarp(sim) { return engage(sim, 'approach', undefined, sim.cfg.WARP_MIN); }
 
-// Fly to the selected body and then circle it. Returns false if nothing is selected.
-export function engageOrbit(sim, ring = 'medium') {
-  if (!engageAutopilot(sim)) return false;
-  sim.autopilot.mode = 'orbit';
-  sim.autopilot.ring = ring;
-  return true;
-}
+// Fly to the selected body and hold station.
+export function engageAutopilot(sim) { return engage(sim, 'approach', undefined, sim.cfg.AUTO_WARP_MIN); }
+
+// Fly to the selected body and then circle it.
+export function engageOrbit(sim, ring = 'medium') { return engage(sim, 'orbit', ring, sim.cfg.AUTO_WARP_MIN); }
 
 // Any real flying input takes the controls back. Boost is a modifier, so it does not count.
 const isManual = (i) => i.thrust || i.reverse || i.side || i.turn || i.pitch || i.cruise || (i.steering && !i.resting) || i.steerYaw || i.steerPitch;
@@ -133,10 +129,10 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
         const w = warpControl(a, s, body, vel, c);
         input = { ...realInput, ...w.input };
         warpVel = w.vel;
-        if (a.phase === 'done') {   // drop out: carry on as an ordinary fly-to at approach speed
+        if (a.phase === 'done') {   // drop out: carry on with the order (fly-to or orbit) at approach speed
           const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz), v = Math.min(a.speed, c.AP_APPROACH_SPEED);
           s.vx = vel.x + dx / d * v; s.vy = vel.y + dy / d * v; s.vz = vel.z + dz / d * v;
-          a.mode = 'approach'; sim.warping = false;
+          a.mode = a.then; sim.warping = false;
         }
       } else {
         const ap = autopilotControl(s, body, vel, c, a.mode, a.ring, sim.world.system.star.mass);

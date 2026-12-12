@@ -16,7 +16,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/system.js` | Star system generator (`GENERATOR_VERSION` 2, frozen by a golden test): star, planets, moons, asteroid belt. Plus orbit maths: `orbitPosition`, `planetAt`. |
 | `core/planets.js` | Planet types, their resources, and how likely each is by star. |
 | `core/world.js` | The bodies in the loaded system (star, planets, moons, asteroid; a body's id is its place in the list), positions on rails from world time, and the home planet. |
-| `core/autopilot.js` | Fly-to, orbit and warp: pure maths. Warp is timed by distance, not speed-capped. `sim.js` decides when they run and cancels them. |
+| `core/autopilot.js` | Fly-to, orbit and warp: pure maths. Warp is timed by distance, not speed-capped; Fly to and Orbit warp first beyond `AUTO_WARP_MIN`. `sim.js` decides when they run and cancels them. |
 | `core/sim.js` | `createSim`, `step` (flight model), `resetShip`, targeting (`cycleTarget`, `setTarget`, `targetInfo`), time warp (`changeWarp`). |
 | `input/controls.js` | Keyboard, mouse and touch into the sim's input object. No game logic. |
 | `render/view.js` | Everything three.js: scene, camera, free-look, bracket overlay, click picking. Reads the sim, never changes it. |
@@ -47,7 +47,6 @@ Not covered: render, HUD and main have no behavioural tests, so drift there is o
 
 ## Known gaps (as of 2026-12-12)
 - Collisions are simple: the ship is pushed out to 20 units above any body and slides along it. Warp passes through everything.
-- Fly to, G and O cruise (500 units/s) even to very far targets; the screen says to use warp.
 - Orbit lines are polygons, so very close up they can miss a planet by a few units.
 - Render, HUD and main are not covered by tests (the sim and input are).
 - HUD rewrites its text every frame.
