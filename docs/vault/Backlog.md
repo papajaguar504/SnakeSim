@@ -18,6 +18,7 @@ Places that fall short of the science rule. The full numbered list is in Science
 - [SCIENCE-GAP] Departures to approve or fix: speed versus light, flight model, no gravity on the ship, fast time, lighting, edge of space (Science-Audit.md, section B)
 
 ## Next
+- [M] Warp: "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship. Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
 - [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
