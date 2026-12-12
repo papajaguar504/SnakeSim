@@ -70,7 +70,7 @@ Test: scripted flights check that fly-to arrives and slows at the set distance a
 
 ### Next, before Phase D
 1. Right-click orbit menu (`Orbit-Menu-Spec.md`). Steps 1 and 2 (click detection, the menu with a single Orbit item) built 2026-12-12; the three rings built too.
-2. Star-dependent generator: planet types, distances and orbital speeds all follow the star type (Commander, 2026-12-12).
+2. Star-dependent generator: planet types, distances, orbital speeds and moons (Commander, 2026-12-12; see System-Concepts.md).
 
 ### Phase D: Planet state (M)
 State machine (flying, orbiting, map, paused). Orbital insertion burn: a short scripted burn and approach, then the orbit screen with the planet large and the ship circling. Action menu on that screen with placeholders only. Leaving orbit returns you to space at the planet.
@@ -90,7 +90,7 @@ Save and load from a seed plus an action log or a state snapshot, sound, art pas
 ## Explicitly not doing (for now)
 - Multiplayer or an EVE-style persistent economy.
 - Real n-body gravity. Planets stay on rails.
-- Landing on planet surfaces.
+- Landing on planet surfaces for now (wanted later: Commander, 2026-12-12; see Backlog).
 - Multiple ship types, fleets and a combat system, until the loop gate.
 - Anything in the Snake game.
 

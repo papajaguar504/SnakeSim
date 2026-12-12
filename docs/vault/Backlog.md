@@ -1,36 +1,47 @@
 # SnakeSim Backlog
 Updated: 2026-12-12
-## To Do
-- [L] Moons, asteroid belts, comets, rogue planets, Lagrange points and more room in the system: ideas and open questions in System-Concepts.md; concept first, no code yet (source: Commander, 2026-12-12)
-- [M] EVE-style camera. Done 2026-12-12: the view stays where you leave it; C puts the camera back behind the ship; mouse wheel zooms. Proposed, needs a yes: "look at" the selected body (source: Commander)
-- [M] Right-click orbit menu, per Orbit-Menu-Spec.md. Step 1 done 2026-12-12 (still right-click is detected and no longer cancels the autopilot); Step 2 done 2026-12-12 (menu with Fly to, one Orbit, Cancel autopilot); Low, Medium and High rings done 2026-12-12 (source: Commander)
-- [L] Generator: everything in a system follows the chosen star type, using real stellar and planetary physics (planet types, distances, orbital speeds and related values). Changes the frozen golden test (allowed while no saves exist) (source: Commander, 2026-12-12)
-- [M] Audit follow-ups still open: decide on CI (recommend none); throttle the HUD; touch targeting (source: audit)
-- [S] Update Brief.md and Spec.md for the real-time star-system design (Code-Notes.md was rewritten 2026-12-11) (source: audit)
-- [S] Delete the two old codex branches on GitHub (Commander said yes 2026-12-11; the session's proxy blocks branch deletes, so do it in the GitHub web UI under Branches) (source: Commander)
-- [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
-- [L] Follow the phased plan in Roadmap.md (re-ordered 2026-12-11): A foundation (done), B one star system with planets on rails and time warp (first piece built), C trimmed navigation (select, fly-to with slowdown, orbit), D planet orbit state, E galaxy and star-to-star travel, then a Commander decision gate on the core loop (source: Commander, 2026-12-11)
-- [M] Phase B next pieces: planet names and types, ellipses, moons, sensible spawn and scale check by flying it (source: Roadmap.md)
-- [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
-- [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
-- [S] Point Brief.md at this backlog instead of the deleted Open-Questions file (source: scan run 2026-12-05)
+
+## Now (next up, in order)
+- [M] Planet types: draft the table (type, where it forms per star type, size, moon count, moon composition) for the Commander to mark up. Concept only (source: Commander)
+- [L] System generator rework, before any saves exist: everything follows the star type using real physics (planet types, distances, speeds), wider spacing, moons per the rule in System-Concepts.md; keep orbit rings clear of neighbouring orbits. Changes the frozen golden test (source: Commander)
+
+## Next
+- [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
+- [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
+- [S] Time warp near bodies: a ship parked by a planet at x1000 can be flung to its far side (source: Code-Notes.md)
+- [L] Asteroid belts: decide what they do in play first (source: Commander)
+- [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
+
+## Later
+- [L] Comets, rogue planets, Lagrange points as battle sites (source: Commander)
+- [L] Landing on planets (source: Commander)
+- [L] Roadmap phases: planet orbit screen, galaxy and star-to-star travel, choose the core gameplay loop, first gameplay loop, saves and hosting (source: Roadmap.md)
+- [S] Planet names, elliptical orbits, spawn and scale check by flying it (source: Roadmap.md)
+- [S] Camera "look at" the selected body; proposed, needs a yes (source: Claude)
+- [M] Player's game guide for the controls, from CONTROLS.md (source: Claude, accepted 2026-12-12)
+
+## Chores
+- [M] Audit follow-ups: decide on CI (recommend none); throttle the HUD; touch targeting, including long-press for the menu (source: audit)
+- [S] Update Brief.md and Spec.md: they still say turn-based, and Brief.md should point at this backlog (source: Commander)
+- [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)
+
 ## In Progress
-## Blocked by Open Questions
-- [M] Q3: How big is "massively scaled up"? Blocks Phase 1 scale (source: Brief.md)
-- [M] Q4: What does the sphere hold (a galaxy of systems, or planets in the volume)? Blocks Phase 2 layout (source: Brief.md)
-- [M] Q5: How deep are colonies (a claim, or a MoO2-style economy)? Blocks Phase 4 (source: Brief.md)
-- [M] Q6: Combat style (tactical screen, automatic, or another turn-based form)? Blocks Phase 3 (source: Brief.md)
-- [M] Q7: Ship handling beyond the MVP (thrust and variable distance per turn; fixed ship vs design). MVP is a fixed jump per turn, decided 2026-12-11 (source: Brief.md)
-- [S] Q8: Is there tech and research? Blocks Phase 5 (source: Brief.md)
-- [S] Q9: Aliens: only enemies, or factions with trade and diplomacy? Blocks Phase 3 (source: Brief.md)
-- [S] Q10: What is kept from Snake (tail, pellets, growth, self-collision)? Blocks Phase 1 (source: Brief.md)
-- [S] Q11: What does winning look like? Blocks later goals (source: Brief.md)
-- [S] Q13: Platforms: browser only, or keep phone controls? Blocks UI (source: Brief.md)
-- [S] Q14: Add a leaderboard of our own later? Blocks Phase 6 (source: Brief.md)
-- [S] Q16: Art, names, and lore: stand alone, or link to RetroStellar or the story projects? Blocks content (source: Brief.md)
-- [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
-- [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
-## Recently Done (last 10)
+
+## Open Questions
+- [M] Q5: How deep are colonies (a claim, or a MoO2-style economy)? (source: Brief.md)
+- [M] Q6: Combat style (tactical screen, automatic, pause-and-plan)? (source: Brief.md)
+- [M] Q7: One fixed ship, or ship design? (source: Brief.md)
+- [S] Q8: Is there tech and research? (source: Brief.md)
+- [S] Q9: Aliens: only enemies, or factions with trade and diplomacy? (source: Brief.md)
+- [S] Q11: What does winning look like? (source: Brief.md)
+- [S] Q13: Platforms: browser only, or keep phone controls? (source: Brief.md)
+- [S] Q14: A leaderboard of our own later? (source: Brief.md)
+- [S] Q16: Art, names and lore: stand alone, or link to RetroStellar or the story projects? (source: Brief.md)
+- [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
+
+## Recently Done
+- [M] Right-click menu with Fly to, Low, Medium and High orbit rings (speed by distance) and Cancel autopilot, 2026-12-12 (source: Commander)
+- [M] Camera stays where you leave it; C puts it behind the ship; mouse wheel zooms, 2026-12-12 (source: Commander)
 - [M] Drift guardrails 2026-12-12: architecture tests (layering, core purity, structure, pinned three.js hash, test ratchet), pre-commit hook, Claude Code permission rules in .claude/settings.json, CLAUDE.md first-step note; 65 tests (source: Commander)
 - [M] Phase C step 3 done 2026-12-11: orbit on O (fly in, then circle the target at a set range in its own frame; works on planets faster than the ship), 59 tests. Phase C complete (source: Roadmap.md)
 - [S] Cruise speed cut to 1000 (was 2000) 2026-12-11; normal top speed stays 100; planet orbit speeds unchanged (source: Commander)
