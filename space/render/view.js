@@ -81,6 +81,20 @@ export function createView(sim, parent) {
   const ship = new THREE.Mesh(shipGeo, new THREE.MeshLambertMaterial({ color: 0xff5533 }));
   scene.add(ship);
 
+  // Warp effects: an engine glow, faint streaks around the ship, and soft distortion at the screen edges (#warpfx).
+  const glow = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 12), new THREE.MeshBasicMaterial({ color: 0x66ccff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.set(0, 0, 1.6);
+  ship.add(glow);
+  const streakRand = rng(deriveSeed(sim.seed, 'streaks'));
+  const streaks = Array.from({ length: VIEW.STREAK_COUNT }, () => ({ a: streakRand() * Math.PI * 2, r: 8 + streakRand() * 50, z: streakRand() }));
+  const streakAttr = new THREE.Float32BufferAttribute(new Float32Array(VIEW.STREAK_COUNT * 6), 3);
+  const streakMat = new THREE.LineBasicMaterial({ color: 0x99ccff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const streakLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', streakAttr), streakMat);
+  streakLines.frustumCulled = false;
+  scene.add(streakLines);
+  const warpFx = document.getElementById('warpfx');
+  let warpLevel = 0, charge = 0, scroll = 0;   // 0..1, eased so effects never pop
+
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
@@ -136,6 +150,24 @@ export function createView(sim, parent) {
       ship.position.set(x, y, z);
       ship.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
       const speed = Math.hypot(s.vx, s.vy, s.vz);
+      const ap = sim.autopilot;
+      warpLevel += ((sim.warping ? Math.min(1, speed / 2000) : 0) - warpLevel) * ease(4, dt);
+      charge += ((ap && ap.mode === 'warp' && ap.phase !== 'align' ? 1 : 0) - charge) * ease(3, dt);
+      glow.visible = charge > 0.02;
+      glow.scale.set(0.4 + charge * 0.8, 0.4 + charge * 0.8, 0.5 + charge * 0.6 + warpLevel * 3);
+      glow.material.opacity = 0.9 * charge;
+      scroll = (scroll + dt * 1.5) % 1;
+      streakLines.visible = warpLevel > 0.02;
+      streakLines.position.copy(ship.position); streakLines.quaternion.copy(ship.quaternion);
+      streakMat.opacity = 0.45 * warpLevel;
+      for (let i = 0; i < streaks.length; i++) {
+        const k = streaks[i], sx = Math.cos(k.a) * k.r, sy = Math.sin(k.a) * k.r, sz = ((k.z + scroll) % 1) * 300 - 200;
+        streakAttr.array.set([sx, sy, sz, sx, sy, sz + 4 + warpLevel * 18], i * 6);
+      }
+      streakAttr.needsUpdate = true;
+      dust.visible = warpLevel < 0.5;   // at warp speed the dust would only flicker
+      warpFx.style.display = warpLevel > 0.02 ? 'block' : 'none';
+      warpFx.style.opacity = warpLevel.toFixed(2);
 
       // Free-look: left-drag orbits the camera around the ship; it stays where left, relative to the ship (VIEW.RECENTER)
       if (look.active) { centering = false; camYaw += look.dyaw; camPitch = clamp(camPitch + look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }   // controls already hands us signed deltas (drag left = positive yaw = look left)
@@ -154,7 +186,7 @@ export function createView(sim, parent) {
       camera.up.set(0, 1, 0);
       const ahead = 12 * zoom;   // scales with zoom so the ship keeps its place on screen
       camera.lookAt(x + lookFwd.x * ahead, y + lookFwd.y * ahead, z + lookFwd.z * ahead);
-      const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12;
+      const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 
       // Sky follows the camera; dust wraps around the ship

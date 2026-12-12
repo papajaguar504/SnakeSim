@@ -19,6 +19,22 @@ export function orbitSpeed(body, c, ring = 'medium') {
   return c.ORBIT_REF_SPEED * Math.sqrt(density * (body.radius / ref) ** 3 * refDist / (body.radius + orbitRange(body, c, ring)));
 }
 
+// One step of warp: line up, charge, then travel. a = { phase, charge, speed } is updated in place.
+// Returns { input, vel }: vel is set only while travelling and is applied at once. a.phase 'done' means drop out.
+export function warpControl(a, s, body, bodyVel, c) {
+  const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
+  const left = d - body.radius - stopRange(body, c);
+  const wantYaw = Math.atan2(-dx, -dz), wantPitch = clamp(Math.asin(clamp(dy / d, -1, 1)), -c.MAX_PITCH, c.MAX_PITCH);
+  const yawErr = wrap(wantYaw - s.yaw), pitchErr = wantPitch - s.pitch, maxTurn = c.AP_TURN * c.STEP;
+  const input = { steerYaw: clamp(yawErr * 0.2, -maxTurn, maxTurn), steerPitch: clamp(pitchErr * 0.2, -maxTurn, maxTurn) };
+  if (a.phase === 'align' && Math.hypot(yawErr, pitchErr) <= c.WARP_ALIGN) a.phase = 'charge';
+  if (a.phase === 'charge') { a.charge += c.STEP; if (a.charge >= c.WARP_SPOOL) a.phase = 'travel'; }
+  if (a.phase !== 'travel') return { input, vel: null };
+  if (left <= c.WARP_EXIT) { a.phase = 'done'; return { input, vel: null }; }
+  a.speed = Math.min(c.WARP_SPEED, Math.max(c.MAX_SPEED, a.speed) * Math.exp(c.WARP_ACCEL * c.STEP), c.WARP_DECEL * left);
+  return { input, vel: { x: bodyVel.x + dx / d * a.speed, y: bodyVel.y + dy / d * a.speed, z: bodyVel.z + dz / d * a.speed } };
+}
+
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
 export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium') {

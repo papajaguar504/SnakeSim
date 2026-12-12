@@ -7,7 +7,7 @@ const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'Hig
 
 // The entries to offer, with each ring's height above the surface. "Cancel autopilot" only while one is flying.
 export function menuItems(body, autopilotActive, cfg = CONFIG) {
-  const items = [{ action: 'fly', label: 'Fly to', key: 'G' }];
+  const items = [{ action: 'warp', label: 'Warp to', key: '' }, { action: 'fly', label: 'Fly to', key: 'G' }];
   for (const [ring, name, like] of RINGS) {
     items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${Math.round(orbitRange(body, cfg, ring))} up`, key: ring === 'medium' ? 'O' : '' });
   }

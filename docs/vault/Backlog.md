@@ -18,7 +18,7 @@ Places that fall short of the science rule. The full numbered list is in Science
 - [SCIENCE-GAP] Departures to approve or fix: speed versus light, flight model, no gravity on the ship, fast time, lighting, edge of space (Science-Audit.md, section B)
 
 ## Next
-- [M] Warp: "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship; some visual distortion during warp, nothing over the top (Commander). Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
+- [M] Warp: first version built 2026-12-12. Open: replace Space cruise or not; retune for scale B (5 minute cap); steer around bodies instead of passing through them. "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship; some visual distortion during warp, nothing over the top (Commander). Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
 - [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
@@ -36,6 +36,7 @@ New ideas go here until the star system is done.
 - [M] Player's game guide for the controls, from CONTROLS.md (source: Claude, accepted 2026-12-12)
 
 ## Chores
+- [S] Clicking the star can pick a planet hidden behind it (seen in the browser 2026-12-12)
 - [M] Audit follow-ups: decide on CI (recommend none); throttle the HUD; touch targeting, including long-press for the menu (source: audit)
 - [S] Update Brief.md and Spec.md: they still say turn-based, and Brief.md should point at this backlog (source: Commander)
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)

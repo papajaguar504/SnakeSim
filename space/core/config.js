@@ -40,6 +40,14 @@ export const CONFIG = Object.freeze({
   ORBIT_REF_SPEED: 90,     // ...is flown at this speed, units/s. Others follow v = sqrt(mu / r).
   AP_ORBIT_BLEND: 1000,    // the sideways motion fades in over this distance as the ship nears its orbit
   AP_ARRIVE: 30,           // within this distance of the stopping point counts as arrived (autopilot then holds station)
+  // Warp: the drive for long trips (Alcubierre-style, an approved departure; see docs/vault/Science-Audit.md). Tuned for today's small system.
+  WARP_SPOOL: 2,           // seconds to charge after lining up
+  WARP_SPEED: 10000,       // top warp speed, units/s
+  WARP_ACCEL: 1.2,         // warp speed grows by this exponential rate, per second
+  WARP_DECEL: 0.8,         // near the end: speed = this * distance left
+  WARP_EXIT: 500,          // drop out of warp this far before the stopping point
+  WARP_MIN: 3000,          // closer than this, do not warp: just fly there
+  WARP_ALIGN: 0.05,        // charge only when facing the target this closely, radians
   WARP_LEVELS: [1, 10, 100, 1000],   // time-warp multipliers for the world (the ship's own physics never speeds up)
 });
 
@@ -50,6 +58,8 @@ export const VIEW = Object.freeze({
   ZOOM_MIN: 0.6,           // closest and farthest camera distance, as a multiple of the normal one
   ZOOM_MAX: 12,
   ZOOM_SENS: 0.0015,       // zoom per wheel pixel (one notch of a normal mouse is about 16 percent)
+  WARP_FOV: 16,            // extra field of view at full warp, degrees (a mild stretch)
+  STREAK_COUNT: 160,
   SKY_RADIUS: 4e5,
   SKY_STARS: 1500,
   DUST_COUNT: 700,

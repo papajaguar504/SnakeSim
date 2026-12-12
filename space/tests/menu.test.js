@@ -20,15 +20,15 @@ function setup() {
 }
 
 test('the menu offers Cancel autopilot only while one is active', () => {
-  assert.deepEqual(menuItems({ radius: 500 }, false).map((i) => i.ring || i.action), ['fly', 'low', 'medium', 'high', 'details']);
-  assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['fly', 'low', 'medium', 'high', 'details', 'cancel']);
+  assert.deepEqual(menuItems({ radius: 500 }, false).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'details']);
+  assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'details', 'cancel']);
 });
 
 test('choosing an entry reports the body and closes the menu', () => {
   const t = setup();
   t.menu.open(790, 590, { id: 2, name: 'P2', radius: 500 }, false);
   assert.equal(t.el.style.left, '700px', 'kept inside the window');
-  t.el.children[2].fire('click');
+  t.el.children[3].fire('click');
   assert.deepEqual(t.chosen, [['orbit', 2, 'low']]);
   assert.equal(t.el.style.display, 'none');
 });

@@ -9,7 +9,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | A / D while thrusting (W or Space/cruise held) and the right mouse NOT held | The ship TURNS gently left / right (heading changes). It does not strafe. |
 | A / D when not thrusting, or with the right mouse held | The ship STRAFES sideways. Heading does not change. |
 | Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
-| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Fly to, Orbit Low, Medium or High, Details (a window about that body; changes neither target nor autopilot; Esc or its button closes it), Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
+| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Warp to (lines up, charges, warps, then holds station; any manual flying input or X breaks it off and drops to normal speed), Fly to, Orbit Low, Medium or High, Details (a window about that body; changes neither target nor autopilot; Esc or its button closes it), Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |

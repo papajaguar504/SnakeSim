@@ -2,7 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
-import { autopilotControl } from './autopilot.js';
+import { autopilotControl, warpControl, stopRange } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -11,7 +11,8 @@ export function createSim(seed, cfg = CONFIG) {
     seed, cfg,
     t: 0,                         // ship time in seconds (never warped)
     target: null,                 // id of the selected body (0 = star), or null
-    autopilot: null,              // { target, arrived } while flying to a body on its own, else null
+    autopilot: null,              // { target, mode, arrived } while flying to a body on its own, else null
+    warping: false,               // true while actually travelling in warp
     worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
     clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
@@ -30,6 +31,7 @@ export function resetShip(sim, pose) {
     pose = { x: p.x - ux * gap, y: p.y - uy * gap + 300, z: p.z - uz * gap, yaw: Math.atan2(-ux, -uz), pitch: Math.asin(uy) * 0.5 };
   }
   sim.autopilot = null;
+  sim.warping = false;
   Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, vx: 0, vy: 0, vz: 0, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
 }
@@ -65,6 +67,16 @@ export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim
 
 // Hand the controls back to the pilot. The ship keeps its speed and the target stays selected.
 export function cancelAutopilot(sim) { sim.autopilot = null; }
+
+// Warp to the selected body, then hold station there. Too close to warp: just fly. Returns false if nothing is selected.
+export function engageWarp(sim) {
+  if (!engageAutopilot(sim)) return false;
+  const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
+  if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - stopRange(b, c) > c.WARP_MIN) {
+    Object.assign(sim.autopilot, { mode: 'warp', phase: 'align', charge: 0, speed: 0 });
+  }
+  return true;
+}
 
 // Start flying to the selected body. Returns false if nothing is selected.
 export function engageAutopilot(sim) {
@@ -108,18 +120,35 @@ export function emptyInput() {
 
 export function step(sim, realInput, dt = sim.cfg.STEP) {
   const c = sim.cfg, s = sim.ship, p = sim.prev;
-  let input = realInput, apVel = null;
+  let input = realInput, apVel = null, warpVel = null;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
     else {
       const bv = bodyVelocity(body, sim.worldT), k = sim.clock.scale;
-      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c, sim.autopilot.mode, sim.autopilot.ring);
-      sim.autopilot.arrived = ap.arrived;
-      input = { ...realInput, ...ap.input };
-      apVel = ap.vel;
+      const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
+      if (a.mode === 'warp') {
+        const w = warpControl(a, s, body, vel, c);
+        input = { ...realInput, ...w.input };
+        warpVel = w.vel;
+        if (a.phase === 'done') {   // drop out: carry on as an ordinary fly-to at approach speed
+          const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz), v = Math.min(a.speed, c.AP_APPROACH_SPEED);
+          s.vx = vel.x + dx / d * v; s.vy = vel.y + dy / d * v; s.vz = vel.z + dz / d * v;
+          a.mode = 'approach'; sim.warping = false;
+        }
+      } else {
+        const ap = autopilotControl(s, body, vel, c, a.mode, a.ring);
+        a.arrived = ap.arrived;
+        input = { ...realInput, ...ap.input };
+        apVel = ap.vel;
+      }
     }
   }
+  if (sim.warping && !warpVel) {   // warp broken off (the pilot took over, or a new order): the bubble collapses, no warp speed is kept
+    const sp = Math.hypot(s.vx, s.vy, s.vz);
+    if (sp > c.MAX_SPEED) { const k = c.MAX_SPEED / sp; s.vx *= k; s.vy *= k; s.vz *= k; }
+  }
+  sim.warping = !!warpVel;
   p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.pitch = s.pitch;
   const ease = (rate) => 1 - Math.exp(-rate * dt);   // frame-rate independent smoothing
 
@@ -138,7 +167,9 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
 
   const boost = input.boost ? c.BOOST : 1;
   const speedBefore = Math.hypot(s.vx, s.vy, s.vz);
-  if (input.cruise) {
+  if (warpVel) {
+    s.vx = warpVel.x; s.vy = warpVel.y; s.vz = warpVel.z;
+  } else if (input.cruise) {
     // Cruise: velocity eases toward full speed along the nose, so steering curves the whole path
     const k = ease(c.CRUISE_EASE);
     s.vx += (fwd.x * c.CRUISE_SPEED - s.vx) * k;
@@ -181,7 +212,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   advanceBodies(sim.world, sim.worldT);
 
   // Bodies are solid: push the ship out to just above the surface and remove the speed pointing into it, so it slides along.
-  if (c.COLLISIONS) {
+  if (c.COLLISIONS && !sim.warping) {   // in warp the ship passes by everything (steering around is in the Backlog)
     for (const b of sim.world.bodies) {
       const dx = s.x - b.x, dy = s.y - b.y, dz = s.z - b.z, d = Math.hypot(dx, dy, dz), minD = b.radius + c.COLLIDE_MARGIN;
       if (d >= minD) continue;
