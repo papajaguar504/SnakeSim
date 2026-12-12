@@ -1,7 +1,8 @@
 # SnakeSim Backlog
 Updated: 2026-12-11
 ## To Do
-- [S] Revisit turn-based vs real-time: the prototype now flies in real time (WASD, smooth thrust and glide) because turn-by-turn jumps felt awkward. Decide whether turns become a layer on top (pause and plan, combat, colonies) or are dropped (source: Commander, 2026-12-11)
+- [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
+- [M] Space scale: make the world feel huge (EVE-style distances). Plan: planets on rails (orbits as a function of time), floating origin, logarithmic depth buffer, long-range cruise speed. Replaces the 100-unit sphere (source: Commander, 2026-12-11)
 - [S] Delete the two old codex branches and the unused leaderboard/ PHP folder (deletion needs Commander yes) (source: Brief.md)
 - [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
 - [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
@@ -23,6 +24,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [S] Real-time decided 2026-12-11: the game flies in real time. Turns may return later only as a pause-and-plan layer for colonies or combat, if wanted (source: Commander)
 - [S] Prototype navigation reworked 2026-12-11: W/S thrust and reverse, A/D strafe, arrows and drag to turn and look, all with smoothing, glide on release, slide along the edge of space (source: Commander)
 - [S] Turn model decided 2026-12-11: MVP moves the ship a fixed jump per turn (option A). Variable distance with thrust (option B) is wanted later (source: Commander)
 - [S] Q12 decided 2026-12-11: tech stack is three.js (WebGL) (source: Commander)
