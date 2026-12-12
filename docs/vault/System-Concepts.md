@@ -16,8 +16,18 @@ Started 2026-12-12. Nothing here is built or agreed in detail.
 - The High ring (6.6 radii) sets how close a moon can sit without being inside it: up to about 9,200 units around the biggest gas giant today.
 - Do this in the same generator rework as the star-type physics item in the Backlog, before saves exist.
 
+## Moon spacing
+Commander (2026-12-12): the closest moon is about 1 minute away at normal top speed (100); farther moons take longer; moon orbits never intersect; realism, but it is a game.
+
+Proposed formula, not yet confirmed: moon n (1 = closest) orbits the planet's centre at `6.6 * planet radius + 6000 * 1.6^(n-1)`.
+- From the High ring that is about 60, 96, 154 and 246 seconds for moons 1 to 4.
+- Separate circular radii, so paths cannot intersect. The 1.6 spacing is close to Jupiter's large moons (from memory).
+- Farther moons move slower (Kepler).
+- Consequence: a gas giant with 4 moons spans about 34,000 units in radius. Planets are only about 7,000 apart at the inner edge today, so planet spacing must grow to fit each planet's moons.
+- The 1 minute is manual flight. Fly to uses cruise and would be much quicker.
+
 ## Open questions
-1. How long should a planet-to-moon flight take at normal top speed?
+1. Is the 1 minute measured from the planet's High ring, as proposed, or from closer in?
 2. Real proportions or compressed ones? (Real distances are mostly empty space.)
 3. What does an asteroid belt do in play: scenery, hazard, resources, cover?
 4. Which of these comes first?
