@@ -1,0 +1,123 @@
+// Guards the controls contract (see ../CONTROLS.md) through the REAL input module and the REAL simulation.
+// If one of these fails, a decided control was broken. Fix the code, not the test.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createSim, step, resetShip, emptyInput, speedOf } from '../core/sim.js';
+import { CONFIG as C } from '../core/config.js';
+
+// A tiny fake browser: just enough for input/controls.js to attach to.
+function fakeTarget() {
+  const h = {};
+  return { addEventListener: (t, f) => (h[t] ||= []).push(f), fire: (t, e = {}) => (h[t] || []).forEach((f) => f({ preventDefault() {}, ...e })), style: {}, setPointerCapture() {}, classList: { add() {}, remove() {} } };
+}
+async function setup() {
+  const win = fakeTarget(), canvas = fakeTarget(), pad = { querySelectorAll: () => [] };
+  globalThis.addEventListener = (t, f) => win.addEventListener(t, f);
+  const { createControls } = await import('../input/controls.js?' + Math.random());
+  const controls = createControls(canvas, pad);
+  const sim = createSim(1);
+  resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
+  return {
+    win, canvas, controls, sim,
+    key: (k) => win.fire('keydown', { key: k }),
+    unkey: (k) => win.fire('keyup', { key: k }),
+    mouse: (button, type = 'down', x = 100, y = 100) => canvas.fire(type === 'down' ? 'pointerdown' : type === 'up' ? 'pointerup' : 'pointermove', { button, pointerType: 'mouse', pointerId: 1, clientX: x, clientY: y }),
+    // Run real frames: sample the controls, then step the simulation, like main.js does.
+    fly(seconds) { for (let i = 0; i < Math.round(seconds / C.STEP); i++) { const input = controls.sample(); step(sim, input, C.STEP); } },
+  };
+}
+
+test('W+D with no mouse button turns the ship and does not strafe', async () => {
+  const t = await setup();
+  t.key('w'); t.key('d'); t.fly(1.5);
+  assert.ok(Math.abs(t.sim.ship.yaw) > 0.3, `yaw ${t.sim.ship.yaw}`);
+});
+
+test('W+A and W+D turn in opposite directions', async () => {
+  const a = await setup(), d = await setup();
+  a.key('w'); a.key('a'); a.fly(1.5);
+  d.key('w'); d.key('d'); d.fly(1.5);
+  assert.ok(a.sim.ship.yaw * d.sim.ship.yaw < 0 && Math.abs(a.sim.ship.yaw) > 0.3);
+});
+
+test('W+D with the right mouse held strafes: heading unchanged', async () => {
+  const t = await setup();
+  t.mouse(2, 'down'); t.key('w'); t.key('d'); t.fly(1.5);
+  assert.ok(Math.abs(t.sim.ship.yaw) < 0.02, `yaw ${t.sim.ship.yaw}`);
+  assert.ok(t.sim.ship.x > 5, 'moved sideways');
+});
+
+test('D alone (no thrust) strafes and does not turn', async () => {
+  const t = await setup();
+  t.key('d'); t.fly(1.5);
+  assert.ok(Math.abs(t.sim.ship.yaw) < 0.02);
+  assert.ok(t.sim.ship.x > 5);
+});
+
+test('cruise counts as thrusting: A/D turns in cruise too', async () => {
+  const t = await setup();
+  t.key(' '); t.key('d'); t.fly(1.5);
+  assert.ok(Math.abs(t.sim.ship.yaw) > 0.3);
+});
+
+test('releasing the right mouse (button up, cancel, or a left click) never leaves steering stuck on', async () => {
+  const t = await setup();
+  t.mouse(2, 'down'); assert.equal(t.controls.sample().steering, true);
+  t.mouse(2, 'up'); assert.equal(t.controls.sample().steering, false);
+  t.mouse(2, 'down'); t.canvas.fire('pointercancel'); assert.equal(t.controls.sample().steering, false);
+  t.mouse(0, 'down'); t.mouse(0, 'up'); assert.equal(t.controls.sample().steering, false);
+  t.key('w'); t.key('d'); t.fly(1);
+  assert.ok(Math.abs(t.sim.ship.yaw) > 0.2, 'turns after all of that');
+});
+
+test('left-drag looks around: it never steers or changes heading', async () => {
+  const t = await setup();
+  t.key('w'); t.mouse(0, 'down', 100, 100); t.mouse(0, 'move', 40, 60);
+  const look = t.controls.takeLook();
+  assert.equal(look.active, true);
+  assert.ok(look.dyaw !== 0);
+  t.fly(1);
+  assert.ok(Math.abs(t.sim.ship.yaw) < 1e-9);
+  assert.equal(t.controls.sample().steering, false);
+});
+
+test('right-drag steers the ship', async () => {
+  const t = await setup();
+  t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 40, 100);
+  const s = t.controls.sample();
+  assert.equal(s.steering, true);
+  assert.ok(s.steerYaw > 0, 'drag left steers left (positive yaw)');
+});
+
+test('a small left click picks, a left drag does not', async () => {
+  const t = await setup();
+  t.mouse(0, 'down', 100, 100); t.mouse(0, 'up', 102, 101);
+  assert.deepEqual(t.controls.takeCommands().pick, { x: 102, y: 101 });
+  t.mouse(0, 'down', 100, 100); t.mouse(0, 'move', 160, 100); t.mouse(0, 'up', 160, 100);
+  assert.equal(t.controls.takeCommands().pick, null);
+});
+
+test('keys: shift boosts, T and Escape queue every press, comma and period warp', async () => {
+  const t = await setup();
+  t.key('Shift'); assert.equal(t.controls.sample().boost, true); t.unkey('Shift');
+  t.key('t'); t.key('t'); t.key('Escape');
+  assert.deepEqual(t.controls.takeCommands().target, ['cycle', 'cycle', 'clear']);
+  t.key('.'); assert.equal(t.controls.takeCommands().warp, 1);
+  t.key(','); assert.equal(t.controls.takeCommands().warp, -1);
+});
+
+test('losing focus releases every held key', async () => {
+  const t = await setup();
+  t.key('w'); t.key('d'); t.win.fire('blur');
+  const s = t.controls.sample();
+  assert.equal(s.thrust, 0); assert.equal(s.side, 0);
+});
+
+test('speeds stay as decided: normal top speed 100, cruise 2000', () => {
+  assert.equal(C.MAX_SPEED, 100);
+  assert.equal(C.CRUISE_SPEED, 2000);
+  const sim = createSim(1); resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
+  const input = { ...emptyInput(), thrust: 1 };
+  for (let i = 0; i < 600; i++) step(sim, input, C.STEP);
+  assert.ok(Math.abs(speedOf(sim) - 100) < 0.5);
+});

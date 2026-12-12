@@ -36,6 +36,7 @@ Gaps against the research:
 - **Dead code in the repo root.** The old Snake game (`index.html`, `snake.js`, leaderboard files) is unused. Removing it needs the Commander's yes (already in Backlog).
 
 ## Principles for every phase
+- **Decided controls are locked.** `space/CONTROLS.md` lists the controls the Commander has decided, and `space/tests/controls.test.js` enforces them through the real input code and the real sim. Run `node --test` in `space/` before every commit and every artifact publish. Never change a listed control without his explicit yes.
 1. Pure, deterministic simulation in `core/` (no three.js, no DOM). Rendering, input and UI are thin layers over it.
 2. Fixed timestep with an interpolated render. One sim clock, with a time-warp multiplier.
 3. All tuning numbers in one config file. Scale is a config question, not a code question.
