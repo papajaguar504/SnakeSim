@@ -2,7 +2,7 @@
 Updated: 2026-12-11
 ## To Do
 - [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
-- [M] Space scale: make the world feel huge (EVE-style distances). Plan: planets on rails (orbits as a function of time), floating origin, logarithmic depth buffer, long-range cruise speed. Replaces the 100-unit sphere (source: Commander, 2026-12-11)
+- [M] Space scale, remaining steps: star system layout with planets on rails (orbits as a function of time), then reachable planets (orbital insertion burn, then a planet screen with the ship orbiting a large planet), then star-to-star auto-cruise with a monitoring HUD. Step 1 done 2026-12-11: space is 200,000 units wide, log depth buffer, hold-Space cruise at 3,000 units/s, dust and sky for motion cues (source: Commander, 2026-12-11)
 - [S] Delete the two old codex branches and the unused leaderboard/ PHP folder (deletion needs Commander yes) (source: Brief.md)
 - [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
 - [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
