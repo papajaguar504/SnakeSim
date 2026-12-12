@@ -20,7 +20,7 @@ Real Earth figures (from memory, standard values; Earth radius 6,371 km):
 | Medium | MEO, e.g. GPS | about 20,200 km | about 4.2 radii |
 | High | GEO, geostationary | 35,786 km | about 6.6 radii |
 
-Low ring has a floor of 100 units above the surface so it never skims the ground.
+Since 2026-12-12 (Commander), Low is the body's orbital floor (`orbitalFloorKm` in `space/core/science.js`), and no ring goes below it. The star keeps the radii in the table.
 
 ## Speed
 Realistic: speed around a body falls with distance as v = sqrt(mu / r), so Low is fastest, Medium about half of Low, High about 40 percent of Low. Bigger and denser bodies are faster at the same relative altitude. Proposed: derive mu from radius and a density class (rocky 1.0, gas giant about 0.25, star about 0.25), anchored so a Low orbit of a 500-unit rocky planet is 90 units/s. Open point: autopilot orbit speed is set directly in the target's frame, so it is not limited by the ship's top speed.

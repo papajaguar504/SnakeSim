@@ -31,3 +31,9 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 - Star numbers: https://www.pas.rochester.edu/~emamajek/memo_star_dens.html (percentages calculated here from its densities for M to A)
 - Zones, small planets, giants: see Planet-Types.md
 - Sun and Earth sizes, light travel time: standard values, from Claude's general knowledge
+
+## Orbital floors and ship size (Commander, 2026-12-12)
+- With air: 20 scale heights, scaled by the planet's gravity. Scale heights: NASA fact sheets (https://nssdc.gsfc.nasa.gov/planetary/factsheet/). Check: SLATS held 167.4 km over Earth using its engine (Guinness World Records). The factor 20 comes from that one case, so other worlds are estimates; Cassini flew about 1,700 km over Saturn, the rule gives 1,190 km.
+- Without air: 50 km, the Lunar Reconnaissance Orbiter mapping orbit (https://ntrs.nasa.gov/api/citations/20160008718/downloads/20160008718.pdf).
+- Not modelled: oblateness, radiation belts, rings, mountains. The star has no floor yet (heat would set it).
+- The ship is a 22 m frigate, 20 % of the space station's 109 m (a game choice; the station figure is from Claude's general knowledge).

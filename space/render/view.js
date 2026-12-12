@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
-import { fmtDistance } from '../core/science.js';
+import { fmtDistance, AU_KM } from '../core/science.js';
 import { targetInfo } from '../core/sim.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -11,12 +11,14 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 export function createView(sim, parent) {
   const cfg = sim.cfg;
+  // The ship is drawn at its real size. The model and camera are laid out for a 2.6 unit hull, then shrunk by this.
+  const shipScale = VIEW.SHIP_LENGTH_M / 1000 * cfg.UNITS_PER_AU / AU_KM / 2.6;
   const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // log depth: near and far objects both render cleanly
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   parent.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, VIEW.CAMERA_FAR);
+  const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, shipScale, VIEW.CAMERA_FAR);
 
   scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.25));   // faint ambient so night sides are not pure black
 
@@ -70,7 +72,7 @@ export function createView(sim, parent) {
   };
   for (const b of bodies) {
     if (!b.def) continue;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 32, 20), new THREE.MeshLambertMaterial({ color: b.color }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), new THREE.MeshLambertMaterial({ color: b.color }));
     scene.add(m);
     meshes.set(b, m);
     objects.set(b, m);
@@ -106,6 +108,7 @@ export function createView(sim, parent) {
   const shipGeo = new THREE.ConeGeometry(0.8, 2.6, 12);
   shipGeo.rotateX(-Math.PI / 2);
   const ship = new THREE.Mesh(shipGeo, new THREE.MeshLambertMaterial({ color: 0xff5533 }));
+  ship.scale.setScalar(shipScale);
   scene.add(ship);
 
   // Warp effects: an engine glow, faint streaks around the ship, and soft distortion at the screen edges (#warpfx).
@@ -118,6 +121,7 @@ export function createView(sim, parent) {
   const streakMat = new THREE.LineBasicMaterial({ color: 0x99ccff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   const streakLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', streakAttr), streakMat);
   streakLines.frustumCulled = false;
+  streakLines.scale.setScalar(shipScale);
   scene.add(streakLines);
   const warpFx = document.getElementById('warpfx');
   let warpLevel = 0, charge = 0, scroll = 0;   // 0..1, eased so effects never pop
@@ -210,12 +214,12 @@ export function createView(sim, parent) {
       wasLooking = look.active;
       camQ.setFromEuler(euler.set(camPitch, camYaw, 0, 'YXZ')).premultiply(ship.quaternion);
       lookFwd.set(0, 0, -1).applyQuaternion(camQ);
-      want.set(0, 4, 11 + Math.min(speed * 0.12, 40)).multiplyScalar(zoom).applyQuaternion(camQ);
+      want.set(0, 4, 11 + Math.min(speed * 0.12, 40)).multiplyScalar(zoom * shipScale).applyQuaternion(camQ);
       if (!camInit) { camRel.copy(want); camInit = true; }
       camRel.lerp(want, ease(6, dt));
       camera.position.set(x + camRel.x, y + camRel.y, z + camRel.z);
       camera.up.set(0, 1, 0);
-      const ahead = 12 * zoom;   // scales with zoom so the ship keeps its place on screen
+      const ahead = 12 * zoom * shipScale;   // scales with zoom so the ship keeps its place on screen
       camera.lookAt(x + lookFwd.x * ahead, y + lookFwd.y * ahead, z + lookFwd.z * ahead);
       const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }

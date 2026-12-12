@@ -19,6 +19,30 @@ export const AU_KM = 149.6e6;
 export const YEAR_S = 3.15576e7;
 export const EARTH_PER_SUN = 3.003e-6;   // Earth's mass as a share of the Sun's
 
+// The air a world type has, taken from the real planet it is modelled on: scale height (km, how fast the air thins) and
+// that planet's gravity (m/s^2). NASA fact sheets, https://nssdc.gsfc.nasa.gov/planetary/factsheet/ (the ice giant is the
+// mean of Uranus and Neptune). Types not listed are treated as airless.
+const EARTH_AIR = { scaleKm: 8.5, gravity: 9.82 };
+export const ATMOSPHERES = Object.freeze({
+  temperate: EARTH_AIR, jungle: EARTH_AIR, ocean: EARTH_AIR, utopia: EARTH_AIR,
+  desert:   { scaleKm: 11.0, gravity: 3.73 },    // Mars
+  toxic:    { scaleKm: 15.9, gravity: 8.87 },    // Venus
+  icegiant: { scaleKm: 23.7, gravity: 10.1 },
+  gas:      { scaleKm: 59.5, gravity: 11.19 },   // Saturn
+});
+
+// The lowest altitude a ship can hold over a planet, moon or asteroid, in km (null for the star, which is not covered yet).
+// With air: FLOOR_SCALE_HEIGHTS scale heights, the air squeezed tighter by stronger gravity (20 x 8.5 = 170 km on Earth,
+// where SLATS held 167 km on its engine). Without air: terrain and lumpy gravity set it (the Moon mapping orbit, 50 km).
+// Simplified: one factor for every kind of air, and no oblateness, radiation belts or rings.
+export function orbitalFloorKm(body, cfg) {
+  if (!body.def) return null;
+  const air = body.kind === 'planet' && ATMOSPHERES[body.type];
+  if (!air) return cfg.AIRLESS_FLOOR_KM;
+  const gravity = EARTH_AIR.gravity * body.def.massE / body.def.radiusE ** 2;
+  return cfg.FLOOR_SCALE_HEIGHTS * air.scaleKm * air.gravity / gravity;
+}
+
 export const ALBEDO = 0.3;   // share of light reflected: Earth's value, assumed for every planet
 
 // Zone edges in AU, all scaled by the square root of the star's brightness (a simplification).
@@ -85,6 +109,8 @@ export function bodyDetails(body, world, cfg) {
     ['Temperature', `about ${Math.round(k)} K (${Math.round(k - 273.15)} C), before any greenhouse effect`],
     ['Zone', zoneName(starAu, z)],
   ];
+  const above = ['gas', 'icegiant'].includes(body.type) ? 'cloud tops' : 'surface';
+  rows.push(['Orbital floor', `${whole(orbitalFloorKm(body, cfg))} km above the ${above}`]);
   if (body.kind === 'planet') rows.push(['Moons', String(d.moons.length)]);
   rows.push(['Resources', TYPES[body.type].resources.join(', ')]);
   return rows;

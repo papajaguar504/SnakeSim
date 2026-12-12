@@ -3,7 +3,7 @@
 // then (inside AP_CRUISE_DIST) fly in the TARGET'S frame: velocity = the target's velocity plus a closing speed that
 // shrinks with the distance left. That is why it can park beside a planet that is itself moving at ship speed, and
 // it keeps holding station there (backing off gently if too close) until the pilot takes over.
-import { gm, EARTH_PER_SUN } from './science.js';
+import { gm, EARTH_PER_SUN, AU_KM, orbitalFloorKm } from './science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -11,8 +11,18 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // How far above the surface the autopilot stops. Bigger bodies get a bigger gap.
 export function stopRange(body, c) { return Math.max(c.AP_STOP_MIN, body.radius * c.AP_STOP_FRAC); }
 
-// How far above the surface a ring is. ring: 'low', 'medium' or 'high'.
-export function orbitRange(body, c, ring = 'medium') { return Math.max(c.ORBIT_FLOOR, body.radius * (c.ORBIT_RINGS[ring] - 1)); }
+// The orbital floor in units, or null for the star.
+export function floorRange(body, c) {
+  const km = orbitalFloorKm(body, c);
+  return km === null ? null : km * c.UNITS_PER_AU / AU_KM;
+}
+
+// How far above the surface a ring is. ring: 'low', 'medium' or 'high'. Low is the orbital floor; no ring is below it.
+export function orbitRange(body, c, ring = 'medium') {
+  const floor = floorRange(body, c), ringRange = body.radius * (c.ORBIT_RINGS[ring] - 1);
+  if (floor === null) return Math.max(c.ORBIT_FLOOR, ringRange);
+  return ring === 'low' ? floor : Math.max(floor, ringRange);
+}
 
 // Speed around the body on that ring: the real orbital speed sqrt(GM / r), sped up so it can be seen, and capped.
 export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
@@ -87,6 +97,9 @@ export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 
     if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
     const speed = orbitSpeed(body, c, ring, starMass), w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * speed;
     vx += tx * w; vz += tz * w;
+    // The velocity lags the turning circle by 1/AP_EASE seconds, which would carry the ship wide: aim that much inward
+    const inward = w * w / (d * c.AP_EASE);
+    vx += ux * inward; vy += uy * inward; vz += uz * inward;
     if (w > speed * 0.5) {           // nose along the direction of travel once we are circling
       const ay = Math.atan2(-tx, -tz), yErr = wrap(ay - s.yaw);
       input.steerYaw = clamp(yErr * 0.2, -maxTurn, maxTurn); input.steerPitch = clamp(-s.pitch * 0.2, -maxTurn, maxTurn);

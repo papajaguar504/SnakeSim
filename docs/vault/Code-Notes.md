@@ -46,7 +46,7 @@ Advice is not enough, so the rules are checked by machines. All three layers are
 Not covered: render, HUD and main have no behavioural tests, so drift there is only caught by the layering and structure checks and by playing the game.
 
 ## Known gaps (as of 2026-12-12)
-- Collisions are simple: the ship is pushed out to 20 units above any body and slides along it. Warp passes through everything.
+- Collisions are simple: the ship is pushed out to the body's orbital floor (20 units for the star) and slides along it. Warp passes through everything.
 - Orbit lines are polygons, so very close up they can miss a planet by a few units.
 - Render, HUD and main are not covered by tests (the sim and input are).
 - HUD rewrites its text every frame.

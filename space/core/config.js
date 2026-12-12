@@ -19,7 +19,9 @@ export const CONFIG = Object.freeze({
   AD_TURN: 0.4,            // A/D turn rate while thrusting, share of TURN_RATE
   MAX_PITCH: 1.45,         // just under 90 degrees
   COLLISIONS: true,        // ship cannot enter planets or the star (tests switch this off to fly through the middle)
-  COLLIDE_MARGIN: 20,      // how far above a body's surface the ship stops, units
+  COLLIDE_MARGIN: 20,      // how far above the star's surface the ship stops, units (other bodies use the orbital floor)
+  FLOOR_SCALE_HEIGHTS: 20, // orbital floor over a world with air, in scale heights (core/science.js)
+  AIRLESS_FLOOR_KM: 50,    // orbital floor over a world without air
   SPAWN_MIN: 600,          // a new game starts this far from the home planet...
   SPAWN_RADII: 8,          // ...or this many of its radii, whichever is farther
   AP_STOP_MIN: 150,        // autopilot stops at least this far above a surface
@@ -32,8 +34,8 @@ export const CONFIG = Object.freeze({
   AP_TURN: 1.5,            // autopilot turn rate, radians/s
   ALIGN_DONE: 0.002,       // Align to counts as locked on when the nose is this close to the body, radians
   AP_ALIGN: 0.35,          // only drive when within this angle of the target (radians)
-  ORBIT_RINGS: Object.freeze({ low: 1.06, medium: 4.2, high: 6.6 }),   // distance from the body's centre, in body radii (like LEO, GPS, GEO)
-  ORBIT_FLOOR: 40,         // no ring is closer to the surface than this
+  ORBIT_RINGS: Object.freeze({ low: 1.06, medium: 4.2, high: 6.6 }),   // distance from the body's centre, in body radii (like LEO, GPS, GEO); 'low' applies to the star only, elsewhere it is the floor
+  ORBIT_FLOOR: 40,         // no ring is closer to the star's surface than this
   ORBIT_SPEEDUP: 50,       // real orbital speed sqrt(GM/r), times this so the circling can be seen (a game choice)
   ORBIT_SPEED_MAX: 200,    // ...but never faster than this, units/s
   AP_ORBIT_BLEND: 200,     // the sideways motion fades in over this distance as the ship nears its orbit
@@ -56,6 +58,7 @@ export const VIEW = Object.freeze({
   LOOK_SENS: 0.005,        // radians per pixel of mouse drag
   RECENTER: 0,             // free-look camera easing back behind the ship (0 = stays where the pilot leaves it)
   CENTER_RATE: 6,          // how fast the C key swings the camera back behind the ship
+  SHIP_LENGTH_M: 22,       // the frigate: 20 % of the International Space Station's 109 m
   ZOOM_MIN: 0.6,           // closest and farthest camera distance, as a multiple of the normal one
   ZOOM_MAX: 12,
   ZOOM_SENS: 0.0015,       // zoom per wheel pixel (one notch of a normal mouse is about 16 percent)

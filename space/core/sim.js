@@ -2,7 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
-import { autopilotControl, warpControl, alignControl, endRange } from './autopilot.js';
+import { autopilotControl, warpControl, alignControl, endRange, floorRange } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -233,7 +233,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   // Bodies are solid: push the ship out to just above the surface and remove the speed pointing into it, so it slides along.
   if (c.COLLISIONS && !sim.warping) {   // in warp the ship passes by everything (steering around is in the Backlog)
     for (const b of sim.world.bodies) {
-      const dx = s.x - b.x, dy = s.y - b.y, dz = s.z - b.z, d = Math.hypot(dx, dy, dz), minD = b.radius + c.COLLIDE_MARGIN;
+      const dx = s.x - b.x, dy = s.y - b.y, dz = s.z - b.z, d = Math.hypot(dx, dy, dz), minD = b.radius + (floorRange(b, c) ?? c.COLLIDE_MARGIN);   // the orbital floor: there is no landing yet
       if (d >= minD) continue;
       const nx = d > 1e-9 ? dx / d : 0, ny = d > 1e-9 ? dy / d : 1, nz = d > 1e-9 ? dz / d : 0;
       s.x = b.x + nx * minD; s.y = b.y + ny * minD; s.z = b.z + nz * minD;

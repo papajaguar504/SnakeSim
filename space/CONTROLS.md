@@ -26,6 +26,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Warps first if it is far (over 10,000 units), unlike G. Same cancel rules as G. G or O again switches mode. |
 | Warp (any order that warps) | A direct shot. Once travelling, nothing drops the ship out: flying input, X, new orders, Cancel autopilot and choosing another target all leave the flight alone (selecting and Details still work; the menu offers only Details). Dropping out early is a technology to be researched later. Home still resets to the spawn point. |
 | Destination (any autopilot order) | The body being flown to, circled or faced stays the destination until the order ends or a new one is given. Clicking, T, Esc or the list can select other bodies without cancelling it. Its row in the system list has a green fill. |
+| Orbital floor | The closest the ship can get to a planet, moon or asteroid, by autopilot or by hand. Orbit Low sits on it. It depends on the air and gravity (50 km where there is no air). Details shows it. The star has none yet: the ship stops 20 units above it. |
 | Normal top speed 100, cruise 500 | Warp is timed, not speed-capped: about 45 s for 1 AU, never over 5 minutes. Research is to make it faster. |
 
 ## Game guide notes

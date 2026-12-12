@@ -21,6 +21,8 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later
+- [S] Orbital floor for the star, set by heat (Parker Solar Probe is the real record)
+- [L] Bigger ships, earned through research (source: Commander, 2026-12-12)
 - [M] Research technology: drop out of warp early. Until the player earns it, warp is a direct shot (source: Commander, 2026-12-12)
 New ideas go here until the star system is done.
 - [L] Comets, rogue planets, Lagrange points as battle sites (source: Commander)

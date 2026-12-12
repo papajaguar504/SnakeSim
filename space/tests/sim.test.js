@@ -4,7 +4,7 @@ import { CONFIG as C } from '../core/config.js';
 import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
-import { orbitRange, orbitSpeed } from '../core/autopilot.js';
+import { orbitRange, orbitSpeed, floorRange } from '../core/autopilot.js';
 import { rng, deriveSeed } from '../core/rng.js';
 import { TYPES } from '../core/planets.js';
 import { STARS, zones, equilibriumTemp, gm, EARTH_PER_SUN, YEAR_S } from '../core/science.js';
@@ -302,16 +302,19 @@ const HOME = createSim(481).world.home;                                      // 
 const MOON = createSim(481).world.bodies.find((b) => b.parent === HOME).id;   // its moon
 const GIANT = createSim(481).world.bodies.find((b) => b.type === 'gas').id;
 
+// How close the ship may get: the orbital floor, or the fixed margin for the star.
+const stopHeight = (id) => floorRange(createSim(481).world.bodies[id], C) ?? C.COLLIDE_MARGIN;
+
 test('flying into a planet stops at the surface, never inside', () => {
   const { closest } = rammingRun(HOME, { thrust: 1 }, 45);
-  assert.ok(closest >= C.COLLIDE_MARGIN - 1e-3, `closest approach ${closest}`);
-  assert.ok(closest < C.COLLIDE_MARGIN + 50, 'it actually reached the surface');
+  assert.ok(closest >= stopHeight(HOME) - 1e-3, `closest approach ${closest}`);
+  assert.ok(closest < stopHeight(HOME) + 50, 'it actually reached the surface');
 });
 
 test('cruising into a planet, a moon or the star does not tunnel through', () => {
   for (const id of [HOME, MOON, GIANT, 0]) {
     const { closest } = rammingRun(id, { cruise: true }, 20);
-    assert.ok(closest >= C.COLLIDE_MARGIN - 1e-3 && closest < C.COLLIDE_MARGIN + 50, `body ${id}: closest ${closest}`);
+    assert.ok(closest >= stopHeight(id) - 1e-3 && closest < stopHeight(id) + 50, `body ${id}: closest ${closest}`);
   }
 });
 
@@ -491,7 +494,8 @@ test('low, medium and high rings all hold around a planet and a gas giant, witho
     let faster = Infinity;
     for (const ring of ['low', 'medium', 'high']) {
       const r = orbitRun(id, { ring, watch: 100 });
-      assert.ok(r.minR > C.COLLIDE_MARGIN, `body ${id} ${ring}: came within ${r.minR}`);
+      assert.ok(r.minR >= stopHeight(id) - 1e-3, `body ${id} ${ring}: came within ${r.minR}`);
+      if (ring === 'low') assert.ok(Math.abs(targetInfo(r.sim).range - stopHeight(id)) < 0.1, `body ${id}: low orbit is ${targetInfo(r.sim).range} up`);
       near(r, `body ${id} ${ring}`);
       assert.ok(r.speed <= faster, 'higher rings are never faster');
       faster = r.speed;

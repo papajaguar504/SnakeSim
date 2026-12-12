@@ -1,8 +1,11 @@
 // The science behind the Details window, checked against the Solar System.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance } from '../core/science.js';
-import { createSim } from '../core/sim.js';
+import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm } from '../core/science.js';
+import { CONFIG } from '../core/config.js';
+import { TYPES } from '../core/planets.js';
+import { floorRange, orbitRange } from '../core/autopilot.js';
+import { createSim, step, emptyInput } from '../core/sim.js';
 
 test('a Sun-like star gives Earth a one year orbit, about 255 K, inside the habitable zone', () => {
   assert.ok(Math.abs(periodYears(1, 1) - 1) < 1e-9);
@@ -24,4 +27,27 @@ test('every body in a system has details', () => {
 test('distances read in AU when large and in km when small', () => {
   assert.equal(fmtDistance(2500000, 2500000), '1.00 AU');
   assert.equal(fmtDistance(6420, 2500000), '384,173 km');
+});
+
+test('orbital floors: air and gravity set them, airless worlds get 50 km, the star has none', () => {
+  const floor = (type, kind = 'planet', massE = 1, radiusE = 1) => orbitalFloorKm({ kind, type, def: { massE, radiusE } }, CONFIG);
+  assert.equal(Math.round(floor('temperate')), 170);
+  assert.equal(Math.round(floor('temperate', 'planet', 2)), 85, 'twice the gravity, half the floor');
+  for (const type of Object.keys(TYPES)) assert.ok(floor(type) > 0, type);
+  for (const type of ['barren', 'ice', 'lava', 'asteroid']) assert.equal(floor(type), 50, type);
+  assert.equal(floor('ice', 'moon'), 50);
+  assert.equal(orbitalFloorKm({ kind: 'star' }, CONFIG), null);
+});
+
+test('Details shows the orbital floor, Orbit Low sits on it, and the ship cannot go under it', () => {
+  const sim = createSim(481), c = sim.cfg;
+  for (const b of sim.world.bodies.filter((x) => x.def)) {
+    const floor = floorRange(b, c);
+    assert.ok(bodyDetails(b, sim.world, c).some(([label]) => label === 'Orbital floor'), b.name);
+    assert.equal(orbitRange(b, c, 'low'), floor, b.name);
+    assert.ok(orbitRange(b, c, 'medium') >= floor, b.name);
+    Object.assign(sim.ship, { x: b.x + b.radius, y: b.y, z: b.z, vx: 0, vy: 0, vz: 0 });
+    step(sim, emptyInput());
+    assert.ok(Math.hypot(sim.ship.x - b.x, sim.ship.y - b.y, sim.ship.z - b.z) - b.radius > floor * 0.99, b.name);
+  }
 });
