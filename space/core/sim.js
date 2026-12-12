@@ -66,7 +66,14 @@ export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim
 // Start flying to the selected body. Returns false if nothing is selected.
 export function engageAutopilot(sim) {
   if (sim.target === null) return false;
-  sim.autopilot = { target: sim.target, arrived: false };
+  sim.autopilot = { target: sim.target, mode: 'approach', arrived: false };
+  return true;
+}
+
+// Fly to the selected body and then circle it. Returns false if nothing is selected.
+export function engageOrbit(sim) {
+  if (!engageAutopilot(sim)) return false;
+  sim.autopilot.mode = 'orbit';
   return true;
 }
 
@@ -102,7 +109,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
     else {
       const bv = bodyVelocity(body, sim.worldT), k = sim.clock.scale;
-      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c);
+      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c, sim.autopilot.mode);
       sim.autopilot.arrived = ap.arrived;
       input = { ...realInput, ...ap.input };
       apVel = ap.vel;

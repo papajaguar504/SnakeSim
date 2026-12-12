@@ -144,3 +144,9 @@ test('G engages fly-to on the selected target, and any flying key then cancels i
   t.fly(0.5); assert.ok(t.sim.autopilot, 'runs with hands off');
   t.key('w'); t.fly(0.1); assert.equal(t.sim.autopilot, null, 'W takes the controls back');
 });
+
+test('O asks to orbit the target, once per press', async () => {
+  const t = await setup();
+  t.key('o'); assert.equal(t.controls.takeCommands().orbit, true);
+  assert.equal(t.controls.takeCommands().orbit, false);
+});

@@ -4,7 +4,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 
 ## Run and test
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 52 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 59 tests.
 
 ## Layout
 | Path | Role |
@@ -14,7 +14,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 | `core/rng.js` | Seeded random numbers: `rng(seed)`, `deriveSeed(master, label)` (one separate stream per subsystem), `randInSphere`. |
 | `core/system.js` | Star system generator (`GENERATOR_VERSION` 1, frozen by a golden test) plus orbit maths: `orbitPosition`, `planetAt`. |
 | `core/world.js` | The bodies in the loaded system: star plus planets, positions on rails from world time. |
-| `core/autopilot.js` | Fly-to: pure maths. Turn to face the target, cruise while far, then fly in the target's own frame (its velocity plus a closing speed that shrinks with distance) and hold station beside it. `sim.js` decides when it runs and cancels it. |
+| `core/autopilot.js` | Fly-to: pure maths. Turn to face the target, cruise while far, then fly in the target's own frame (its velocity plus a closing speed that shrinks with distance). Approach mode holds station beside the target; orbit mode fades in a sideways speed and circles it. `sim.js` decides when it runs and cancels it. |
 | `core/sim.js` | `createSim`, `step` (flight model), `resetShip`, targeting (`cycleTarget`, `setTarget`, `targetInfo`), time warp (`changeWarp`). |
 | `input/controls.js` | Keyboard, mouse and touch into the sim's input object. No game logic. |
 | `render/view.js` | Everything three.js: scene, camera, free-look, bracket overlay, click picking. Reads the sim, never changes it. |

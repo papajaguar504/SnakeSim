@@ -27,6 +27,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [M] Phase C step 3 done 2026-12-11: orbit on O (fly in, then circle the target at a set range in its own frame; works on planets faster than the ship), 59 tests. Phase C complete (source: Roadmap.md)
 - [S] Cruise speed cut to 1000 (was 2000) 2026-12-11; normal top speed stays 100; planet orbit speeds unchanged (source: Commander)
 - [M] Phase C step 2 done 2026-12-11: fly-to autopilot on G (align, cruise, match the target's velocity, stop above the surface and hold station, any manual input cancels), 52 tests (source: Roadmap.md)
 - [M] Audit follow-ups done 2026-12-11: three.js vendored into space/vendor (verified identical to npm 0.160.0), planets and star are solid (ship stops 20 units above the surface and slides), 41 tests (source: Commander)

@@ -19,4 +19,5 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | , and . | Time warp down / up (world only, never the ship) |
 | T | Cycle target. Esc clears it |
 | G | Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
+| O | Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
 | Normal top speed 100, cruise 1000 | |

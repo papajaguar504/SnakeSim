@@ -32,6 +32,10 @@ export const CONFIG = Object.freeze({
   AP_EASE: 3,              // how quickly the ship's velocity settles onto the autopilot's wanted velocity, per second
   AP_TURN: 1.5,            // autopilot turn rate, radians/s
   AP_ALIGN: 0.35,          // only drive when within this angle of the target (radians)
+  AP_ORBIT_MIN: 800,       // orbit at least this far above a surface...
+  AP_ORBIT_FRAC: 1.0,      // ...or this share of the body's radius, whichever is larger
+  AP_ORBIT_SPEED: 90,      // speed around the target, in the target's own frame, units/s
+  AP_ORBIT_BLEND: 1000,    // the sideways motion fades in over this distance as the ship nears its orbit
   AP_ARRIVE: 30,           // within this distance of the stopping point counts as arrived (autopilot then holds station)
   WARP_LEVELS: [1, 10, 100, 1000],   // time-warp multipliers for the world (the ship's own physics never speeds up)
 });

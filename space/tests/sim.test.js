@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, stopShip } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
+import { orbitRange } from '../core/autopilot.js';
 import { rng, deriveSeed } from '../core/rng.js';
 
 const STEPS = (sec) => Math.round(sec / C.STEP);
@@ -365,4 +366,68 @@ test('fly-to from too close backs off to the stopping range', () => {
   for (let i = 0; i < 60 * 30; i++) step(sim, IDLE, C.STEP);
   assert.ok(sim.autopilot.arrived);
   assert.ok(Math.abs(targetInfo(sim).range - stopGap(sim)) < 3 * C.AP_ARRIVE);
+});
+
+// ---- orbit ----
+// Run orbit mode on body `id`, then watch `watch` seconds of the circle. Everything is measured in the target's frame.
+function orbitRun(id, { pose, watch = 150, seconds = 600 } = {}) {
+  const sim = createSim(1234);
+  if (pose) resetShip(sim, pose);
+  setTarget(sim, id);
+  assert.equal(engageOrbit(sim), true);
+  let t = 0;
+  for (; t < seconds && !sim.autopilot.arrived; t += C.STEP) step(sim, IDLE, C.STEP);
+  assert.ok(sim.autopilot.arrived, `never reached orbit after ${seconds}s`);
+  const b = targetInfo(sim).body, want = orbitRange(b, C);
+  let minR = Infinity, maxR = -Infinity, sweep = 0, last = null, minRel = Infinity, maxRel = 0;
+  for (let w = 0; w < watch; w += C.STEP) {
+    step(sim, IDLE, C.STEP);
+    const rx = sim.ship.x - b.x, ry = sim.ship.y - b.y, rz = sim.ship.z - b.z;
+    const range = Math.hypot(rx, ry, rz) - b.radius;
+    minR = Math.min(minR, range); maxR = Math.max(maxR, range);
+    const ang = Math.atan2(rz, rx);
+    if (last !== null) sweep += Math.atan2(Math.sin(ang - last), Math.cos(ang - last));
+    last = ang;
+    const rel = relSpeed(sim); minRel = Math.min(minRel, rel); maxRel = Math.max(maxRel, rel);
+  }
+  return { sim, want, minR, maxR, sweep, minRel, maxRel };
+}
+
+test('orbit needs a target', () => {
+  const sim = createSim(1);
+  assert.equal(engageOrbit(sim), false);
+  assert.equal(sim.autopilot, null);
+});
+
+test('orbit circles a planet: steady range, steady speed, goes all the way round', () => {
+  const r = orbitRun(2);
+  assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `range ${r.minR}..${r.maxR}, wanted ${r.want}`);
+  assert.ok(r.minRel > C.AP_ORBIT_SPEED - 10 && r.maxRel < C.AP_ORBIT_SPEED + 10, `speed ${r.minRel}..${r.maxRel}`);
+  assert.ok(Math.abs(r.sweep) > 2 * Math.PI, `swept ${r.sweep} rad in 150 s`);
+});
+
+test('orbit works around a planet that moves faster than the ship\'s top speed', () => {
+  const r = orbitRun(1);
+  assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `range ${r.minR}..${r.maxR}, wanted ${r.want}`);
+  assert.ok(Math.abs(r.sweep) > 2 * Math.PI);
+});
+
+test('orbit around the star stays well outside it', () => {
+  const r = orbitRun(0, { pose: { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 }, watch: 250 });
+  assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `range ${r.minR}..${r.maxR}, wanted ${r.want}`);
+  assert.ok(Math.abs(r.sweep) > Math.PI);
+});
+
+test('orbit is deterministic', () => {
+  const a = orbitRun(2, { watch: 20 }).sim.ship, b = orbitRun(2, { watch: 20 }).sim.ship;
+  assert.deepEqual(a, b);
+});
+
+test('manual input leaves orbit, and G or O switch between approach and orbit', () => {
+  const sim = createSim(1234); setTarget(sim, 1);
+  engageOrbit(sim); assert.equal(sim.autopilot.mode, 'orbit');
+  engageAutopilot(sim); assert.equal(sim.autopilot.mode, 'approach');
+  engageOrbit(sim); assert.equal(sim.autopilot.mode, 'orbit');
+  step(sim, { ...emptyInput(), thrust: 1 }, C.STEP);
+  assert.equal(sim.autopilot, null);
 });

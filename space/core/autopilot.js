@@ -9,11 +9,15 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // How far above the surface the autopilot stops. Bigger bodies get a bigger gap.
 export function stopRange(body, c) { return Math.max(c.AP_STOP_MIN, body.radius * c.AP_STOP_FRAC); }
 
+// How far above the surface the ship circles in orbit mode.
+export function orbitRange(body, c) { return Math.max(c.AP_ORBIT_MIN, body.radius * c.AP_ORBIT_FRAC); }
+
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
-export function autopilotControl(s, body, bodyVel, c) {
+export function autopilotControl(s, body, bodyVel, c, mode = 'approach') {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
-  const r = (d - body.radius) - stopRange(body, c);      // distance left to travel (negative = too close)
+  const orbit = mode === 'orbit';
+  const r = (d - body.radius) - (orbit ? orbitRange(body, c) : stopRange(body, c));   // distance left to travel (negative = too close)
 
   // Aim: turn at a limited rate toward the target
   const wantYaw = Math.atan2(-dx, -dz), wantPitch = Math.asin(clamp(dy / d, -1, 1));
@@ -27,8 +31,18 @@ export function autopilotControl(s, body, bodyVel, c) {
   }
   const closing = clamp(c.AP_GAIN * r, -c.AP_BACK_SPEED, c.AP_APPROACH_SPEED);
   const ux = dx / d, uy = dy / d, uz = dz / d;
-  return {
-    arrived: Math.abs(r) <= c.AP_ARRIVE, input,
-    vel: { x: bodyVel.x + ux * closing, y: bodyVel.y + uy * closing, z: bodyVel.z + uz * closing },
-  };
+  let vx = bodyVel.x + ux * closing, vy = bodyVel.y + uy * closing, vz = bodyVel.z + uz * closing;
+  if (orbit) {
+    // Circle the target: sideways around it (a circle of latitude, turning the way the planets turn), fading in as we arrive
+    let tx = uz, tz = -ux;                      // horizontal, perpendicular to the line to the target (up x outward, mirrored)
+    const tl = Math.hypot(tx, tz);
+    if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
+    const w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * c.AP_ORBIT_SPEED;
+    vx += tx * w; vz += tz * w;
+    if (w > c.AP_ORBIT_SPEED * 0.5) {           // nose along the direction of travel once we are circling
+      const ay = Math.atan2(-tx, -tz), yErr = wrap(ay - s.yaw);
+      input.steerYaw = clamp(yErr * 0.2, -maxTurn, maxTurn); input.steerPitch = clamp(-s.pitch * 0.2, -maxTurn, maxTurn);
+    }
+  }
+  return { arrived: Math.abs(r) <= c.AP_ARRIVE, input, vel: { x: vx, y: vy, z: vz } };
 }
