@@ -31,19 +31,23 @@ export function createControls(canvas, pad) {
     lastX = downX = e.clientX; lastY = downY = e.clientY;
     canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
   });
+  const stopDrag = () => { dragMode = null; canvas.style.cursor = 'grab'; };
   canvas.addEventListener('pointermove', (e) => {
     if (!dragMode) return;
+    if (e.pointerType === 'mouse' && e.buttons === 0) { stopDrag(); return; }   // the button was released without us seeing it: never stay stuck in a drag
     const dx = (e.clientX - lastX) * VIEW.LOOK_SENS, dy = (e.clientY - lastY) * VIEW.LOOK_SENS;
     if (dragMode === 'steer') { steerYaw -= dx; steerPitch -= dy; } else { lookYaw -= dx; lookPitch -= dy; }
     lastX = e.clientX; lastY = e.clientY;
   });
-  const stopDrag = () => { dragMode = null; canvas.style.cursor = 'grab'; };
   canvas.addEventListener('pointerup', (e) => {
     // A left click that barely moved is a pick, not a camera drag
     if (dragMode === 'look' && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) wantPick = { x: e.clientX, y: e.clientY };
     stopDrag();
   });
   canvas.addEventListener('pointercancel', stopDrag);
+  canvas.addEventListener('lostpointercapture', stopDrag);
+  addEventListener('pointerup', stopDrag);      // released anywhere, even outside the page
+  addEventListener('blur', stopDrag);
 
   // On-screen buttons (hold)
   pad.querySelectorAll('button').forEach((b) => {

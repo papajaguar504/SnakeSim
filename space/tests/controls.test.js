@@ -121,3 +121,16 @@ test('speeds stay as decided: normal top speed 100, cruise 2000', () => {
   for (let i = 0; i < 600; i++) step(sim, input, C.STEP);
   assert.ok(Math.abs(speedOf(sim) - 100) < 0.5);
 });
+
+test('a right-mouse release the page never saw cannot leave steering stuck (A/D must still turn)', async () => {
+  const t = await setup();
+  t.mouse(2, 'down');
+  t.canvas.fire('pointermove', { pointerType: 'mouse', buttons: 0, clientX: 120, clientY: 100 });   // moved with no button down
+  assert.equal(t.controls.sample().steering, false);
+  t.mouse(2, 'down'); t.win.fire('pointerup');
+  assert.equal(t.controls.sample().steering, false, 'released outside the canvas');
+  t.mouse(2, 'down'); t.win.fire('blur');
+  assert.equal(t.controls.sample().steering, false, 'window lost focus');
+  t.key('w'); t.key('d'); t.fly(1);
+  assert.ok(Math.abs(t.sim.ship.yaw) > 0.2);
+});
