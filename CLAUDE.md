@@ -6,7 +6,7 @@ SnakeSim is a browser-based 3D space game (three.js, plain ES modules, no build 
 - `docs/vault/Code-Notes.md`: how the code works and known gaps.
 - `docs/vault/Roadmap.md` and `docs/vault/Backlog.md`: the plan and the to-do list. Update them in the same change when the plan changes.
 - `space/CONTROLS.md`: the controls the owner has decided. Do not change, remove or "simplify" any without his explicit yes. `space/tests/controls.test.js` enforces them.
-- `docs/vault/Orbit-Menu-Spec.md`: the next feature, agreed but not built.
+- `docs/vault/Orbit-Menu-Spec.md`: the right-click orbit menu (built).
 
 ## First step in every fresh clone
 Run `git config core.hooksPath .githooks`. It turns on the pre-commit guard that blocks any commit while a test fails or `space/vendor/` is touched. Never use `--no-verify`.
