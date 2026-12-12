@@ -3,7 +3,7 @@ Updated: 2026-12-12
 
 ## Now (next up, in order)
 Goal: get the star system scientifically right before more gameplay. Each step ends playable.
-1. [M] Science audit: list every place the game departs from real science. No code (source: Commander)
+1. Science audit: done 2026-12-12, see Science-Audit.md
 2. [M] Distance and size scale: one rule from real AU and Earth radii to game units (source: Commander)
 3. [S] Star types use real mass, size and brightness (source: Commander)
 4. [L] Planet types and positions follow the star (Planet-Types.md, waiting for the Commander's markup). Changes the frozen golden test; needs the Commander's yes then (source: Commander)
@@ -11,10 +11,11 @@ Goal: get the star system scientifically right before more gameplay. Each step e
 6. [L] Asteroid belts; decide what they do in play first (source: Commander)
 
 ## Science gaps (tag: SCIENCE-GAP)
-Places that fall short of the science rule. The audit (Now, step 1) adds to this list.
+Places that fall short of the science rule. The full numbered list is in Science-Audit.md.
 - [SCIENCE-GAP] 1 AU is a stand-in (40,000 units); the game has no real distance scale (source: Commander, 2026-12-12)
 - [SCIENCE-GAP] Planet and star sizes are game units that do not correspond to real sizes (source: Commander, 2026-12-12)
 - [SCIENCE-GAP] The current layout is unrealistic, for example rocky planets beyond the snow line (source: Commander, 2026-12-12)
+- [SCIENCE-GAP] Departures to approve or fix: speed versus light, flight model, no gravity on the ship, fast time, lighting, edge of space (Science-Audit.md, section B)
 
 ## Next
 - [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
