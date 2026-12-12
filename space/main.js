@@ -1,6 +1,6 @@
 // Wires the pieces together: input -> fixed-step simulation -> drawing and HUD.
 import { CONFIG } from './core/config.js';
-import { createSim, step, resetShip, stopShip, changeWarp } from './core/sim.js';
+import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget } from './core/sim.js';
 import { createView } from './render/view.js';
 import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
@@ -19,6 +19,8 @@ view.renderer.setAnimationLoop((now) => {
   if (cmds.reset) { resetShip(sim); view.snap(); }
   if (cmds.stop) stopShip(sim);
   if (cmds.warp) changeWarp(sim, cmds.warp);
+  for (const c of cmds.target) { if (c === 'cycle') cycleTarget(sim); else setTarget(sim, null); }
+  if (cmds.pick) { const id = view.pick(sim, cmds.pick.x, cmds.pick.y); if (id !== null) setTarget(sim, id); }
 
   // Fixed-step simulation: always advances in equal slices, however fast the screen refreshes
   const input = controls.sample();

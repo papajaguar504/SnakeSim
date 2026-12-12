@@ -8,12 +8,14 @@ export function createControls(canvas, pad) {
   const keys = new Set();
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
-  let wantReset = false, wantStop = false, wantWarp = 0;
+  let wantReset = false, wantStop = false, wantWarp = 0, wantTarget = [], wantPick = null, downX = 0, downY = 0;
 
   addEventListener('keydown', (e) => {
     const k = norm(e.key);
     if (k === 'Home') { wantReset = true; e.preventDefault(); return; }
     if (k === 'x') { wantStop = true; return; }
+    if (k === 't') { wantTarget.push('cycle'); return; }
+    if (k === 'Escape') { wantTarget.push('clear'); return; }
     if (k === '.') { wantWarp = 1; return; }
     if (k === ',') { wantWarp = -1; return; }
     if (HANDLED.includes(k)) { keys.add(k); e.preventDefault(); }
@@ -26,7 +28,7 @@ export function createControls(canvas, pad) {
   canvas.addEventListener('pointerdown', (e) => {
     if (dragMode) return;
     dragMode = (e.pointerType === 'mouse' && e.button === 0) ? 'look' : 'steer';
-    lastX = e.clientX; lastY = e.clientY;
+    lastX = downX = e.clientX; lastY = downY = e.clientY;
     canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -36,7 +38,11 @@ export function createControls(canvas, pad) {
     lastX = e.clientX; lastY = e.clientY;
   });
   const stopDrag = () => { dragMode = null; canvas.style.cursor = 'grab'; };
-  canvas.addEventListener('pointerup', stopDrag);
+  canvas.addEventListener('pointerup', (e) => {
+    // A left click that barely moved is a pick, not a camera drag
+    if (dragMode === 'look' && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) wantPick = { x: e.clientX, y: e.clientY };
+    stopDrag();
+  });
   canvas.addEventListener('pointercancel', stopDrag);
 
   // On-screen buttons (hold)
@@ -65,6 +71,10 @@ export function createControls(canvas, pad) {
       return input;
     },
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
-    takeCommands() { const c = { reset: wantReset, stop: wantStop, warp: wantWarp }; wantReset = wantStop = false; wantWarp = 0; return c; },
+    takeCommands() {
+      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick };
+      wantReset = wantStop = false; wantWarp = 0; wantTarget = []; wantPick = null;
+      return c;
+    },
   };
 }

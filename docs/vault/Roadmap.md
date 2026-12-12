@@ -64,6 +64,7 @@ Why first: the Commander does not want an EVE clone. The game loads ONE star sys
 ### Phase C: Trimmed navigation (M)
 Kept: select a target (click or a short list), range and bearing readouts with target brackets, **fly to target** with automatic slowdown at a set distance, **orbit** at a range.
 Dropped from the old EVE-style plan: keep-at-range, the full overview list, combat commands, align-and-warp timing, a top-down system map unless it turns out to be needed.
+Status: step 1 (select target: click or T, Esc clears; bracket, edge marker, range and bearing readout) built 2026-12-11. Next: fly-to, then orbit.
 Test: scripted flights check that fly-to arrives and slows at the set distance and orbit holds its range.
 
 ### Phase D: Planet state (M)

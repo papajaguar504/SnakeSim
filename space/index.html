@@ -10,6 +10,9 @@
   #hud { position: absolute; left: 10px; top: 10px; line-height: 1.5; pointer-events: none; text-shadow: 0 0 4px #000; }
   #help { position: absolute; left: 10px; bottom: 10px; opacity: .7; pointer-events: none; }
   #reticle { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 1px solid #66ffcc88; border-radius: 50%; pointer-events: none; }
+  #bracket { position: absolute; left: 0; top: 0; border: 2px solid #ffcc44; pointer-events: none; display: none; box-sizing: border-box; }
+  #bracket.edge { border-radius: 50%; }
+  #bracket span { position: absolute; left: 100%; top: 0; margin-left: 6px; white-space: nowrap; color: #ffcc44; text-shadow: 0 0 4px #000; }
   #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; }
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
@@ -19,7 +22,8 @@
 <body>
 <div id="hud"></div>
 <div id="reticle"></div>
-<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp.</div>
+<div id="bracket"><span></span></div>
+<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp. Click a planet or press T to target (Esc clears).</div>
 <div id="pad">
   <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>

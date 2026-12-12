@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
+import { targetInfo } from '../core/sim.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -62,11 +63,13 @@ export function createView(sim, parent) {
 
   // Planets: drawn from the world data, plus a faint ring for each orbit
   const meshes = new Map();
+  const objects = new Map([[sim.world.bodies[0], starMesh]]);   // every selectable body and the object that draws it
   for (const b of sim.world.bodies) {
     if (b.kind !== 'planet') continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 24, 16), new THREE.MeshLambertMaterial({ color: b.color }));
     scene.add(m);
     meshes.set(b, m);
+    objects.set(b, m);
     const pts = [], tmp = { x: 0, y: 0, z: 0 };
     for (let i = 0; i < 180; i++) { orbitPosition(b.def, (i / 180) * Math.PI * 2, tmp); pts.push(new THREE.Vector3(tmp.x, tmp.y, tmp.z)); }
     scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x2a5a78, transparent: true, opacity: 0.45 })));
@@ -89,10 +92,38 @@ export function createView(sim, parent) {
   const camRel = new THREE.Vector3();           // camera offset from the ship, so it never lags at high speed
   const want = new THREE.Vector3(), camQ = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ');
   const lookFwd = new THREE.Vector3();
+  const bracket = document.getElementById('bracket'), blabel = bracket.querySelector('span');
+  const tmp = new THREE.Vector3();
+
+  // Where a body is on screen: pixels, whether it is in front of the camera, and its on-screen radius in pixels.
+  function screenOf(b, out) {
+    const o = objects.get(b);
+    tmp.copy(o.position);
+    const dist = tmp.distanceTo(camera.position);
+    tmp.project(camera);
+    const front = tmp.z < 1;
+    const nx = front ? tmp.x : -tmp.x, ny = front ? tmp.y : -tmp.y;
+    out.nx = nx; out.ny = ny; out.front = front;
+    out.px = (nx * 0.5 + 0.5) * innerWidth; out.py = (-ny * 0.5 + 0.5) * innerHeight;
+    out.r = (b.radius / dist) * (innerHeight / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    return out;
+  }
+  const sc = {};
 
   return {
     renderer, dom: renderer.domElement,
     snap() { camInit = false; camYaw = camPitch = 0; },
+    // Which body is under a click? The nearest one on screen within a forgiving radius, or null.
+    pick(sim, cx, cy) {
+      let best = null, bestD = Infinity;
+      for (const b of objects.keys()) {
+        screenOf(b, sc);
+        if (!sc.front) continue;
+        const d = Math.hypot(sc.px - cx, sc.py - cy);
+        if (d < Math.max(30, sc.r + 8) && d < bestD) { best = b.id; bestD = d; }
+      }
+      return best;
+    },
     // alpha: how far we are between the previous and current simulation step (0..1)
     render(sim, alpha, dt, look) {
       const s = sim.ship, p = sim.prev;
@@ -131,6 +162,26 @@ export function createView(sim, parent) {
         da[i * 3 + 2] = (((dustBase[i * 3 + 2] - z) % S) + S) % S - S / 2;
       }
       dustAttr.needsUpdate = true;
+      camera.updateMatrixWorld();
+      const ti = targetInfo(sim);
+      if (!ti) bracket.style.display = 'none';
+      else {
+        screenOf(ti.body, sc);
+        const onScreen = sc.front && Math.abs(sc.nx) <= 1 && Math.abs(sc.ny) <= 1;
+        let px = sc.px, py = sc.py, size = Math.max(36, sc.r * 2 + 14);
+        if (!onScreen) {   // off screen or behind: park a marker on the edge, pointing the way
+          const k = 0.92 / Math.max(Math.abs(sc.nx), Math.abs(sc.ny), 1e-6);
+          px = (sc.nx * k * 0.5 + 0.5) * innerWidth; py = (-sc.ny * k * 0.5 + 0.5) * innerHeight; size = 26;
+        }
+        bracket.className = onScreen ? '' : 'edge';
+        bracket.style.display = 'block';
+        bracket.style.width = bracket.style.height = size + 'px';
+        bracket.style.transform = `translate(${px - size / 2}px, ${py - size / 2}px)`;
+        blabel.textContent = `${ti.body.name}  ${ti.range.toFixed(0)}`;
+        const flip = px > innerWidth * 0.6;   // keep the label on screen
+        blabel.style.left = flip ? 'auto' : '100%'; blabel.style.right = flip ? '100%' : 'auto';
+        blabel.style.marginLeft = flip ? '0' : '6px'; blabel.style.marginRight = flip ? '6px' : '0';
+      }
       renderer.render(scene, camera);
     },
   };

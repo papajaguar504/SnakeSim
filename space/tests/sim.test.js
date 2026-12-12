@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { rng, deriveSeed } from '../core/rng.js';
 
@@ -179,4 +179,34 @@ test('the home spawn puts the ship near the first planet, between it and the sta
   const { fwd } = heading(s.yaw, s.pitch), ux = (p.x - s.x) / d, uy = (p.y - s.y) / d, uz = (p.z - s.z) / d;
   assert.ok(fwd.x * ux + fwd.y * uy + fwd.z * uz > 0.99, 'facing the planet');
   assert.equal(speedOf(sim), 0);
+});
+
+test('target cycling goes through the planets, then the star, then none, then wraps', () => {
+  const sim = createSim(1), n = sim.world.system.planets.length, seen = [];
+  for (let i = 0; i < n + 3; i++) { cycleTarget(sim); seen.push(sim.target); }
+  const planets = Array.from({ length: n }, (_, i) => i + 1);
+  assert.deepEqual(seen, [...planets, 0, null, 1]);
+});
+
+test('setTarget accepts real ids and clears on anything else', () => {
+  const sim = createSim(1);
+  setTarget(sim, 2); assert.equal(sim.target, 2);
+  setTarget(sim, 999); assert.equal(sim.target, null);
+  setTarget(sim, 0); assert.equal(sim.target, 0);
+  setTarget(sim, null); assert.equal(sim.target, null);
+  assert.equal(targetInfo(sim), null);
+});
+
+test('target info: range is to the surface, bearing is ~0 facing it and ~180 with it behind', () => {
+  const sim = createSim(1234), p = sim.world.bodies[1];
+  setTarget(sim, 1);
+  let ti = targetInfo(sim);
+  assert.ok(ti.bearing < 0.15, `bearing ${ti.bearing}`);
+  const d = Math.hypot(p.x - sim.ship.x, p.y - sim.ship.y, p.z - sim.ship.z);
+  assert.ok(Math.abs(ti.range - (d - p.radius)) < 1e-6);
+  setTarget(sim, 0);   // the star is behind the spawn point
+  ti = targetInfo(sim);
+  assert.ok(ti.bearing > 2.9, `bearing ${ti.bearing}`);
+  sim.ship.x = p.x; sim.ship.y = p.y; sim.ship.z = p.z; setTarget(sim, 1);
+  assert.equal(targetInfo(sim).range, 0, 'range never goes negative');
 });

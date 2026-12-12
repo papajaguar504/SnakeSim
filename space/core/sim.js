@@ -9,6 +9,7 @@ export function createSim(seed, cfg = CONFIG) {
   const sim = {
     seed, cfg,
     t: 0,                         // ship time in seconds (never warped)
+    target: null,                 // id of the selected body (0 = star), or null
     worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
     clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
@@ -28,6 +29,27 @@ export function resetShip(sim, pose) {
   }
   Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, vx: 0, vy: 0, vz: 0, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
+}
+
+// Select the next body in the list (planets in order, then the star), then none, then the first planet again.
+export function cycleTarget(sim) {
+  const ids = sim.world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id).concat(0);
+  const i = sim.target === null ? -1 : ids.indexOf(sim.target);
+  sim.target = i + 1 >= ids.length ? null : ids[i + 1];
+}
+
+export function setTarget(sim, id) {
+  sim.target = sim.world.bodies.some((b) => b.id === id) ? id : null;
+}
+
+// Range (distance to the surface, never below 0) and bearing (angle between the nose and the target, in radians) of the selected body.
+export function targetInfo(sim) {
+  const b = sim.target === null ? null : sim.world.bodies.find((x) => x.id === sim.target);
+  if (!b) return null;
+  const s = sim.ship, dx = b.x - s.x, dy = b.y - s.y, dz = b.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
+  const f = heading(s.yaw, s.pitch).fwd;
+  const cos = Math.max(-1, Math.min(1, (f.x * dx + f.y * dy + f.z * dz) / d));
+  return { body: b, range: Math.max(0, d - b.radius), bearing: Math.acos(cos) };
 }
 
 // Step the world time-warp up (+1) or down (-1) through the configured levels.
