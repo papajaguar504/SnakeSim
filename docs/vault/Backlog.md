@@ -4,7 +4,7 @@ Updated: 2026-12-12
 ## Now (next up, in order)
 Goal: get the star system scientifically right before more gameplay. Each step ends playable.
 1. Science audit: done 2026-12-12, see Science-Audit.md
-2. [M] Distance and size scale: one rule from real AU and Earth radii to game units (source: Commander)
+2. [M] Distance and size scale: options in Scale-Options.md, waiting for the Commander's choice (source: Commander)
 3. [S] Star types use real mass, size and brightness (source: Commander)
 4. [L] Planet types and positions follow the star (Planet-Types.md, waiting for the Commander's markup). Changes the frozen golden test; needs the Commander's yes then (source: Commander)
 5. [L] Moons, per the rule in System-Concepts.md (source: Commander)
@@ -18,7 +18,7 @@ Places that fall short of the science rule. The full numbered list is in Science
 - [SCIENCE-GAP] Departures to approve or fix: speed versus light, flight model, no gravity on the ship, fast time, lighting, edge of space (Science-Audit.md, section B)
 
 ## Next
-- [M] Warp: "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship. Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
+- [M] Warp: "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship; some visual distortion during warp, nothing over the top (Commander). Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
 - [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
