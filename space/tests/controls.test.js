@@ -86,6 +86,16 @@ test('the camera stays where the pilot leaves it: no easing back behind the ship
   assert.equal(VIEW.RECENTER, 0);
 });
 
+test('C asks for the camera back behind the ship and leaves the ship and autopilot alone', async () => {
+  const t = await setup();
+  const { setTarget, engageAutopilot } = await import('../core/sim.js');
+  setTarget(t.sim, 1); engageAutopilot(t.sim);
+  t.key('c'); t.fly(0.1);
+  assert.ok(t.sim.autopilot);
+  assert.equal(t.controls.takeCommands().center, true);
+  assert.equal(t.controls.takeCommands().center, false, 'one press is one command');
+});
+
 test('right-drag steers the ship', async () => {
   const t = await setup();
   t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 40, 100);

@@ -11,6 +11,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
 | Right click (moved under 5 px) | Asks for the orbit menu (not drawn yet). Does not cancel the autopilot. |
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
+| C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Left click (moved under 5 px) | Selects the planet or star under the cursor |
 | Arrows, R / F | Turn and pitch |
 | Shift | Boost |

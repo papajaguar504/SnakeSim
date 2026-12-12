@@ -8,7 +8,7 @@ export function createControls(canvas, pad) {
   const keys = new Set();
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
-  let wantReset = false, wantStop = false, wantWarp = 0, wantGo = false, wantOrbit = false, wantTarget = [], wantPick = null, downX = 0, downY = 0;
+  let wantReset = false, wantStop = false, wantWarp = 0, wantGo = false, wantOrbit = false, wantCenter = false, wantTarget = [], wantPick = null, downX = 0, downY = 0;
   let resting = false, wantMenu = null;   // resting: the right button is down and the mouse has not moved 5 px yet
 
   addEventListener('keydown', (e) => {
@@ -18,6 +18,7 @@ export function createControls(canvas, pad) {
     if (k === 't') { wantTarget.push('cycle'); return; }
     if (k === 'g') { wantGo = true; return; }
     if (k === 'o') { wantOrbit = true; return; }
+    if (k === 'c') { wantCenter = true; return; }
     if (k === 'Escape') { wantTarget.push('clear'); return; }
     if (k === '.') { wantWarp = 1; return; }
     if (k === ',') { wantWarp = -1; return; }
@@ -87,8 +88,8 @@ export function createControls(canvas, pad) {
     },
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
     takeCommands() {
-      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit, menu: wantMenu };
-      wantMenu = null;
+      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit, menu: wantMenu, center: wantCenter };
+      wantMenu = null; wantCenter = false;
       wantReset = wantStop = false; wantWarp = 0; wantTarget = []; wantPick = null; wantGo = false; wantOrbit = false;
       return c;
     },

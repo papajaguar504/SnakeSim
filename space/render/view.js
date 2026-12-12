@@ -88,7 +88,7 @@ export function createView(sim, parent) {
   });
 
   // Camera state (presentation only)
-  let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false;
+  let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false, centering = false;
   const camRel = new THREE.Vector3();           // camera offset from the ship, so it never lags at high speed
   const want = new THREE.Vector3(), camQ = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ');
   const lookFwd = new THREE.Vector3();
@@ -112,7 +112,9 @@ export function createView(sim, parent) {
 
   return {
     renderer, dom: renderer.domElement,
-    snap() { camInit = false; camYaw = camPitch = 0; },
+    snap() { camInit = false; camYaw = camPitch = 0; centering = false; },
+    // Swing the camera back behind the ship (C key). Looking around again takes over.
+    centerCamera() { camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw)); centering = true; },   // wrapped: shortest way back
     // Which body is under a click? The nearest one on screen within a forgiving radius, or null.
     pick(sim, cx, cy) {
       let best = null, bestD = Infinity;
@@ -135,10 +137,11 @@ export function createView(sim, parent) {
       const speed = Math.hypot(s.vx, s.vy, s.vz);
 
       // Free-look: left-drag orbits the camera around the ship; it stays where left, relative to the ship (VIEW.RECENTER)
-      if (look.active) { camYaw += look.dyaw; camPitch = clamp(camPitch + look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }   // controls already hands us signed deltas (drag left = positive yaw = look left)
+      if (look.active) { centering = false; camYaw += look.dyaw; camPitch = clamp(camPitch + look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }   // controls already hands us signed deltas (drag left = positive yaw = look left)
       else {
         if (wasLooking) camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw));   // shortest way back
-        if (VIEW.RECENTER > 0) { const k = ease(VIEW.RECENTER, dt); camYaw -= camYaw * k; camPitch -= camPitch * k; }
+        const rate = centering ? VIEW.CENTER_RATE : VIEW.RECENTER;
+        if (rate > 0) { const k = ease(rate, dt); camYaw -= camYaw * k; camPitch -= camPitch * k; }
       }
       wasLooking = look.active;
       camQ.setFromEuler(euler.set(camPitch, camYaw, 0, 'YXZ')).premultiply(ship.quaternion);

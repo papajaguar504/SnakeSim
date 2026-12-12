@@ -18,6 +18,7 @@ view.renderer.setAnimationLoop((now) => {
   const cmds = controls.takeCommands();
   if (cmds.reset) { resetShip(sim); view.snap(); }
   if (cmds.stop) stopShip(sim);
+  if (cmds.center) view.centerCamera();
   if (cmds.warp) changeWarp(sim, cmds.warp);
   for (const c of cmds.target) { if (c === 'cycle') cycleTarget(sim); else setTarget(sim, null); }
   if (cmds.go) engageAutopilot(sim);

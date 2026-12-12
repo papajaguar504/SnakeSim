@@ -43,6 +43,7 @@ export const CONFIG = Object.freeze({
 export const VIEW = Object.freeze({
   LOOK_SENS: 0.005,        // radians per pixel of mouse drag
   RECENTER: 0,             // free-look camera easing back behind the ship (0 = stays where the pilot leaves it)
+  CENTER_RATE: 6,          // how fast the C key swings the camera back behind the ship
   SKY_RADIUS: 4e5,
   SKY_STARS: 1500,
   DUST_COUNT: 700,
