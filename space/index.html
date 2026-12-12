@@ -14,6 +14,10 @@
   #bracket { position: absolute; left: 0; top: 0; border: 2px solid #ffcc44; pointer-events: none; display: none; box-sizing: border-box; }
   #bracket.edge { border-radius: 50%; }
   #bracket span { position: absolute; left: 100%; top: 0; margin-left: 6px; white-space: nowrap; color: #ffcc44; text-shadow: 0 0 4px #000; }
+  #menu { position: absolute; z-index: 1; min-width: 160px; background: #04181cee; border: 1px solid #3aa; border-radius: 6px; padding: 4px; }
+  #menu div { padding: 4px 8px; color: #ffcc44; }
+  #menu button { display: block; width: 100%; padding: 6px 8px; text-align: left; white-space: pre; font: 14px monospace; background: none; color: #9fe; border: 0; cursor: pointer; }
+  #menu button:hover { background: #1b6a6a; }
   #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; }
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
@@ -24,7 +28,7 @@
 <div id="hud"></div>
 <div id="reticle"></div>
 <div id="bracket"><span></span></div>
-<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. C: camera behind ship. Wheel: zoom. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp. Click a planet or press T to target (Esc clears). G: fly to target. O: orbit target.</div>
+<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. C: camera behind ship. Wheel: zoom. Right-click a planet or star: orders. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp. Click a planet or press T to target (Esc clears). G: fly to target. O: orbit target.</div>
 <div id="pad">
   <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>

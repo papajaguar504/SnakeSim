@@ -63,6 +63,9 @@ export function changeWarp(sim, dir) {
 
 export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim.autopilot = null; }
 
+// Hand the controls back to the pilot. The ship keeps its speed and the target stays selected.
+export function cancelAutopilot(sim) { sim.autopilot = null; }
+
 // Start flying to the selected body. Returns false if nothing is selected.
 export function engageAutopilot(sim) {
   if (sim.target === null) return false;

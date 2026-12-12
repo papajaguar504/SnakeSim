@@ -69,7 +69,7 @@ Status: step 1 (select target: click or T, Esc clears; bracket, edge marker, ran
 Test: scripted flights check that fly-to arrives and slows at the set distance and orbit holds its range.
 
 ### Next, before Phase D
-1. Right-click orbit menu (`Orbit-Menu-Spec.md`). Step 1 of it (click detection) built 2026-12-12.
+1. Right-click orbit menu (`Orbit-Menu-Spec.md`). Steps 1 and 2 (click detection, the menu with a single Orbit item) built 2026-12-12; the three rings are next.
 2. Star-dependent generator: planet types, distances and orbital speeds all follow the star type (Commander, 2026-12-12).
 
 ### Phase D: Planet state (M)

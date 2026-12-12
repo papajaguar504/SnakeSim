@@ -21,6 +21,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 | `render/view.js` | Everything three.js: scene, camera, free-look, bracket overlay, click picking. Reads the sim, never changes it. |
 | `ui/hud.js` | Text readout. |
 | `vendor/` | three.js r160 and its licence. Do not edit. To upgrade, replace the file with the official build and re-run everything. |
+| `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |
 | `CONTROLS.md` | The decided controls. Locked by `tests/controls.test.js`. |
 | `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator) and `controls.test.js` (real input code driving the real sim). |

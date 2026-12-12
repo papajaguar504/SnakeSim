@@ -1,22 +1,28 @@
 // Wires the pieces together: input -> fixed-step simulation -> drawing and HUD.
 import { CONFIG } from './core/config.js';
-import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget, engageAutopilot, engageOrbit } from './core/sim.js';
+import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget, engageAutopilot, engageOrbit, cancelAutopilot } from './core/sim.js';
 import { createView } from './render/view.js';
 import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
+import { createMenu } from './ui/menu.js';
 
 const SEED = 1234;
 const sim = createSim(SEED);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
 const hud = createHud(document.getElementById('hud'));
+const menu = createMenu(document.body, (action, id) => {
+  if (action === 'cancel') { cancelAutopilot(sim); return; }
+  setTarget(sim, id);
+  if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim);
+});
 
 let acc = 0, last = performance.now();
 view.renderer.setAnimationLoop((now) => {
   const frame = Math.min((now - last) / 1000, 0.25); last = now;
 
   const cmds = controls.takeCommands();
-  if (cmds.reset) { resetShip(sim); view.snap(); }
+  if (cmds.reset) { resetShip(sim); view.snap(); menu.close(); }
   if (cmds.stop) stopShip(sim);
   if (cmds.center) view.centerCamera();
   view.zoom(controls.takeZoom());
@@ -25,6 +31,10 @@ view.renderer.setAnimationLoop((now) => {
   if (cmds.go) engageAutopilot(sim);
   if (cmds.orbit) engageOrbit(sim);
   if (cmds.pick) { const id = view.pick(sim, cmds.pick.x, cmds.pick.y); if (id !== null) setTarget(sim, id); }
+  if (cmds.menu) {
+    const id = view.pick(sim, cmds.menu.x, cmds.menu.y);
+    if (id !== null) menu.open(cmds.menu.x, cmds.menu.y, sim.world.bodies.find((b) => b.id === id), !!sim.autopilot);
+  }
 
   // Fixed-step simulation: always advances in equal slices, however fast the screen refreshes
   const input = controls.sample();
