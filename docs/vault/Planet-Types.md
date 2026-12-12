@@ -21,25 +21,48 @@ Marks: **[S]** from a source below, **[C]** calculated here from a source, **[K]
 **The game today is far off:** it gives brightness 0.5 to 1.8 across these five. The real spread is about 0.016 to 12.
 
 ## 2. Planet types
-"Zone" is relative to the habitable zone (HZ) and snow line, so it moves with the star by itself.
+Commander (2026-12-12): many distinct types, each with its own resources, all driven by the star type, fixed when the system is generated from its seed. Includes a game-only Utopia world.
 
-| Type | Forms | Size (Earth = 1) | Large moons [G] | Moon makeup |
+"Zone": HZ is the habitable zone, and the snow line is where water turns to ice. Both move with the star.
+
+| Type | What it is | Zone | Main resources [G] | Large moons [G] |
 |---|---|---|---|---|
-| Scorched rock | well inside HZ | 0.4 to 1.5 | 0 | none |
-| Rocky | inside the snow line | 0.5 to 1.5 | 0 to 1 | rock (from a giant impact) |
-| Super-Earth | inside the snow line | 1.5 to 2 | 0 to 1 | rock |
-| Ocean or temperate | in HZ | 0.8 to 2 | 0 to 1 | rock |
-| Sub-Neptune | anywhere, often close in | 2 to 4 | 0 to 2 | rock and ice |
-| Ice giant | beyond the snow line | about 4 | 2 to 5 | about half rock, half ice |
-| Gas giant | near or beyond the snow line | 9 to 12 | 3 to 6 | ice-rich; inner ones rockier |
-| Hot Jupiter (rare) | migrated close to the star | 10 to 14 | 0 | stripped |
-| Frozen dwarf | outer edge | under 0.5 | 0 to 1 | ice and rock |
+| Lava | molten surface | very close to the star | metals, rare metals | 0 |
+| Barren rock | dead, airless rock | inside the snow line | metals, silicates | 0 to 1 |
+| Toxic | thick poison air, like Venus | inner edge of HZ and just inside | chemicals, silicates | 0 |
+| Desert | dry, thin air, like Mars | HZ and just outside | silicates, metals | 0 to 2 (small) |
+| Temperate | Earth-like | HZ | food, water, metals | 0 to 1 |
+| Jungle | warm, wet, thick life | warm side of HZ | food, organic compounds, water | 0 to 1 |
+| Ocean | water world | HZ and just outside | water, food | 0 to 2 |
+| Utopia | game invention: everything | HZ only, very rare | all of them | 1 to 2 |
+| Barren ice | frozen, airless | beyond the snow line | water, gas fuel | 0 to 1 |
+| Ice giant | cold, thick gas and ices | beyond the snow line | gas fuel, chemicals, water | 2 to 5 |
+| Gas giant | hydrogen and helium | near or beyond the snow line; rarely migrated close in ("hot", no moons) | gas fuel, exotics | 3 to 6 |
 
-- Size ranges: **[K]**.
-- Moon makeup: regular moons of giants are ice-rich, with the inner ones rockier; Uranus's are about half rock and half ice. **[S]** Large moons of rocky planets mostly come from giant impacts, and are not the normal case. **[S]**
-- Small captured rocks can orbit any planet (like the Mars moons) and are not counted above. **[K]**
+- Sizes: rocky types about 0.4 to 2 Earths, ocean up to 3, ice giants about 4, gas giants 9 to 14. **[K]**
+- Where lava, desert, toxic and ice worlds sit follows temperature. **[K]** Jungle and Utopia are game types. **[G]**
+- Moons of giants are ice-rich, with inner ones rockier; Uranus's are about half rock and half ice. **[S]** Large moons of rocky planets mostly come from giant impacts, and are not the normal case. **[S]** Small captured rocks are not counted. **[K]**
+- A moon gets a type too: barren rock, barren ice, or lava (like Jupiter's Io). **[K]**
+- For comparison, EVE has eight types with resources (barren, gas, ice, lava, oceanic, plasma, storm, temperate) and a shattered type without. **[S]** Our types and resources are our own.
+
+## Resources (draft) [G]
+Metals, rare metals, silicates, water, food, organic compounds, chemicals, gas fuel, exotics. Asteroid belts would add metals and rare metals.
+
+## Seeds
+The star type and every planet, moon and resource come from the seed. The same seed gives the same system on every visit, on the same generator version. **[K, how the code works today]** A system does not need every type; the galaxy as a whole does. **[G]**
 
 ## 3. How common, by star
+**Living and special worlds, by star [G]:**
+
+| | M | K | G | F | A |
+|---|---|---|---|---|---|
+| Temperate | rare (one face always to the star) | common | common | some | very rare (young system) |
+| Jungle | very rare | some | some | rare | none |
+| Ocean | some | some | some | some | rare |
+| Utopia | none | very rare | very rare | extremely rare | none |
+
+The other types follow from the zones and these physics trends:
+
 | | M | K | G | F | A |
 |---|---|---|---|---|---|
 | Small planets (1 to 4 Earths) | very many | many | medium | fewer | unknown |
@@ -69,5 +92,6 @@ Marks: **[S]** from a source below, **[C]** calculated here from a source, **[K]
 - Giants by star: https://arxiv.org/html/1805.00023v2
 - Debris discs: https://arxiv.org/html/1803.00072 , https://arxiv.org/pdf/2502.03584
 - Asteroid belts: https://arxiv.org/pdf/1211.0023
+- EVE planet types: https://wiki.eveuniversity.org/Planet
 - Moons: https://arxiv.org/pdf/2311.05390 , https://arxiv.org/html/1405.1455 , https://en.wikipedia.org/wiki/Icy_moon
 - Moon stability: https://arxiv.org/pdf/0806.2882
