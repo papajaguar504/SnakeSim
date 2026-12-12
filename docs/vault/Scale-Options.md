@@ -31,3 +31,8 @@ The warp speed is a game choice and can be tuned.
 - Real moon distances would replace the accepted formula. Jupiter's large moons already land at about 1 to 5 minutes.
 - Planet motion can run on real time, with time warp for watching it: no built-in speed-up.
 - Big rebuild: space boundary, camera range, autopilot distances, orbit rings, and finding far objects (a list of bodies becomes necessary).
+
+## Under discussion (2026-12-12)
+- The Commander is leaning to B, not final.
+- Possible rule: crossing a system takes about 1 hour at most, in real time, so the player's time is not wasted in empty space.
+- With B, speed 100 covers only about 0.14 AU in an hour, so a normal-speed rule cannot hold across larger systems. Warp would have to carry it.
