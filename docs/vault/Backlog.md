@@ -2,20 +2,30 @@
 Updated: 2026-12-12
 
 ## Now (next up, in order)
-- [M] Planet types: draft table in Planet-Types.md, waiting for the Commander's markup. Concept only (source: Commander)
-- [L] System generator rework, before any saves exist: everything follows the star type using real physics (planet types, distances, speeds), wider spacing, moons per the rule in System-Concepts.md; keep orbit rings clear of neighbouring orbits. Changes the frozen golden test (source: Commander)
+Goal: get the star system scientifically right before more gameplay. Each step ends playable.
+1. [M] Science audit: list every place the game departs from real science. No code (source: Commander)
+2. [M] Distance and size scale: one rule from real AU and Earth radii to game units (source: Commander)
+3. [S] Star types use real mass, size and brightness (source: Commander)
+4. [L] Planet types and positions follow the star (Planet-Types.md, waiting for the Commander's markup). Changes the frozen golden test; needs the Commander's yes then (source: Commander)
+5. [L] Moons, per the rule in System-Concepts.md (source: Commander)
+6. [L] Asteroid belts; decide what they do in play first (source: Commander)
+
+## Science gaps (tag: SCIENCE-GAP)
+Places that fall short of the science rule. The audit (Now, step 1) adds to this list.
+- [SCIENCE-GAP] 1 AU is a stand-in (40,000 units); the game has no real distance scale (source: Commander, 2026-12-12)
+- [SCIENCE-GAP] Planet and star sizes are game units that do not correspond to real sizes (source: Commander, 2026-12-12)
+- [SCIENCE-GAP] The current layout is unrealistic, for example rocky planets beyond the snow line (source: Commander, 2026-12-12)
 
 ## Next
 - [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
-- [M] Science audit: list where the game departs from real science today (distances, sizes, star brightness, planet periods, rocky planets beyond the snow line) and fix in the rework (source: Commander, science rule 2026-12-12)
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
 - [S] Time warp near bodies: a ship parked by a planet at x1000 can be flung to its far side (source: Code-Notes.md)
-- [L] Asteroid belts: decide what they do in play first (source: Commander)
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later
+New ideas go here until the star system is done.
 - [L] Comets, rogue planets, Lagrange points as battle sites (source: Commander)
 - [L] Landing on planets (source: Commander)
 - [L] Roadmap phases: planet orbit screen, galaxy and star-to-star travel, choose the core gameplay loop, first gameplay loop, saves and hosting (source: Roadmap.md)
