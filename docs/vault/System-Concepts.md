@@ -10,6 +10,11 @@ Started 2026-12-12. Nothing here is built or agreed in detail.
 - Lagrange points of different body pairs as places where fleets fight.
 - Systems may need more room to fit all of this.
 
+- Different planet types, which influence moon count, moon composition and travel times.
+- Eventually landing on planets.
+- Space stations orbiting planets, and sometimes moons.
+- Every orbiting body (moon, station and so on) can be selected and has Fly to.
+
 ## Notes (Claude)
 - Moons and comets can stay "on rails" like planets (position is a function of time). A rogue planet can too, on an open path.
 - Real Lagrange points are five per pair of bodies (L1 to L5), so they can be worked out from the two bodies' positions. L4 and L5 are the stable ones.
@@ -19,7 +24,7 @@ Started 2026-12-12. Nothing here is built or agreed in detail.
 ## Moon spacing
 Commander (2026-12-12): the closest moon is about 1 minute away at normal top speed (100); farther moons take longer; moon orbits never intersect; realism, but it is a game.
 
-Proposed formula, not yet confirmed: moon n (1 = closest) orbits the planet's centre at `6.6 * planet radius + 6000 * 1.6^(n-1)`.
+Formula, accepted for now (Commander, 2026-12-12): moon n (1 = closest) orbits the planet's centre at `6.6 * planet radius + 6000 * 1.6^(n-1)`.
 - From the High ring that is about 60, 96, 154 and 246 seconds for moons 1 to 4.
 - Separate circular radii, so paths cannot intersect. The 1.6 spacing is close to Jupiter's large moons (from memory).
 - Farther moons move slower (Kepler).
@@ -27,7 +32,7 @@ Proposed formula, not yet confirmed: moon n (1 = closest) orbits the planet's ce
 - The 1 minute is manual flight. Fly to uses cruise and would be much quicker.
 
 ## Open questions
-1. Is the 1 minute measured from the planet's High ring, as proposed, or from closer in?
+1. Which planet types, and how does each set moon count, moon composition and spacing?
 2. Real proportions or compressed ones? (Real distances are mostly empty space.)
 3. What does an asteroid belt do in play: scenery, hazard, resources, cover?
 4. Which of these comes first?
