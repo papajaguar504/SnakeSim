@@ -82,8 +82,11 @@ function engage(sim, then, ring, warpOver) {
   return true;
 }
 
-// Turn to face the selected body, then hand back. It never drives the ship.
-export function engageAlign(sim) {
+// Face the selected body and keep facing it, at whatever speed the ship already has. It never speeds up or slows down.
+// Warp is a direct shot: while travelling in warp this does nothing, and the target stays as it was.
+export function engageAlign(sim, id = sim.target) {
+  if (sim.warping || id === null) return false;
+  setTarget(sim, id);
   if (sim.target === null) return false;
   sim.autopilot = { target: sim.target, mode: 'align', arrived: false };
   return true;
@@ -125,7 +128,7 @@ export function emptyInput() {
 
 export function step(sim, realInput, dt = sim.cfg.STEP) {
   const c = sim.cfg, s = sim.ship, p = sim.prev;
-  let input = realInput, apVel = null, warpVel = null;
+  let input = realInput, apVel = null, warpVel = null, holdSpeed = false;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
@@ -135,7 +138,8 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
       if (a.mode === 'align') {
         const al = alignControl(s, body, c);
         input = { ...realInput, ...al.input };
-        if (al.done) sim.autopilot = null;
+        a.arrived = al.done;
+        holdSpeed = true;
       } else if (a.mode === 'warp') {
         const w = warpControl(a, s, body, vel, c);
         input = { ...realInput, ...w.input };
@@ -178,6 +182,9 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   const speedBefore = Math.hypot(s.vx, s.vy, s.vz);
   if (warpVel) {
     s.vx = warpVel.x; s.vy = warpVel.y; s.vz = warpVel.z;
+  } else if (holdSpeed) {
+    // Align to: the speed is kept and goes where the nose points, so the ship does not drift off the line to the body
+    s.vx = fwd.x * speedBefore; s.vy = fwd.y * speedBefore; s.vz = fwd.z * speedBefore;
   } else if (input.cruise) {
     // Cruise: velocity eases toward full speed along the nose, so steering curves the whole path
     const k = ease(c.CRUISE_EASE);

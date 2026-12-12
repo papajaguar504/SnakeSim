@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, stopShip } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
 import { orbitRange, orbitSpeed } from '../core/autopilot.js';
@@ -520,27 +520,64 @@ test('manual input leaves orbit, and G or O switch between approach and orbit', 
   assert.equal(sim.autopilot, null);
 });
 
-test('Align to turns the nose onto the body, then finishes without driving the ship', () => {
+const OUTER = Math.max(...createSim(481).world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id));
+
+test('Align to turns the nose onto the body without moving a ship at rest', () => {
   const sim = createSim(481);
   for (const b of sim.world.bodies) {
     resetShip(sim);
     sim.ship.yaw += Math.PI;   // start facing away
     const at = { x: sim.ship.x, y: sim.ship.y, z: sim.ship.z };
-    setTarget(sim, b.id);
-    assert.equal(engageAlign(sim), true);
-    for (let t = 0; t < 10 && sim.autopilot; t += C.STEP) step(sim, emptyInput());
-    assert.equal(sim.autopilot, null, `${b.name}: still turning`);
+    assert.equal(engageAlign(sim, b.id), true);
+    for (let t = 0; t < 10; t += C.STEP) step(sim, emptyInput());
+    assert.equal(sim.autopilot.arrived, true, `${b.name}: not locked on`);
     assert.ok(targetInfo(sim).bearing < 0.01, `${b.name}: bearing ${targetInfo(sim).bearing}`);
     assert.deepEqual({ x: sim.ship.x, y: sim.ship.y, z: sim.ship.z }, at, `${b.name}: the ship moved`);
   }
 });
 
+test('Align to keeps the speed the ship already has, and sends it where the nose points', () => {
+  const sim = createSim(481);
+  sim.ship.yaw += Math.PI;   // away from the home planet, so the cruise does not run into it
+  run(sim, 3, { cruise: true });
+  const speed = speedOf(sim);
+  assert.ok(speed > C.MAX_SPEED);
+  engageAlign(sim, OUTER);
+  run(sim, 10);
+  assert.ok(Math.abs(speedOf(sim) - speed) < 1e-6, `speed ${speedOf(sim)}, was ${speed}`);
+  const f = heading(sim.ship.yaw, sim.ship.pitch).fwd, v = sim.ship;
+  assert.ok((f.x * v.vx + f.y * v.vy + f.z * v.vz) / speed > 0.9999, 'drifting off the nose');
+  assert.ok(targetInfo(sim).bearing < 0.01);
+});
+
+test('Align to keeps tracking a moving body', () => {
+  const sim = createSim(481);
+  const moon = sim.world.bodies.find((b) => b.kind === 'moon');
+  sim.clock.scale = 1000;
+  engageAlign(sim, moon.id);
+  run(sim, 5);
+  const before = { x: moon.x, y: moon.y, z: moon.z };
+  for (let t = 0; t < 60; t += C.STEP) { step(sim, emptyInput()); assert.ok(targetInfo(sim).bearing < 0.02); }
+  assert.ok(Math.hypot(moon.x - before.x, moon.y - before.y, moon.z - before.z) > 100, 'the moon did not move');
+});
+
+test('Align to does nothing while travelling in warp', () => {
+  const sim = createSim(481);
+  setTarget(sim, OUTER);
+  engageWarp(sim);
+  run(sim, 20);
+  assert.equal(sim.warping, true);
+  assert.equal(engageAlign(sim, sim.world.home), false);
+  assert.equal(sim.target, OUTER);
+  run(sim, 1);
+  assert.equal(sim.warping, true);
+});
+
 test('Align to needs a target, and manual input breaks it off', () => {
   const sim = createSim(481);
   assert.equal(engageAlign(sim), false);
-  setTarget(sim, sim.world.home);
   sim.ship.yaw += Math.PI;
-  engageAlign(sim);
+  engageAlign(sim, sim.world.home);
   step(sim, { ...emptyInput(), thrust: 1 });
   assert.equal(sim.autopilot, null);
 });

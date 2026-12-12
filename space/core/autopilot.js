@@ -49,7 +49,8 @@ export function warpControl(a, s, body, bodyVel, c) {
   return { input, vel: { x: bodyVel.x + dx / d * a.speed, y: bodyVel.y + dy / d * a.speed, z: bodyVel.z + dz / d * a.speed } };
 }
 
-// Align to: turn the nose onto the body and nothing else. No thrust and no velocity of its own.
+// Align to: keep the nose on the body, following it as it moves. No thrust and no velocity of its own; sim.js keeps the
+// speed the ship already has and points it along the nose.
 export function alignControl(s, body, c) {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
   const wantPitch = clamp(Math.asin(clamp(dy / d, -1, 1)), -c.MAX_PITCH, c.MAX_PITCH);

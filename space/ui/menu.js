@@ -7,12 +7,12 @@ import { fmtDistance } from '../core/science.js';
 const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'High', 'GEO']];
 
 // The entries to offer, with each ring's height above the surface. "Cancel autopilot" only while one is flying.
-export function menuItems(body, autopilotActive, cfg = CONFIG) {
+export function menuItems(body, autopilotActive, cfg = CONFIG, warping = false) {
   const items = [{ action: 'warp', label: 'Warp to', key: '' }, { action: 'fly', label: 'Fly to', key: 'G' }];
   for (const [ring, name, like] of RINGS) {
     items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${fmtDistance(orbitRange(body, cfg, ring), cfg.UNITS_PER_AU)} up`, key: ring === 'medium' ? 'O' : '' });
   }
-  items.push({ action: 'align', label: 'Align to', key: '' });
+  if (!warping) items.push({ action: 'align', label: 'Align to', key: '' });   // warp is a direct shot
   items.push({ action: 'details', label: 'Details', key: '' });
   if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
   return items;
@@ -33,10 +33,10 @@ export function createMenu(parent, onChoose, doc = document, win = window) {
 
   return {
     close,
-    open(x, y, body, autopilotActive) {
+    open(x, y, body, autopilotActive, warping) {
       const title = doc.createElement('div');
       title.textContent = body.name;
-      const buttons = menuItems(body, autopilotActive).map((item) => {
+      const buttons = menuItems(body, autopilotActive, CONFIG, warping).map((item) => {
         const b = doc.createElement('button');
         b.textContent = item.key ? `${item.label}  (${item.key})` : item.label;
         b.addEventListener('click', () => { close(); onChoose(item.action, body.id, item.ring); });

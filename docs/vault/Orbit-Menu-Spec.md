@@ -7,7 +7,7 @@ Menu items: **Fly to**, **Orbit: Low**, **Orbit: Medium**, **Orbit: High** (each
 
 Keys G (Fly to), O (Orbit, Medium ring) and T (target) stay as keyboard shortcuts and are documented as such in `space/CONTROLS.md` for the game guide. Touch (long-press) is later.
 
-Added 2026-12-12: **Align to**, turns the ship to face the body and does nothing else.
+Added 2026-12-12: **Align to**, turns the ship to face the body and tracks it. The ship keeps its speed, along the nose. Not available while travelling in warp.
 
 Added 2026-12-12: **Details**, a window about the body (name, type, size, distance in AU, orbital period, temperature, zone).
 

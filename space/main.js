@@ -22,11 +22,12 @@ const menu = createMenu(document.body, (action, id, ring) => {
     details.show(body.name, bodyDetails(body, sim.world, sim.cfg));
     return;
   }
+  if (action === 'align') { engageAlign(sim, id); return; }
   setTarget(sim, id);
-  if (action === 'align') engageAlign(sim); else if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
+  if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });
 const bodyById = (id) => sim.world.bodies.find((b) => b.id === id);
-const list = createList(document.body, (id) => setTarget(sim, id), (id, x, y) => menu.open(x, y, bodyById(id), !!sim.autopilot));
+const list = createList(document.body, (id) => setTarget(sim, id), (id, x, y) => menu.open(x, y, bodyById(id), !!sim.autopilot, sim.warping));
 document.getElementById('listbutton').addEventListener('click', (e) => { e.currentTarget.blur(); list.toggle(); });
 
 let acc = 0, last = performance.now();
@@ -46,7 +47,7 @@ view.renderer.setAnimationLoop((now) => {
   if (cmds.pick) { const id = view.pick(sim, cmds.pick.x, cmds.pick.y); if (id !== null) setTarget(sim, id); }
   if (cmds.menu) {
     const id = view.pick(sim, cmds.menu.x, cmds.menu.y);
-    if (id !== null) menu.open(cmds.menu.x, cmds.menu.y, sim.world.bodies.find((b) => b.id === id), !!sim.autopilot);
+    if (id !== null) menu.open(cmds.menu.x, cmds.menu.y, sim.world.bodies.find((b) => b.id === id), !!sim.autopilot, sim.warping);
   }
 
   // Fixed-step simulation: always advances in equal slices, however fast the screen refreshes
