@@ -17,7 +17,10 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | X | Stop |
 | Home | Reset to the spawn point |
 | , and . | Time warp down / up (world only, never the ship) |
-| T | Cycle target. Esc clears it |
-| G | Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
-| O | Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
+| T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
+| G | SHORTCUT for the right-click menu item "Fly to" (planned). Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
+| O | SHORTCUT for the right-click menu item "Orbit" (planned; uses the Medium ring). Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
 | Normal top speed 100, cruise 1000 | |
+
+## Game guide notes
+This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (planned, see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.

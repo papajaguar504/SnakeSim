@@ -1,0 +1,20 @@
+# CLAUDE.md: SnakeSim
+
+SnakeSim is a browser-based 3D space game (three.js, plain ES modules, no build step, no dependencies). The playable prototype is in `space/`. This is a PUBLIC repo (fork of kevinAlbs/SphericalSnake, MIT): never commit secrets, private notes or anything from the owner's employer, and never link private repos.
+
+## Read first
+- `docs/vault/Code-Notes.md`: how the code works and known gaps.
+- `docs/vault/Roadmap.md` and `docs/vault/Backlog.md`: the plan and the to-do list. Update them in the same change when the plan changes.
+- `space/CONTROLS.md`: the controls the owner has decided. Do not change, remove or "simplify" any without his explicit yes. `space/tests/controls.test.js` enforces them.
+- `docs/vault/Orbit-Menu-Spec.md`: the next feature, agreed but not built.
+
+## Rules
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). Run it before every commit. All tests must pass.
+- `space/core/` stays pure: no three.js, no DOM, same seed + same inputs = same result. One master seed, a separate derived stream per subsystem.
+- Every tunable number lives in `space/core/config.js`. The system generator is frozen once saves exist (golden test in `tests/sim.test.js`).
+- Do not edit `space/vendor/` (three.js r160, byte-identical to the official npm build).
+- Commit and push to `master` directly. No force-push, no history rewrites. Deleting files or branches needs the owner's yes.
+- Verify facts before stating them. Label guesses.
+
+## Working style
+The owner is a QA engineer: technical, but overwhelmed by long instruction lists. Give one small step at a time. He uses Windows (Command Prompt, not PowerShell). Be direct, no padding, disagree plainly when something is a bad idea.
