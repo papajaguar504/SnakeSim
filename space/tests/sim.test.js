@@ -210,3 +210,13 @@ test('target info: range is to the surface, bearing is ~0 facing it and ~180 wit
   sim.ship.x = p.x; sim.ship.y = p.y; sim.ship.z = p.z; setTarget(sim, 1);
   assert.equal(targetInfo(sim).range, 0, 'range never goes negative');
 });
+
+// GOLDEN: pins what generator version 1 produces. If this fails you changed the generator. Once saves exist that
+// breaks them: bump GENERATOR_VERSION and keep the old generator, do not just update these numbers.
+test('generator v1 is frozen: known seeds give known systems', () => {
+  const sig = (seed) => { const s = generateSystem(seed, C); return `${s.star.type} ${s.planets.map((p) => Math.round(p.a) + (p.gas ? 'G' : 'r')).join(' ')}`; };
+  assert.equal(GENERATOR_VERSION, 1);
+  assert.equal(sig(1234), 'K 26445r 34460r 49300r 66438r 91914G 126224G');
+  assert.equal(sig(1), 'F 28496r 41039r 59041r 84612G 116685G');
+  assert.equal(sig(99), 'F 26312r 34372r 48652r 70397G 96275G 127100G');
+});

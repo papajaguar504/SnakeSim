@@ -1,6 +1,8 @@
 # SnakeSim Backlog
 Updated: 2026-12-11
 ## To Do
+- [M] Audit follow-ups 2026-12-11 (need Commander yes): vendor three.js into the repo instead of the CDN; ship-vs-planet/star collision (needed before fly-to); decide on CI (recommend none, see audit note); throttle the HUD; touch targeting (source: audit)
+- [S] Update Brief.md and Spec.md for the real-time star-system design (Code-Notes.md was rewritten 2026-12-11) (source: audit)
 - [S] Delete the two old codex branches on GitHub (Commander said yes 2026-12-11; the session's proxy blocks branch deletes, so do it in the GitHub web UI under Branches) (source: Commander)
 - [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
 - [L] Follow the phased plan in Roadmap.md (re-ordered 2026-12-11): A foundation (done), B one star system with planets on rails and time warp (first piece built), C trimmed navigation (select, fly-to with slowdown, orbit), D planet orbit state, E galaxy and star-to-star travel, then a Commander decision gate on the core loop (source: Commander, 2026-12-11)
@@ -25,6 +27,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [S] Code audit 2026-12-11: eslint clean (2 cosmetic warnings), no secrets, golden test freezing generator v1, Code-Notes.md rewritten for space/, 38 tests (source: Commander)
 - [S] Controls locked down 2026-12-11: space/CONTROLS.md plus 12 input-level tests (A/D turn vs strafe, right-drag steer, left-drag look, click pick, keys, speeds), 36 tests total. Commander reported A/D only strafing; could not reproduce in headless Chrome (source: Commander)
 - [S] Phase C step 1 done 2026-12-11: target selection (click or T, Esc clears), bracket with off-screen edge marker, range and bearing on the HUD, 24 tests (source: Roadmap.md)
 - [S] Removed the unused old Snake game files (index.html, snake.js, leaderboard, images, notes.md) 2026-12-11; still in git history (source: Commander)
