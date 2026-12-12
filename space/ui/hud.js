@@ -19,7 +19,6 @@ export function createHud(el) {
         `Star: ${star.type}-type, ${sim.world.system.planets.length} planets, ${dist.toFixed(0)} away<br>` +
         `Nearest: ${nearName} ${near.toFixed(0)}<br>` +
         `Time x${sim.clock.scale}<br>` +
-        `A/D: ${(input.thrust || input.cruise) && !input.steering ? 'TURN' : 'STRAFE'}  (right mouse ${input.steering ? 'HELD' : 'off'}, thrust ${input.thrust || input.cruise ? 'on' : 'off'})  heading ${((s.yaw * 180 / Math.PI) % 360).toFixed(0)}&deg;<br>` +
         (ti ? `Target: ${ti.body.name}  range ${ti.range.toFixed(0)}  bearing ${(ti.bearing * 180 / Math.PI).toFixed(0)}&deg;` : 'Target: none (click a planet or press T)') +
         (dist >= R - 0.01 ? '<br>At the edge of space' : '');
     },
