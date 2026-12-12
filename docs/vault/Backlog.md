@@ -6,6 +6,8 @@ Updated: 2026-12-12
 - [L] System generator rework, before any saves exist: everything follows the star type using real physics (planet types, distances, speeds), wider spacing, moons per the rule in System-Concepts.md; keep orbit rings clear of neighbouring orbits. Changes the frozen golden test (source: Commander)
 
 ## Next
+- [M] "Details" on the right-click menu: a rough breakdown of what a body is and what it has; later possibly tied to scanning. A basic version can come before planet types exist (source: Commander, 2026-12-12)
+- [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [M] A list of everything in the system to select from, so distant moons and stations can be found (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
 - [S] Time warp near bodies: a ship parked by a planet at x1000 can be flung to its far side (source: Code-Notes.md)
