@@ -9,7 +9,7 @@ import { createDetails } from './ui/details.js';
 import { createList } from './ui/list.js';
 import { bodyDetails } from './core/science.js';
 
-const SEED = 1234;
+const SEED = 481;   // a Sun-like star with an Earth-like home planet, a moon, a belt and giant planets
 const sim = createSim(SEED);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
@@ -19,7 +19,7 @@ const menu = createMenu(document.body, (action, id, ring) => {
   if (action === 'cancel') { cancelAutopilot(sim); return; }
   if (action === 'details') {   // looking something up never changes the target or the autopilot
     const body = sim.world.bodies.find((b) => b.id === id);
-    details.show(body.name, bodyDetails(body, sim.world.system, sim.cfg));
+    details.show(body.name, bodyDetails(body, sim.world, sim.cfg));
     return;
   }
   setTarget(sim, id);

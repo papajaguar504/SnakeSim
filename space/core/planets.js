@@ -1,0 +1,26 @@
+// Planet, moon and asteroid types, and how likely each is by star. Pure data.
+// Zones and trends: docs/vault/Planet-Types.md. Resources and the Utopia and Jungle types are game inventions.
+export const TYPES = Object.freeze({
+  lava:     { label: 'Lava world',     color: 0xd9481c, resources: ['metals', 'rare metals'] },
+  barren:   { label: 'Barren rock',    color: 0x8d8276, resources: ['metals', 'silicates'] },
+  toxic:    { label: 'Toxic world',    color: 0xc9b458, resources: ['chemicals', 'silicates'] },
+  desert:   { label: 'Desert world',   color: 0xc98b52, resources: ['silicates', 'metals'] },
+  temperate:{ label: 'Temperate world', color: 0x3f8fd0, resources: ['food', 'water', 'metals'] },
+  jungle:   { label: 'Jungle world',   color: 0x2f9e4f, resources: ['food', 'organic compounds', 'water'] },
+  ocean:    { label: 'Ocean world',    color: 0x2456b8, resources: ['water', 'food'] },
+  utopia:   { label: 'Utopia world',   color: 0x58e0c0, resources: ['metals', 'rare metals', 'silicates', 'water', 'food', 'organic compounds', 'chemicals', 'gas fuel', 'exotics'] },
+  ice:      { label: 'Barren ice',     color: 0xcfe4ee, resources: ['water', 'gas fuel'] },
+  icegiant: { label: 'Ice giant',      color: 0x7fc7d9, resources: ['gas fuel', 'chemicals', 'water'] },
+  gas:      { label: 'Gas giant',      color: 0xd9b38c, resources: ['gas fuel', 'exotics'] },
+  asteroid: { label: 'Asteroid',       color: 0x9a9a9a, resources: ['metals', 'rare metals'] },
+});
+
+// Per star: how many planets, the chance of gas giants (rises with star mass: arXiv 1805.00023; the values are game
+// choices), and the weights of the living worlds in the habitable zone (game choices).
+export const BY_STAR = Object.freeze({
+  M: { planets: [4, 8], giants: 0.08, hz: { temperate: 1,   jungle: 0.2, ocean: 2,   desert: 3, utopia: 0 } },
+  K: { planets: [4, 8], giants: 0.2,  hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
+  G: { planets: [5, 9], giants: 0.35, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
+  F: { planets: [3, 8], giants: 0.5,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
+  A: { planets: [2, 6], giants: 0.65, hz: { temperate: 0.2, jungle: 0,   ocean: 0.5, desert: 3, utopia: 0 } },
+});

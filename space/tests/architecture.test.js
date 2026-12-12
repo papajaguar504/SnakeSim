@@ -63,7 +63,7 @@ test('the test suite cannot be quietly weakened: nothing skipped, nothing focuse
   // Ratchet: raise this number when you add tests. Lowering it needs a deliberate decision and a note in the commit.
   assert.ok(count >= MIN_TESTS, `only ${count} test() blocks, expected at least ${MIN_TESTS}: tests were removed`);
 });
-const MIN_TESTS = 65;
+const MIN_TESTS = 90;
 
 test('HTML shell loads one entry module and nothing from the network', () => {
   const html = read('index.html');

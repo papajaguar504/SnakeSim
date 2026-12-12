@@ -25,7 +25,7 @@
   #warpfx { position: absolute; inset: 0; display: none; pointer-events: none; -webkit-backdrop-filter: blur(3px) hue-rotate(20deg); backdrop-filter: blur(3px) hue-rotate(20deg);
     -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%); mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%); }
   #listbutton { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font: 14px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
-  #list { position: absolute; left: 10px; top: 210px; background: #04181cee; border: 1px solid #3aa; border-radius: 6px; padding: 4px; }
+  #list { position: absolute; left: 10px; top: 210px; max-height: calc(100% - 320px); overflow-y: auto; background: #04181cee; border: 1px solid #3aa; border-radius: 6px; padding: 4px; }
   #list div { padding: 4px 8px; color: #ffcc44; }
   #list button { display: block; width: 100%; padding: 5px 8px; text-align: left; white-space: pre; font: 14px monospace; background: none; color: #9fe; border: 0; cursor: pointer; }
   #list button:hover, #list button.on { background: #1b6a6a; }

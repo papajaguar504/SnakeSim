@@ -23,12 +23,14 @@ export function createSim(seed, cfg = CONFIG) {
   return sim;
 }
 
-// Put the ship at rest. With no pose it goes to the home spawn: on the star side of the first planet, facing it.
+// Put the ship at rest. With no pose it goes to the home spawn: on the star side of the home planet, facing it.
 export function resetShip(sim, pose) {
   if (!pose) {
-    const p = sim.world.bodies[1], d = Math.hypot(p.x, p.y, p.z) || 1;
-    const ux = p.x / d, uy = p.y / d, uz = p.z / d, gap = sim.cfg.SPAWN_GAP;
-    pose = { x: p.x - ux * gap, y: p.y - uy * gap + 300, z: p.z - uz * gap, yaw: Math.atan2(-ux, -uz), pitch: Math.asin(uy) * 0.5 };
+    const p = sim.world.bodies[sim.world.home], d = Math.hypot(p.x, p.y, p.z) || 1, c = sim.cfg;
+    const ux = p.x / d, uy = p.y / d, uz = p.z / d, gap = Math.max(c.SPAWN_MIN, p.radius * c.SPAWN_RADII), up = gap * 0.05;
+    const x = p.x - ux * gap, y = p.y - uy * gap + up, z = p.z - uz * gap;
+    const dx = p.x - x, dy = p.y - y, dz = p.z - z;
+    pose = { x, y, z, yaw: Math.atan2(-dx, -dz), pitch: Math.asin(dy / Math.hypot(dx, dy, dz)) * 0.5 };
   }
   sim.autopilot = null;
   sim.warping = false;
@@ -36,9 +38,9 @@ export function resetShip(sim, pose) {
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
 }
 
-// Select the next body in the list (planets in order, then the star), then none, then the first planet again.
+// Select the next body in the list (planets, moons, asteroid, then the star), then none, then the first planet again.
 export function cycleTarget(sim) {
-  const ids = sim.world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id).concat(0);
+  const ids = sim.world.bodies.filter((b) => b.kind !== 'star').map((b) => b.id).concat(0);
   const i = sim.target === null ? -1 : ids.indexOf(sim.target);
   sim.target = i + 1 >= ids.length ? null : ids[i + 1];
 }
@@ -125,7 +127,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
     else {
-      const bv = bodyVelocity(body, sim.worldT), k = sim.clock.scale;
+      const bv = bodyVelocity(sim.world.bodies, body, sim.worldT), k = sim.clock.scale;
       const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
       if (a.mode === 'warp') {
         const w = warpControl(a, s, body, vel, c);
@@ -137,7 +139,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
           a.mode = 'approach'; sim.warping = false;
         }
       } else {
-        const ap = autopilotControl(s, body, vel, c, a.mode, a.ring);
+        const ap = autopilotControl(s, body, vel, c, a.mode, a.ring, sim.world.system.star.mass);
         a.arrived = ap.arrived;
         input = { ...realInput, ...ap.input };
         apVel = ap.vel;

@@ -1,16 +1,25 @@
-// Real-science facts about a star or planet, for the Details window. Pure: no drawing, no DOM.
+// Real physics and real star figures. Pure: no drawing, no DOM.
 // Star values: Mamajek's main-sequence table, version 2022.04.16 (mass, radius and luminosity, Sun = 1).
 // https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
-// The generator does not use these yet, so they do not change how a system is laid out or lit.
+// weight: share of M to A dwarfs near the Sun, from https://www.pas.rochester.edu/~emamajek/memo_star_dens.html
+import { TYPES } from './planets.js';
+
 export const STARS = Object.freeze({
-  M: { spectral: 'M3V', label: 'red dwarf', mass: 0.37, radius: 0.36, lum: 0.0162 },
-  K: { spectral: 'K2V', label: 'orange dwarf', mass: 0.82, radius: 0.78, lum: 0.37 },
-  G: { spectral: 'G2V', label: 'yellow dwarf', mass: 1.00, radius: 1.01, lum: 1.02 },
-  F: { spectral: 'F5V', label: 'yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6 },
-  A: { spectral: 'A5V', label: 'white star', mass: 1.88, radius: 1.79, lum: 12.3 },
+  M: { spectral: 'M3V', label: 'red dwarf',         mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xff8a5c },
+  K: { spectral: 'K2V', label: 'orange dwarf',      mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffb36b },
+  G: { spectral: 'G2V', label: 'yellow dwarf',      mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xfff0a8 },
+  F: { spectral: 'F5V', label: 'yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xfff8e0 },
+  A: { spectral: 'A5V', label: 'white star',        mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0xcfe0ff },
 });
 
-export const ALBEDO = 0.3;   // share of light reflected: Earth's value, assumed for every planet until types exist
+// Standard constants.
+export const SUN_RADIUS_AU = 0.00465047;
+export const EARTH_RADIUS_AU = 4.2635e-5;
+export const AU_KM = 149.6e6;
+export const YEAR_S = 3.15576e7;
+export const EARTH_PER_SUN = 3.003e-6;   // Earth's mass as a share of the Sun's
+
+export const ALBEDO = 0.3;   // share of light reflected: Earth's value, assumed for every planet
 
 // Zone edges in AU, all scaled by the square root of the star's brightness (a simplification).
 // Habitable zone from Kopparapu et al. 2013 (the Sun's 0.95 to 1.67 AU); snow line about 2.7 AU for the Sun.
@@ -25,39 +34,58 @@ export const periodYears = (au, mass) => Math.sqrt(au ** 3 / mass);
 // Planetary equilibrium temperature in kelvin (no greenhouse effect, no internal heat).
 export const equilibriumTemp = (au, lum, albedo = ALBEDO) => 278.6 * ((1 - albedo) * lum) ** 0.25 / Math.sqrt(au);
 
+// Gravitational parameter G*M in game units^3 / s^2, for a mass given in Suns.
+export const gm = (suns, unitsPerAu) => 4 * Math.PI * Math.PI * suns * unitsPerAu ** 3 / (YEAR_S * YEAR_S);
+
 export function zoneName(au, z) {
   if (au < z.hzIn) return 'Too hot for liquid water';
   if (au <= z.hzOut) return 'Habitable zone';
   return au < z.snow ? 'Too cold for liquid water' : 'Beyond the snow line (ice)';
 }
 
-const num = (v) => (v >= 10 ? v.toFixed(0) : v.toFixed(2));
-const days = (years) => (years < 2 ? `${Math.round(years * 365.25)} days` : `${num(years)} years`);
+const num = (v) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
+const whole = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const span = (seconds) => {
+  const d = seconds / 86400;
+  return d < 2 ? `${num(seconds / 3600)} hours` : d < 730 ? `${whole(d)} days` : `${num(seconds / YEAR_S)} years`;
+};
+
+// A distance for the screen: AU when it is large enough to read that way, otherwise thousands of km.
+export function fmtDistance(units, unitsPerAu) {
+  const au = units / unitsPerAu;
+  return au >= 0.01 ? `${au.toFixed(2)} AU` : `${whole(units * AU_KM / unitsPerAu)} km`;
+}
 
 // The rows of the Details window for a body: [label, value] pairs.
-export function bodyDetails(body, system, cfg) {
-  const star = STARS[system.star.type];
-  const size = ['Size', `radius ${Math.round(body.radius)} units`];
+export function bodyDetails(body, world, cfg) {
+  const star = STARS[world.system.star.type], z = zones(star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;
   if (body.kind === 'star') {
-    const z = zones(star);
     return [
       ['Type', `${star.spectral} ${star.label} (main sequence)`],
-      size,
-      ['Real size', `${star.radius} x the Sun`],
+      ['Radius', `${whole(body.radius * kmPerUnit)} km (${star.radius} x the Sun)`],
       ['Mass', `${star.mass} x the Sun`],
       ['Brightness', `${star.lum} x the Sun`],
       ['Habitable zone', `${num(z.hzIn)} to ${num(z.hzOut)} AU`],
       ['Snow line', `${num(z.snow)} AU`],
+      ['Planets', String(world.system.planets.length)],
     ];
   }
-  const au = body.def.a / cfg.UNITS_PER_AU;
-  const k = equilibriumTemp(au, star.lum);
-  return [
-    ['Type', body.def.gas ? 'Gas giant' : 'Terrestrial (rocky)'],
-    size,
-    ['Distance from star', `${au.toFixed(2)} AU`],
-    ['Orbital period', `${days(periodYears(au, star.mass))} (in game: ${Math.round(body.def.period / 60)} min)`],
+  const d = body.def, parent = world.bodies[body.parent];
+  const starAu = body.kind === 'moon' ? parent.def.au : d.au;   // a moon gets its planet's sunlight
+  const k = equilibriumTemp(starAu, star.lum);
+  const rows = [
+    ['Type', body.kind === 'moon' ? `Moon (${TYPES[body.type].label.toLowerCase()})` : TYPES[body.type].label],
+    ['Radius', `${whole(body.radius * kmPerUnit)} km (${num(d.radiusE)} x Earth)`],
+    ['Mass', `${d.massE < 0.01 ? d.massE.toExponential(1) : num(d.massE)} x Earth`],
+    ['Surface gravity', `${num(d.massE / d.radiusE ** 2)} g`],
+    body.kind === 'moon'
+      ? ['Distance from planet', `${whole(d.a * kmPerUnit)} km`]
+      : ['Distance from star', `${d.au.toFixed(d.au < 1 ? 3 : 2)} AU`],
+    ['Orbital period', span(d.period)],
     ['Temperature', `about ${Math.round(k)} K (${Math.round(k - 273.15)} C), before any greenhouse effect`],
-    ['Zone', zoneName(au, zones(star))],
+    ['Zone', zoneName(starAu, z)],
   ];
+  if (body.kind === 'planet') rows.push(['Moons', String(d.moons.length)]);
+  rows.push(['Resources', TYPES[body.type].resources.join(', ')]);
+  return rows;
 }

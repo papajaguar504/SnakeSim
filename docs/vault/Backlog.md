@@ -2,25 +2,19 @@
 Updated: 2026-12-12
 
 ## Now (next up, in order)
-Goal: get the star system scientifically right before more gameplay. Each step ends playable.
-1. Science audit: done 2026-12-12, see Science-Audit.md
-2. Scale decided 2026-12-12: B (1 AU = 2,500,000 units) and at most 5 minutes for any warp; not built yet, needs warp and a list of bodies first (Scale-Options.md)
-3. [S] Star types use real mass, size and brightness (source: Commander)
-4. [L] Planet types and positions follow the star (Planet-Types.md, waiting for the Commander's markup). Changes the frozen golden test; needs the Commander's yes then (source: Commander)
-5. [L] Moons, per the rule in System-Concepts.md (source: Commander)
-6. [L] Asteroid belts; decide what they do in play first (source: Commander)
+The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
+- [S] Decide: should Fly to, G, O and the Orbit items warp by themselves when the target is far? Today they cruise, and the screen says how long (source: Claude)
+- [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
 ## Science gaps (tag: SCIENCE-GAP)
-Places that fall short of the science rule. The full numbered list is in Science-Audit.md.
-- [SCIENCE-GAP] 1 AU is a stand-in (40,000 units); the game has no real distance scale (source: Commander, 2026-12-12)
-- [SCIENCE-GAP] Planet and star sizes are game units that do not correspond to real sizes (source: Commander, 2026-12-12)
-- [SCIENCE-GAP] The current layout is unrealistic, for example rocky planets beyond the snow line (source: Commander, 2026-12-12)
-- [SCIENCE-GAP] Departures to approve or fix: speed versus light, flight model, no gravity on the ship, fast time, lighting, edge of space (Science-Audit.md, section B)
+Places that still fall short of the science rule. Details in Science-Audit.md.
+- [SCIENCE-GAP] Departures to approve or fix: flight model, no gravity on the ship, faster orbiting, lighting, star colours (Science-Audit.md, section B)
+- [SCIENCE-GAP] Simplifications: circular orbits, no spin or tilt, one atmosphere-free temperature, planet counts and type weights are game choices (Science-Audit.md, section C)
 
 ## Next
 - [M] Locked-in travel (normal or cruise speed), heading lock and waypoints, per Waypoints-Spec.md; manual cruise stays (source: Commander, 2026-12-12)
-- [M] Warp: first version built 2026-12-12. Speeds set 2026-12-12: warp 3000, cruise 500. Later: research raises warp to 6000. Manual cruise stays (Commander, 2026-12-12). Open: retune for scale B (5 minute cap); steer around bodies instead of passing through them. "Warp to" on the right-click menu. Real flight you can watch, like cruise looks now, passing planets on the way; engine effect on the ship; some visual distortion during warp, nothing over the top (Commander). Proposed to replace Space cruise, not yet decided (needs a yes, it is a locked control). Speed depends on the scale step (source: Commander, 2026-12-12)
-- [M] Details window: basic version built 2026-12-12. Still to come: editable planet name once controlled, planet types, resources, mass and gravity, scanning (source: Commander)
+- [M] Warp: built 2026-12-12; at scale B it is timed (1 AU in about 45 s, never over 5 minutes). Later: research makes it faster. Open: steer around bodies instead of passing through them (source: Commander)
+- [S] Details window: type, size, mass, gravity, distance, period, temperature, zone, moons, resources. Still to come: editable planet name once controlled, scanning (source: Commander)
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [S] System list: built 2026-12-12 (L or the button); moons, stations and waypoints are to appear in it as they are built (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
@@ -37,7 +31,6 @@ New ideas go here until the star system is done.
 - [M] Player's game guide for the controls, from CONTROLS.md (source: Claude, accepted 2026-12-12)
 
 ## Chores
-- [S] Clicking the star can pick a planet hidden behind it (seen in the browser 2026-12-12)
 - [M] Audit follow-ups: decide on CI (recommend none); throttle the HUD; touch targeting, including long-press for the menu (source: audit)
 - [S] Update Brief.md and Spec.md: they still say turn-based, and Brief.md should point at this backlog (source: Commander)
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)

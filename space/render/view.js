@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
+import { fmtDistance } from '../core/science.js';
 import { targetInfo } from '../core/sim.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -19,12 +20,6 @@ export function createView(sim, parent) {
 
   scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.25));   // faint ambient so night sides are not pure black
 
-  // Boundary of the space
-  scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(cfg.R, 32, 20),
-    new THREE.MeshBasicMaterial({ color: 0x2266aa, wireframe: true, transparent: true, opacity: 0.12, side: THREE.BackSide })
-  ));
-
   // Stars: a distant shell that follows the camera, so they never parallax
   const skyRand = rng(deriveSeed(sim.seed, 'sky'));
   const starPos = [];
@@ -37,6 +32,7 @@ export function createView(sim, parent) {
     new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false })
   );
   sky.frustumCulled = false;
+  sky.renderOrder = -1; sky.material.depthWrite = false;   // behind everything, however far away it is
   scene.add(sky);
 
   // Space dust: a lattice of specks that wraps around the ship, so you can see speed and drift
@@ -51,28 +47,59 @@ export function createView(sim, parent) {
   dust.frustumCulled = false;
   scene.add(dust);
 
-  // Star: a glowing sphere with a soft corona, and the light that shines on everything. Type sets color and brightness.
-  const star = sim.world.system.star;
-  const starMesh = new THREE.Mesh(new THREE.SphereGeometry(star.radius, 32, 20), new THREE.MeshBasicMaterial({ color: star.color }));
+  // Star: a glowing sphere with a soft corona, and the light that shines on everything. Type sets color and size.
+  const star = sim.world.system.star, bodies = sim.world.bodies;
+  const starMesh = new THREE.Mesh(new THREE.SphereGeometry(star.radius, 48, 32), new THREE.MeshBasicMaterial({ color: star.color }));
   scene.add(starMesh);
   scene.add(new THREE.Mesh(
-    new THREE.SphereGeometry(star.radius * 1.35, 32, 20),
-    new THREE.MeshBasicMaterial({ color: star.color, transparent: true, opacity: 0.12 + 0.1 * star.lum, blending: THREE.AdditiveBlending, depthWrite: false })
+    new THREE.SphereGeometry(star.radius * 1.35, 48, 32),
+    new THREE.MeshBasicMaterial({ color: star.color, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })
   ));
-  scene.add(new THREE.PointLight(star.color, 4 * star.lum, 0, 0));   // decay 0: far planets are lit as well as near ones
+  scene.add(new THREE.PointLight(star.color, 2.6, 0, 0));   // decay 0: far planets are lit as well as near ones (a game choice)
 
-  // Planets: drawn from the world data, plus a faint ring for each orbit
-  const meshes = new Map();
-  const objects = new Map([[sim.world.bodies[0], starMesh]]);   // every selectable body and the object that draws it
-  for (const b of sim.world.bodies) {
-    if (b.kind !== 'planet') continue;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 24, 16), new THREE.MeshLambertMaterial({ color: b.color }));
+  // Planets, moons and the asteroid: drawn from the world data, plus a faint line for each orbit
+  const meshes = new Map(), moonLines = [];
+  const objects = new Map([[bodies[0], starMesh]]);   // every selectable body and the object that draws it
+  const orbitLine = (def, points, color, opacity) => {
+    const pts = [], tmp = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < points; i++) { orbitPosition(def, (i / points) * Math.PI * 2, tmp); pts.push(new THREE.Vector3(tmp.x, tmp.y, tmp.z)); }
+    const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+    line.frustumCulled = false;
+    scene.add(line);
+    return line;
+  };
+  for (const b of bodies) {
+    if (!b.def) continue;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 32, 20), new THREE.MeshLambertMaterial({ color: b.color }));
     scene.add(m);
     meshes.set(b, m);
     objects.set(b, m);
-    const pts = [], tmp = { x: 0, y: 0, z: 0 };
-    for (let i = 0; i < 180; i++) { orbitPosition(b.def, (i / 180) * Math.PI * 2, tmp); pts.push(new THREE.Vector3(tmp.x, tmp.y, tmp.z)); }
-    scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x2a5a78, transparent: true, opacity: 0.45 })));
+    if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
+    if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
+  }
+
+  // Far bodies are smaller than a pixel: a dot for each, so they show as points of light, as in real space
+  const dotAttr = new THREE.Float32BufferAttribute(new Float32Array(bodies.length * 3), 3);
+  const dotColor = new THREE.Float32BufferAttribute(new Float32Array(bodies.length * 3), 3);
+  const tint = new THREE.Color();
+  bodies.forEach((b, i) => { tint.set(b.color); dotColor.array.set([tint.r, tint.g, tint.b], i * 3); });
+  const dots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', dotAttr).setAttribute('color', dotColor),
+    new THREE.PointsMaterial({ size: 2.5, sizeAttenuation: false, vertexColors: true }));
+  dots.frustumCulled = false;
+  scene.add(dots);
+
+  // The asteroid belt: scattered rocks between its two edges
+  const belt = sim.world.system.belt;
+  if (belt) {
+    const rand = rng(deriveSeed(sim.seed, 'belt')), pts = [];
+    for (let i = 0; i < VIEW.BELT_ROCKS; i++) {
+      const r = belt.inner + rand() * (belt.outer - belt.inner), a = rand() * Math.PI * 2;
+      pts.push(Math.cos(a) * r, (rand() - 0.5) * r * 0.05, Math.sin(a) * r);
+    }
+    const rocks = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)),
+      new THREE.PointsMaterial({ color: 0x8a8070, size: 1.4, sizeAttenuation: false }));
+    rocks.frustumCulled = false;
+    scene.add(rocks);
   }
 
   // Ship: a cone pointing along -Z (its forward)
@@ -133,11 +160,14 @@ export function createView(sim, parent) {
     // Which body is under a click? The nearest one on screen within a forgiving radius, or null.
     pick(sim, cx, cy) {
       let best = null, bestD = Infinity;
+      let onDisk = false, depth = Infinity;
       for (const b of objects.keys()) {
         screenOf(b, sc);
         if (!sc.front) continue;
-        const d = Math.hypot(sc.px - cx, sc.py - cy);
-        if (d < Math.max(30, sc.r + 8) && d < bestD) { best = b.id; bestD = d; }
+        const d = Math.hypot(sc.px - cx, sc.py - cy), dist = objects.get(b).position.distanceTo(camera.position);
+        // A disk under the cursor wins, the nearest one first (so nothing is picked through another); else the closest dot
+        if (d <= sc.r) { if (!onDisk || dist < depth) { onDisk = true; depth = dist; best = b.id; } }
+        else if (!onDisk && d < 30 && d < bestD) { best = b.id; bestD = d; }
       }
       return best;
     },
@@ -145,6 +175,7 @@ export function createView(sim, parent) {
     render(sim, alpha, dt, look) {
       const s = sim.ship, p = sim.prev;
       for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
+      for (const [line, parent] of moonLines) line.position.copy(meshes.get(parent).position);
       const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;
       const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;
       ship.position.set(x, y, z);
@@ -189,6 +220,14 @@ export function createView(sim, parent) {
       const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 
+      // Dots are placed relative to the camera, so they stay steady millions of units out
+      dots.position.copy(camera.position);
+      bodies.forEach((b, i) => {
+        const o = objects.get(b).position;
+        dotAttr.array.set([o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z], i * 3);
+      });
+      dotAttr.needsUpdate = true;
+
       // Sky follows the camera; dust wraps around the ship
       sky.position.copy(camera.position);
       dust.position.set(x, y, z);
@@ -214,7 +253,7 @@ export function createView(sim, parent) {
         bracket.style.display = 'block';
         bracket.style.width = bracket.style.height = size + 'px';
         bracket.style.transform = `translate(${px - size / 2}px, ${py - size / 2}px)`;
-        blabel.textContent = `${ti.body.name}  ${ti.range.toFixed(0)}`;
+        blabel.textContent = `${ti.body.name}  ${fmtDistance(ti.range, cfg.UNITS_PER_AU)}`;
         const flip = px > innerWidth * 0.6;   // keep the label on screen
         blabel.style.left = flip ? 'auto' : '100%'; blabel.style.right = flip ? '100%' : 'auto';
         blabel.style.marginLeft = flip ? '0' : '6px'; blabel.style.marginRight = flip ? '6px' : '0';

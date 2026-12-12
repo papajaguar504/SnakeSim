@@ -3,6 +3,8 @@
 // then (inside AP_CRUISE_DIST) fly in the TARGET'S frame: velocity = the target's velocity plus a closing speed that
 // shrinks with the distance left. That is why it can park beside a planet that is itself moving at ship speed, and
 // it keeps holding station there (backing off gently if too close) until the pilot takes over.
+import { gm, EARTH_PER_SUN } from './science.js';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -12,11 +14,15 @@ export function stopRange(body, c) { return Math.max(c.AP_STOP_MIN, body.radius 
 // How far above the surface a ring is. ring: 'low', 'medium' or 'high'.
 export function orbitRange(body, c, ring = 'medium') { return Math.max(c.ORBIT_FLOOR, body.radius * (c.ORBIT_RINGS[ring] - 1)); }
 
-// Speed around the body on that ring: v = sqrt(mu / r), with mu growing with density and radius cubed.
-export function orbitSpeed(body, c, ring = 'medium') {
-  const density = body.kind === 'star' ? c.ORBIT_DENSITY.star : body.def.gas ? c.ORBIT_DENSITY.gas : c.ORBIT_DENSITY.rocky;
-  const ref = c.ORBIT_REF_RADIUS, refDist = ref + orbitRange({ radius: ref }, c, 'low');
-  return c.ORBIT_REF_SPEED * Math.sqrt(density * (body.radius / ref) ** 3 * refDist / (body.radius + orbitRange(body, c, ring)));
+// Speed around the body on that ring: the real orbital speed sqrt(GM / r), sped up so it can be seen, and capped.
+export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
+  const suns = body.kind === 'star' ? starMass : body.def.massE * EARTH_PER_SUN;
+  return Math.min(c.ORBIT_SPEED_MAX, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
+}
+
+// How long a warp over this many units takes, in seconds (not counting lining up and charging).
+export function warpSeconds(distance, c) {
+  return Math.min(c.WARP_MAX_SECONDS, c.WARP_SECONDS * (distance / c.UNITS_PER_AU) ** c.WARP_TIME_EXP);
 }
 
 // One step of warp: line up, charge, then travel. a = { phase, charge, speed } is updated in place.
@@ -31,13 +37,18 @@ export function warpControl(a, s, body, bodyVel, c) {
   if (a.phase === 'charge') { a.charge += c.STEP; if (a.charge >= c.WARP_SPOOL) a.phase = 'travel'; }
   if (a.phase !== 'travel') return { input, vel: null };
   if (left <= c.WARP_EXIT) { a.phase = 'done'; return { input, vel: null }; }
-  a.speed = Math.min(c.WARP_SPEED, Math.max(c.MAX_SPEED, a.speed) * Math.exp(c.WARP_ACCEL * c.STEP), c.WARP_DECEL * left);
+  if (!a.rate) {   // speed up exponentially over the first half, slow the same way over the second, in the time the trip should take
+    a.rate = (Math.log(1 + left / (2 * c.WARP_START)) + Math.log(left / (2 * c.WARP_EXIT))) / warpSeconds(left, c);
+    a.travelled = 0;
+  }
+  a.speed = a.rate * Math.min(a.travelled + c.WARP_START, left);
+  a.travelled += a.speed * c.STEP;
   return { input, vel: { x: bodyVel.x + dx / d * a.speed, y: bodyVel.y + dy / d * a.speed, z: bodyVel.z + dz / d * a.speed } };
 }
 
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
-export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium') {
+export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium', starMass = 1) {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
   const orbit = mode === 'orbit';
   const r = (d - body.radius) - (orbit ? orbitRange(body, c, ring) : stopRange(body, c));   // distance left to travel (negative = too close)
@@ -60,7 +71,7 @@ export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 
     let tx = uz, tz = -ux;                      // horizontal, perpendicular to the line to the target (up x outward, mirrored)
     const tl = Math.hypot(tx, tz);
     if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
-    const speed = orbitSpeed(body, c, ring), w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * speed;
+    const speed = orbitSpeed(body, c, ring, starMass), w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * speed;
     vx += tx * w; vz += tz * w;
     if (w > speed * 0.5) {           // nose along the direction of travel once we are circling
       const ay = Math.atan2(-tx, -tz), yErr = wrap(ay - s.yaw);

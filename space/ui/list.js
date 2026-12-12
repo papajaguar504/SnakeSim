@@ -1,10 +1,19 @@
 // The system list: every body with its range, so far ones can be picked without finding them on screen.
 // Left-click selects, right-click opens the orders menu (the same as on screen). Plain DOM: it never touches the sim.
+import { TYPES } from '../core/planets.js';
+import { fmtDistance } from '../core/science.js';
 
-export function rowText(body, ship) {
+// Each planet followed by its moons; the asteroid and the star in their places.
+export function listOrder(bodies) {
+  const out = [];
+  for (const b of bodies.filter((x) => x.kind !== 'moon')) out.push(b, ...bodies.filter((m) => m.kind === 'moon' && m.parent === b.id));
+  return out;
+}
+
+export function rowText(body, ship, unitsPerAu) {
   const range = Math.max(0, Math.hypot(body.x - ship.x, body.y - ship.y, body.z - ship.z) - body.radius);
-  const type = body.kind === 'star' ? 'star' : body.def.gas ? 'gas giant' : 'rocky';
-  return `${body.name}  (${type})  ${range.toFixed(0)}`;
+  const type = body.kind === 'star' ? 'star' : TYPES[body.type].label.toLowerCase();
+  return `${body.kind === 'moon' ? '   ' : ''}${body.name}  (${type})  ${fmtDistance(range, unitsPerAu)}`;
 }
 
 export function createList(parent, onSelect, onMenu, doc = document, win = window) {
@@ -21,7 +30,7 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
   function build(bodies) {
     const title = doc.createElement('div');
     title.textContent = 'System: click selects, right-click orders';
-    rows = bodies.map((body) => {
+    rows = listOrder(bodies).map((body) => {
       const b = doc.createElement('button');
       // blur: a focused button would be "pressed" again by Space, which is the cruise key
       b.addEventListener('click', () => { b.blur(); onSelect(body.id); });
@@ -39,7 +48,7 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
       if (!isOpen) return;
       if (!rows.length) build(sim.world.bodies);
       for (const r of rows) {
-        r.el.textContent = rowText(r.body, sim.ship);
+        r.el.textContent = rowText(r.body, sim.ship, sim.cfg.UNITS_PER_AU);
         r.el.className = r.body.id === sim.target ? 'on' : '';
       }
     },

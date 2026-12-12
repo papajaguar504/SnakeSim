@@ -3,32 +3,49 @@ import { generateSystem, planetAt } from './system.js';
 
 export function createWorld(seed, cfg) {
   const system = generateSystem(seed, cfg);
-  const bodies = [{ id: 0, kind: 'star', name: `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } }];
-  for (const p of system.planets) bodies.push({ id: p.id, kind: 'planet', name: p.name, radius: p.radius, color: p.color, def: p, x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
-  const world = { system, bodies };
+  const at = () => ({ x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
+  // A body's id is its place in this list. Order: star, planets, moons, asteroid, so parents always come first.
+  const bodies = [{ id: 0, kind: 'star', type: 'star', name: `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, parent: null, ...at() }];
+  const add = (kind, def, parent) => bodies.push({ id: bodies.length, kind, type: def.type, name: def.name, radius: def.radius, color: def.color, def, parent, ...at() });
+  for (const p of system.planets) add('planet', p, 0);
+  for (let i = 0; i < system.planets.length; i++) for (const m of system.planets[i].moons) add('moon', m, i + 1);
+  if (system.asteroid) add('asteroid', system.asteroid, 0);
+
+  // Where a new game starts: a living world if there is one, else a planet with moons, else the first planet.
+  const planets = bodies.filter((b) => b.kind === 'planet');
+  const home = ['utopia', 'temperate', 'jungle', 'ocean'].map((t) => planets.find((b) => b.type === t)).find(Boolean)
+    || planets.find((b) => b.def.moons.length) || planets[0];
+
+  const world = { system, bodies, home: home.id };
   placeBodies(world, 0);
   return world;
 }
 
-// Velocity of a body in units per world-second (the star is still). Used to match speed with a planet.
-export function bodyVelocity(body, t, out = { x: 0, y: 0, z: 0 }) {
-  if (body.kind !== 'planet') { out.x = out.y = out.z = 0; return out; }
-  const a = planetAt(body.def, t, { x: 0, y: 0, z: 0 }), b = planetAt(body.def, t + 1, { x: 0, y: 0, z: 0 });
-  out.x = b.x - a.x; out.y = b.y - a.y; out.z = b.z - a.z;
+const a = { x: 0, y: 0, z: 0 }, b = { x: 0, y: 0, z: 0 };
+
+// Velocity of a body in units per world-second (the star is still). A moon adds its planet's motion.
+export function bodyVelocity(bodies, body, t, out = { x: 0, y: 0, z: 0 }) {
+  out.x = out.y = out.z = 0;
+  for (let o = body; o && o.def; o = bodies[o.parent]) {
+    planetAt(o.def, t, a); planetAt(o.def, t + 1, b);
+    out.x += b.x - a.x; out.y += b.y - a.y; out.z += b.z - a.z;
+  }
   return out;
 }
 
-// Move every planet to its position at world time t. Keeps the previous position for smooth drawing.
+// Move everything to its position at world time t. Keeps the previous position for smooth drawing.
 export function advanceBodies(world, t) {
-  for (const b of world.bodies) {
-    if (b.kind !== 'planet') continue;
-    b.prev.x = b.x; b.prev.y = b.y; b.prev.z = b.z;
-    planetAt(b.def, t, b);
+  for (const o of world.bodies) {
+    if (!o.def) continue;
+    o.prev.x = o.x; o.prev.y = o.y; o.prev.z = o.z;
+    planetAt(o.def, t, o);
+    const p = world.bodies[o.parent];
+    if (p.def) { o.x += p.x; o.y += p.y; o.z += p.z; }
   }
 }
 
 // Same, but with no interpolation (first placement, or a jump in time).
 export function placeBodies(world, t) {
   advanceBodies(world, t);
-  for (const b of world.bodies) { b.prev.x = b.x; b.prev.y = b.y; b.prev.z = b.z; }
+  for (const o of world.bodies) { o.prev.x = o.x; o.prev.y = o.y; o.prev.z = o.z; }
 }

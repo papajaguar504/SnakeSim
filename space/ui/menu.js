@@ -2,6 +2,7 @@
 
 import { CONFIG } from '../core/config.js';
 import { orbitRange } from '../core/autopilot.js';
+import { fmtDistance } from '../core/science.js';
 
 const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'High', 'GEO']];
 
@@ -9,7 +10,7 @@ const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'Hig
 export function menuItems(body, autopilotActive, cfg = CONFIG) {
   const items = [{ action: 'warp', label: 'Warp to', key: '' }, { action: 'fly', label: 'Fly to', key: 'G' }];
   for (const [ring, name, like] of RINGS) {
-    items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${Math.round(orbitRange(body, cfg, ring))} up`, key: ring === 'medium' ? 'O' : '' });
+    items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${fmtDistance(orbitRange(body, cfg, ring), cfg.UNITS_PER_AU)} up`, key: ring === 'medium' ? 'O' : '' });
   }
   items.push({ action: 'details', label: 'Details', key: '' });
   if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });

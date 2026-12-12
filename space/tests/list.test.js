@@ -1,7 +1,7 @@
 // The system list, on a tiny fake DOM.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createList } from '../ui/list.js';
+import { createList, listOrder } from '../ui/list.js';
 import { createSim } from '../core/sim.js';
 
 function node() {
@@ -13,15 +13,23 @@ function node() {
   };
 }
 
+test('moons are listed under their planet, and every body appears once', () => {
+  const bodies = createSim(481).world.bodies, order = listOrder(bodies);
+  assert.equal(order.length, bodies.length);
+  assert.equal(new Set(order).size, bodies.length);
+  let planet = null;
+  for (const b of order) { if (b.kind === 'planet') planet = b; if (b.kind === 'moon') assert.equal(b.parent, planet.id); }
+});
+
 test('the list shows every body; click selects, right-click asks for the menu, Esc closes', () => {
   const win = node(), parent = node(), selected = [], menus = [];
   const list = createList(parent, (id) => selected.push(id), (id, x, y) => menus.push([id, x, y]), { createElement: node }, win);
-  const el = parent.children[0], sim = createSim(1234);
+  const el = parent.children[0], sim = createSim(481);
   list.update(sim);
   assert.equal(el.children.length, 0, 'nothing is built while closed');
   list.toggle(); list.update(sim);
   assert.equal(el.children.length, sim.world.bodies.length + 1);
-  assert.match(el.children[2].textContent, /^Planet 1 {2}\(rocky\) {2}\d+$/);
+  assert.match(el.children[2].textContent, /^Planet 1 {2}\(lava world\) {2}[\d.]+ AU$/);
   el.children[2].fire('click');
   el.children[2].fire('contextmenu', { preventDefault() {}, clientX: 5, clientY: 6 });
   assert.deepEqual(selected, [1]);
