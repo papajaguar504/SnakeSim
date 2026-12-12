@@ -15,7 +15,7 @@ async function setup() {
   globalThis.addEventListener = (t, f) => win.addEventListener(t, f);
   const { createControls } = await import('../input/controls.js?' + Math.random());
   const controls = createControls(canvas, pad);
-  const sim = createSim(1);
+  const sim = createSim(1, { ...C, COLLISIONS: false });   // the origin is inside the star
   resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
   return {
     win, canvas, controls, sim,
@@ -116,7 +116,7 @@ test('losing focus releases every held key', async () => {
 test('speeds stay as decided: normal top speed 100, cruise 2000', () => {
   assert.equal(C.MAX_SPEED, 100);
   assert.equal(C.CRUISE_SPEED, 2000);
-  const sim = createSim(1); resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
+  const sim = createSim(1, { ...C, COLLISIONS: false }); resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
   const input = { ...emptyInput(), thrust: 1 };
   for (let i = 0; i < 600; i++) step(sim, input, C.STEP);
   assert.ok(Math.abs(speedOf(sim) - 100) < 0.5);

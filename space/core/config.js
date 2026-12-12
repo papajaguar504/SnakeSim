@@ -17,6 +17,8 @@ export const CONFIG = Object.freeze({
   TURN_EASE: 7,            // higher = snappier turning
   AD_TURN: 0.4,            // A/D turn rate while thrusting, share of TURN_RATE
   MAX_PITCH: 1.45,         // just under 90 degrees
+  COLLISIONS: true,        // ship cannot enter planets or the star (tests switch this off to fly through the middle)
+  COLLIDE_MARGIN: 20,      // how far above a body's surface the ship stops, units
   SPAWN_GAP: 6000,         // how far from the first planet the ship starts
   ORBIT_A0: 40000,         // reference orbit radius for the period rule
   ORBIT_T0: 3000,          // orbital period (seconds) at ORBIT_A0; period grows as radius^1.5, like Kepler's third law

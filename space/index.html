@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>SnakeSim: Space prototype</title>
+<link rel="icon" href="data:,">
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #9fe; font: 14px monospace; overflow: hidden; }
   canvas { display: block; touch-action: none; cursor: grab; }
@@ -17,7 +18,7 @@
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
 </style>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
 <div id="hud"></div>

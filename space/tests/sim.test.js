@@ -7,7 +7,8 @@ import { rng, deriveSeed } from '../core/rng.js';
 
 const STEPS = (sec) => Math.round(sec / C.STEP);
 // Most flight tests want a clean start at the origin facing -Z, not the home spawn.
-const fresh = (seed = 1) => { const s = createSim(seed); resetShip(s, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }); return s; };
+const NO_COLLIDE = { ...C, COLLISIONS: false };   // the origin is inside the star, so flight-physics tests switch collisions off
+const fresh = (seed = 1) => { const s = createSim(seed, NO_COLLIDE); resetShip(s, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }); return s; };
 function run(sim, sec, patch = {}) {
   const input = { ...emptyInput(), ...patch };
   for (let i = 0; i < STEPS(sec); i++) step(sim, input);
@@ -146,7 +147,7 @@ test('outer planets take longer to orbit (period grows with radius)', () => {
 });
 
 test('world time warp moves the planets but never the ship physics', () => {
-  const run1 = (scale) => { const s = createSim(3); s.clock.scale = scale; resetShip(s, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }); run(s, 3, { thrust: 1 }); return s; };
+  const run1 = (scale) => { const s = createSim(3, NO_COLLIDE); s.clock.scale = scale; resetShip(s, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }); run(s, 3, { thrust: 1 }); return s; };
   const a = run1(1), b = run1(1000);
   assert.deepEqual(a.ship, b.ship, 'ship is identical');
   assert.ok(Math.abs(b.worldT - a.worldT * 1000) < 1e-6, 'world time is warped');
@@ -219,4 +220,39 @@ test('generator v1 is frozen: known seeds give known systems', () => {
   assert.equal(sig(1234), 'K 26445r 34460r 49300r 66438r 91914G 126224G');
   assert.equal(sig(1), 'F 28496r 41039r 59041r 84612G 116685G');
   assert.equal(sig(99), 'F 26312r 34372r 48652r 70397G 96275G 127100G');
+});
+
+// Fly the ship straight at body `id` and report the closest it ever got and how fast it ended up moving.
+function rammingRun(id, inputPatch, seconds) {
+  const sim = createSim(1234), b = sim.world.bodies.find((x) => x.id === id);
+  sim.clock.scale = 0;   // freeze the planets so the target holds still
+  const d = Math.hypot(b.x, b.y, b.z) || 1, aimFrom = id === 0 ? { x: 20000, y: 0, z: 0 } : { x: b.x * (1 - 8000 / d), y: b.y * (1 - 8000 / d), z: b.z * (1 - 8000 / d) };
+  const dx = b.x - aimFrom.x, dy = b.y - aimFrom.y, dz = b.z - aimFrom.z, L = Math.hypot(dx, dy, dz);
+  resetShip(sim, { ...aimFrom, yaw: Math.atan2(-dx, -dz), pitch: Math.asin(dy / L) });
+  let closest = Infinity;
+  for (let i = 0; i < Math.round(seconds / C.STEP); i++) {
+    step(sim, { ...emptyInput(), ...inputPatch }, C.STEP);
+    closest = Math.min(closest, Math.hypot(sim.ship.x - b.x, sim.ship.y - b.y, sim.ship.z - b.z) - b.radius);
+  }
+  return { sim, closest, body: b };
+}
+
+test('flying into a planet stops at the surface, never inside', () => {
+  const { closest } = rammingRun(1, { thrust: 1 }, 120);
+  assert.ok(closest >= C.COLLIDE_MARGIN - 1e-6, `closest approach ${closest}`);
+  assert.ok(closest < C.COLLIDE_MARGIN + 50, 'it actually reached the surface');
+});
+
+test('cruising into a planet or the star does not tunnel through', () => {
+  for (const id of [1, 3, 0]) {
+    const { closest } = rammingRun(id, { cruise: true }, 60);
+    assert.ok(closest >= C.COLLIDE_MARGIN - 1e-6, `body ${id}: closest ${closest}`);
+  }
+});
+
+test('after hitting a body the ship has no speed left pointing into it', () => {
+  const { sim, body } = rammingRun(2, { thrust: 1 }, 120);
+  const s = sim.ship, d = Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z);
+  const into = (s.vx * (body.x - s.x) + s.vy * (body.y - s.y) + s.vz * (body.z - s.z)) / d;
+  assert.ok(into < 1, `speed into the body ${into}`);
 });

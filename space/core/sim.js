@@ -138,6 +138,18 @@ export function step(sim, input, dt = sim.cfg.STEP) {
   sim.t += dt;
   sim.worldT += dt * sim.clock.scale;
   advanceBodies(sim.world, sim.worldT);
+
+  // Bodies are solid: push the ship out to just above the surface and remove the speed pointing into it, so it slides along.
+  if (c.COLLISIONS) {
+    for (const b of sim.world.bodies) {
+      const dx = s.x - b.x, dy = s.y - b.y, dz = s.z - b.z, d = Math.hypot(dx, dy, dz), minD = b.radius + c.COLLIDE_MARGIN;
+      if (d >= minD) continue;
+      const nx = d > 1e-9 ? dx / d : 0, ny = d > 1e-9 ? dy / d : 1, nz = d > 1e-9 ? dz / d : 0;
+      s.x = b.x + nx * minD; s.y = b.y + ny * minD; s.z = b.z + nz * minD;
+      const into = s.vx * nx + s.vy * ny + s.vz * nz;
+      if (into < 0) { s.vx -= into * nx; s.vy -= into * ny; s.vz -= into * nz; }
+    }
+  }
 }
 
 export function speedOf(sim) { return Math.hypot(sim.ship.vx, sim.ship.vy, sim.ship.vz); }
