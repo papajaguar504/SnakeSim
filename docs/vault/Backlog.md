@@ -1,6 +1,7 @@
 # SnakeSim Backlog
 Updated: 2026-12-11
 ## To Do
+- [S] Delete the two old codex branches on GitHub (Commander said yes 2026-12-11; the session's proxy blocks branch deletes, so do it in the GitHub web UI under Branches) (source: Commander)
 - [S] Update Brief.md and Spec.md: they still say the game is turn-based; real-time flight is now decided (source: Commander, 2026-12-11)
 - [L] Follow the phased plan in Roadmap.md (re-ordered 2026-12-11): A foundation (done), B one star system with planets on rails and time warp (first piece built), C trimmed navigation (select, fly-to with slowdown, orbit), D planet orbit state, E galaxy and star-to-star travel, then a Commander decision gate on the core loop (source: Commander, 2026-12-11)
 - [M] Phase B next pieces: planet names and types, ellipses, moons, sensible spawn and scale check by flying it (source: Roadmap.md)
@@ -24,7 +25,6 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
-- [S] Deleted the two old codex branches 2026-12-11 (source: Commander)
 - [S] Removed the unused old Snake game files (index.html, snake.js, leaderboard, images, notes.md) 2026-12-11; still in git history (source: Commander)
 - [M] Star system built 2026-12-11: star at the centre (type sets colour and brightness), six planets on circular rails, time warp on , and . (world only), HUD readouts, 21 tests. Direction set by Commander: one system loaded at a time, not an EVE clone (source: Commander)
 - [S] Speeds set 2026-12-11: normal top speed 100, cruise 2000, hard cap restored (the old 34 quirk is gone). Thrust scaled 3.33x so acceleration time is unchanged (source: Commander)
