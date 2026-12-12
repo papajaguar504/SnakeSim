@@ -4,7 +4,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 
 ## Run and test
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 59 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 65 tests.
 
 ## Layout
 | Path | Role |
@@ -31,6 +31,13 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 4. **A system is data.** `generateSystem(seed, cfg)` returns plain data. One system is loaded at a time. A galaxy later is a list of such records.
 5. **Flight model.** Yaw and pitch with eased turn rates, thrust along the nose and sideways, exponential drag, a hard top-speed cap that sheds excess speed smoothly, cruise easing velocity toward the nose, sliding along the boundary sphere.
 6. **Scale.** The space has radius 200,000 units; a logarithmic depth buffer keeps near and far objects rendering. JS numbers are doubles, so no floating-origin trick has been needed so far (unverified at the edge of space).
+
+## Guardrails against drift
+Advice is not enough, so the rules are checked by machines. All three layers are committed in the repo:
+1. **Tests** (`node --test` in `space/`): `architecture.test.js` (layering, core purity, folder structure, pinned three.js hash, no skipped or removed tests, no external URLs in the HTML), `controls.test.js` (decided controls), the golden generator test in `sim.test.js`.
+2. **Pre-commit hook** (`.githooks/pre-commit`, enable once per clone with `git config core.hooksPath .githooks`): no commit while any test fails or `space/vendor/` is staged.
+3. **Claude Code permissions** (`.claude/settings.json`): vendor edits denied, force-push and `--no-verify` denied, edits to the controls contract, guard tests, CLAUDE.md, hooks and settings, and any deletion, ask first.
+Not covered: render, HUD and main have no behavioural tests, so drift there is only caught by the layering and structure checks and by playing the game.
 
 ## Known gaps (as of 2026-12-11)
 - Collisions are simple: the ship is pushed out to 20 units above any planet or the star and slides along it. At time warp x1000 a planet moves about 1,600 units per step, so a ship parked next to one can be flung to its far side.

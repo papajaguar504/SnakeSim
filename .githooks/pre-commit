@@ -1,0 +1,20 @@
+#!/bin/sh
+# SnakeSim pre-commit guard. Blocks a commit unless the whole test suite passes (including the architecture guards).
+# Turn it on once per clone:  git config core.hooksPath .githooks
+
+if git diff --cached --name-only | grep -q '^space/vendor/'; then
+  if [ "$ALLOW_VENDOR_CHANGE" != "1" ]; then
+    echo "BLOCKED: space/vendor/ (three.js) is staged. It must stay byte-identical to the official build."
+    echo "Upgrading on purpose? Re-run with ALLOW_VENDOR_CHANGE=1 and update the hash in space/tests/architecture.test.js."
+    exit 1
+  fi
+fi
+
+cd space || exit 1
+OUT=$(node --test 2>&1)
+if [ $? -ne 0 ]; then
+  echo "$OUT" | grep -E "^not ok|error:|expected|actual|# (tests|pass|fail)" | head -30
+  echo "BLOCKED: tests are failing. Fix them (do not weaken them) and commit again."
+  exit 1
+fi
+echo "pre-commit: all tests pass"

@@ -8,6 +8,15 @@ SnakeSim is a browser-based 3D space game (three.js, plain ES modules, no build 
 - `space/CONTROLS.md`: the controls the owner has decided. Do not change, remove or "simplify" any without his explicit yes. `space/tests/controls.test.js` enforces them.
 - `docs/vault/Orbit-Menu-Spec.md`: the next feature, agreed but not built.
 
+## First step in every fresh clone
+Run `git config core.hooksPath .githooks`. It turns on the pre-commit guard that blocks any commit while a test fails or `space/vendor/` is touched. Never use `--no-verify`.
+
+## Guardrails (enforced, not just advice)
+- `space/tests/architecture.test.js`: layering (core imports only core; only render imports three.js), core purity, folder structure, vendored three.js hash, no skipped or removed tests, no network loads in the HTML shell.
+- `space/tests/controls.test.js` and the golden generator test: decided behaviour. Fix the code, never the test. A rule that really must change needs the owner's yes first, then update the test and `space/CONTROLS.md` together.
+- `.claude/settings.json`: vendor edits denied; edits to CONTROLS.md, the guard tests, CLAUDE.md, hooks and settings, plus deletions, ask first; force-push and `--no-verify` denied.
+- If a change needs a new folder, layer or dependency, that is a design decision: ask first, then update the architecture test and `docs/vault/Code-Notes.md` in the same commit.
+
 ## Rules
 - Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). Run it before every commit. All tests must pass.
 - `space/core/` stays pure: no three.js, no DOM, same seed + same inputs = same result. One master seed, a separate derived stream per subsystem.
