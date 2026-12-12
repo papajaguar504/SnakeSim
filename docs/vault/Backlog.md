@@ -1,8 +1,9 @@
 # SnakeSim Backlog
 Updated: 2026-12-12
 ## To Do
+- [L] Moons, asteroid belts, comets, rogue planets, Lagrange points and more room in the system: ideas and open questions in System-Concepts.md; concept first, no code yet (source: Commander, 2026-12-12)
 - [M] EVE-style camera. Done 2026-12-12: the view stays where you leave it; C puts the camera back behind the ship; mouse wheel zooms. Proposed, needs a yes: "look at" the selected body (source: Commander)
-- [M] Right-click orbit menu, per Orbit-Menu-Spec.md. Step 1 done 2026-12-12 (still right-click is detected and no longer cancels the autopilot); Step 2 done 2026-12-12 (menu with Fly to, one Orbit, Cancel autopilot); next: the Low, Medium and High rings (source: Commander)
+- [M] Right-click orbit menu, per Orbit-Menu-Spec.md. Step 1 done 2026-12-12 (still right-click is detected and no longer cancels the autopilot); Step 2 done 2026-12-12 (menu with Fly to, one Orbit, Cancel autopilot); Low, Medium and High rings done 2026-12-12 (source: Commander)
 - [L] Generator: everything in a system follows the chosen star type, using real stellar and planetary physics (planet types, distances, orbital speeds and related values). Changes the frozen golden test (allowed while no saves exist) (source: Commander, 2026-12-12)
 - [M] Audit follow-ups still open: decide on CI (recommend none); throttle the HUD; touch targeting (source: audit)
 - [S] Update Brief.md and Spec.md for the real-time star-system design (Code-Notes.md was rewritten 2026-12-11) (source: audit)

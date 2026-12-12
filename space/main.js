@@ -11,10 +11,10 @@ const sim = createSim(SEED);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
 const hud = createHud(document.getElementById('hud'));
-const menu = createMenu(document.body, (action, id) => {
+const menu = createMenu(document.body, (action, id, ring) => {
   if (action === 'cancel') { cancelAutopilot(sim); return; }
   setTarget(sim, id);
-  if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim);
+  if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });
 
 let acc = 0, last = performance.now();

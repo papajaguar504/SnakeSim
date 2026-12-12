@@ -74,9 +74,10 @@ export function engageAutopilot(sim) {
 }
 
 // Fly to the selected body and then circle it. Returns false if nothing is selected.
-export function engageOrbit(sim) {
+export function engageOrbit(sim, ring = 'medium') {
   if (!engageAutopilot(sim)) return false;
   sim.autopilot.mode = 'orbit';
+  sim.autopilot.ring = ring;
   return true;
 }
 
@@ -113,7 +114,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
     else {
       const bv = bodyVelocity(body, sim.worldT), k = sim.clock.scale;
-      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c, sim.autopilot.mode);
+      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c, sim.autopilot.mode, sim.autopilot.ring);
       sim.autopilot.arrived = ap.arrived;
       input = { ...realInput, ...ap.input };
       apVel = ap.vel;

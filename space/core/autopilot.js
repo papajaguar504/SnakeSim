@@ -9,15 +9,22 @@ const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 // How far above the surface the autopilot stops. Bigger bodies get a bigger gap.
 export function stopRange(body, c) { return Math.max(c.AP_STOP_MIN, body.radius * c.AP_STOP_FRAC); }
 
-// How far above the surface the ship circles in orbit mode.
-export function orbitRange(body, c) { return Math.max(c.AP_ORBIT_MIN, body.radius * c.AP_ORBIT_FRAC); }
+// How far above the surface a ring is. ring: 'low', 'medium' or 'high'.
+export function orbitRange(body, c, ring = 'medium') { return Math.max(c.ORBIT_FLOOR, body.radius * (c.ORBIT_RINGS[ring] - 1)); }
+
+// Speed around the body on that ring: v = sqrt(mu / r), with mu growing with density and radius cubed.
+export function orbitSpeed(body, c, ring = 'medium') {
+  const density = body.kind === 'star' ? c.ORBIT_DENSITY.star : body.def.gas ? c.ORBIT_DENSITY.gas : c.ORBIT_DENSITY.rocky;
+  const ref = c.ORBIT_REF_RADIUS, refDist = ref + orbitRange({ radius: ref }, c, 'low');
+  return c.ORBIT_REF_SPEED * Math.sqrt(density * (body.radius / ref) ** 3 * refDist / (body.radius + orbitRange(body, c, ring)));
+}
 
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
-export function autopilotControl(s, body, bodyVel, c, mode = 'approach') {
+export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium') {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
   const orbit = mode === 'orbit';
-  const r = (d - body.radius) - (orbit ? orbitRange(body, c) : stopRange(body, c));   // distance left to travel (negative = too close)
+  const r = (d - body.radius) - (orbit ? orbitRange(body, c, ring) : stopRange(body, c));   // distance left to travel (negative = too close)
 
   // Aim: turn at a limited rate toward the target
   const wantYaw = Math.atan2(-dx, -dz), wantPitch = Math.asin(clamp(dy / d, -1, 1));
@@ -37,9 +44,9 @@ export function autopilotControl(s, body, bodyVel, c, mode = 'approach') {
     let tx = uz, tz = -ux;                      // horizontal, perpendicular to the line to the target (up x outward, mirrored)
     const tl = Math.hypot(tx, tz);
     if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
-    const w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * c.AP_ORBIT_SPEED;
+    const speed = orbitSpeed(body, c, ring), w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * speed;
     vx += tx * w; vz += tz * w;
-    if (w > c.AP_ORBIT_SPEED * 0.5) {           // nose along the direction of travel once we are circling
+    if (w > speed * 0.5) {           // nose along the direction of travel once we are circling
       const ay = Math.atan2(-tx, -tz), yErr = wrap(ay - s.yaw);
       input.steerYaw = clamp(yErr * 0.2, -maxTurn, maxTurn); input.steerPitch = clamp(-s.pitch * 0.2, -maxTurn, maxTurn);
     }

@@ -1,4 +1,4 @@
-# Orbit Menu Spec (agreed 2026-12-12; menu built with a single Orbit item, the three rings not yet)
+# Orbit Menu Spec (agreed 2026-12-12; built 2026-12-12, with the speed rule as proposed below)
 
 ## What
 Right-click a planet or the star and a small menu opens at the cursor. A right-click that moves under 5 px opens it; a right-drag still steers. The game keeps running behind it. Esc or a click elsewhere closes it.

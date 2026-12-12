@@ -9,7 +9,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | A / D while thrusting (W or Space/cruise held) and the right mouse NOT held | The ship TURNS gently left / right (heading changes). It does not strafe. |
 | A / D when not thrusting, or with the right mouse held | The ship STRAFES sideways. Heading does not change. |
 | Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
-| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Fly to, Orbit, Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
+| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Fly to, Orbit Low, Medium or High, Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |
@@ -22,8 +22,8 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | , and . | Time warp down / up (world only, never the ship) |
 | T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
 | G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
-| O | SHORTCUT for the right-click menu item "Orbit" (will use the Medium ring once rings exist). Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
+| O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
 | Normal top speed 100, cruise 1000 | |
 
 ## Game guide notes
-This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (orbit rings still to come, see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.
+This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.

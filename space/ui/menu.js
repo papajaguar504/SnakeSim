@@ -1,8 +1,16 @@
 // The right-click menu on a planet or the star. Plain DOM: it reports the chosen action and never touches the sim.
 
-// The entries to offer. "Cancel autopilot" only while one is flying.
-export function menuItems(autopilotActive) {
-  const items = [{ action: 'fly', label: 'Fly to', key: 'G' }, { action: 'orbit', label: 'Orbit', key: 'O' }];
+import { CONFIG } from '../core/config.js';
+import { orbitRange } from '../core/autopilot.js';
+
+const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'High', 'GEO']];
+
+// The entries to offer, with each ring's height above the surface. "Cancel autopilot" only while one is flying.
+export function menuItems(body, autopilotActive, cfg = CONFIG) {
+  const items = [{ action: 'fly', label: 'Fly to', key: 'G' }];
+  for (const [ring, name, like] of RINGS) {
+    items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${Math.round(orbitRange(body, cfg, ring))} up`, key: ring === 'medium' ? 'O' : '' });
+  }
   if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
   return items;
 }
@@ -25,10 +33,10 @@ export function createMenu(parent, onChoose, doc = document, win = window) {
     open(x, y, body, autopilotActive) {
       const title = doc.createElement('div');
       title.textContent = body.name;
-      const buttons = menuItems(autopilotActive).map((item) => {
+      const buttons = menuItems(body, autopilotActive).map((item) => {
         const b = doc.createElement('button');
         b.textContent = item.key ? `${item.label}  (${item.key})` : item.label;
-        b.addEventListener('click', () => { close(); onChoose(item.action, body.id); });
+        b.addEventListener('click', () => { close(); onChoose(item.action, body.id, item.ring); });
         return b;
       });
       el.replaceChildren(title, ...buttons);

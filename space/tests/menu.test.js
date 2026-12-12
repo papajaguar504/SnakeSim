@@ -15,21 +15,21 @@ function node() {
 }
 function setup() {
   const win = Object.assign(node(), { innerWidth: 800, innerHeight: 600 }), parent = node(), chosen = [];
-  const menu = createMenu(parent, (action, id) => chosen.push([action, id]), { createElement: node }, win);
+  const menu = createMenu(parent, (action, id, ring) => chosen.push([action, id, ring]), { createElement: node }, win);
   return { win, menu, chosen, el: parent.children[0] };
 }
 
 test('the menu offers Cancel autopilot only while one is active', () => {
-  assert.deepEqual(menuItems(false).map((i) => i.action), ['fly', 'orbit']);
-  assert.deepEqual(menuItems(true).map((i) => i.action), ['fly', 'orbit', 'cancel']);
+  assert.deepEqual(menuItems({ radius: 500 }, false).map((i) => i.ring || i.action), ['fly', 'low', 'medium', 'high']);
+  assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['fly', 'low', 'medium', 'high', 'cancel']);
 });
 
 test('choosing an entry reports the body and closes the menu', () => {
   const t = setup();
-  t.menu.open(790, 590, { id: 2, name: 'P2' }, false);
+  t.menu.open(790, 590, { id: 2, name: 'P2', radius: 500 }, false);
   assert.equal(t.el.style.left, '700px', 'kept inside the window');
   t.el.children[2].fire('click');
-  assert.deepEqual(t.chosen, [['orbit', 2]]);
+  assert.deepEqual(t.chosen, [['orbit', 2, 'low']]);
   assert.equal(t.el.style.display, 'none');
 });
 
@@ -37,12 +37,12 @@ test('Esc or a press elsewhere closes the menu; Esc goes no further, so the targ
   const t = setup();
   let stopped = 0;
   const esc = () => t.win.fire('keydown', { key: 'Escape', stopImmediatePropagation: () => stopped++ });
-  t.menu.open(10, 10, { id: 1, name: 'P1' }, false);
+  t.menu.open(10, 10, { id: 1, name: 'P1', radius: 500 }, false);
   esc();
   assert.equal(t.el.style.display, 'none');
   esc();
   assert.equal(stopped, 1, 'with no menu open, Esc is left alone');
-  t.menu.open(10, 10, { id: 1, name: 'P1' }, false);
+  t.menu.open(10, 10, { id: 1, name: 'P1', radius: 500 }, false);
   t.win.fire('pointerdown', { target: t.el.children[1] });
   assert.equal(t.el.style.display, 'block', 'a press inside keeps it open');
   t.win.fire('pointerdown', { target: {} });

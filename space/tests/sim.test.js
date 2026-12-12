@@ -4,7 +4,7 @@ import { CONFIG as C } from '../core/config.js';
 import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
-import { orbitRange } from '../core/autopilot.js';
+import { orbitRange, orbitSpeed } from '../core/autopilot.js';
 import { rng, deriveSeed } from '../core/rng.js';
 
 const STEPS = (sec) => Math.round(sec / C.STEP);
@@ -370,15 +370,16 @@ test('fly-to from too close backs off to the stopping range', () => {
 
 // ---- orbit ----
 // Run orbit mode on body `id`, then watch `watch` seconds of the circle. Everything is measured in the target's frame.
-function orbitRun(id, { pose, watch = 150, seconds = 600 } = {}) {
+function orbitRun(id, { pose, watch = 300, seconds = 600, ring = 'medium' } = {}) {
   const sim = createSim(1234);
   if (pose) resetShip(sim, pose);
   setTarget(sim, id);
-  assert.equal(engageOrbit(sim), true);
+  assert.equal(engageOrbit(sim, ring), true);
   let t = 0;
   for (; t < seconds && !sim.autopilot.arrived; t += C.STEP) step(sim, IDLE, C.STEP);
   assert.ok(sim.autopilot.arrived, `never reached orbit after ${seconds}s`);
-  const b = targetInfo(sim).body, want = orbitRange(b, C);
+  const b = targetInfo(sim).body, want = orbitRange(b, C, ring), speed = orbitSpeed(b, C, ring);
+  for (let w = 0; w < 10; w += C.STEP) step(sim, IDLE, C.STEP);   // let the last of the approach die away
   let minR = Infinity, maxR = -Infinity, sweep = 0, last = null, minRel = Infinity, maxRel = 0;
   for (let w = 0; w < watch; w += C.STEP) {
     step(sim, IDLE, C.STEP);
@@ -390,7 +391,7 @@ function orbitRun(id, { pose, watch = 150, seconds = 600 } = {}) {
     last = ang;
     const rel = relSpeed(sim); minRel = Math.min(minRel, rel); maxRel = Math.max(maxRel, rel);
   }
-  return { sim, want, minR, maxR, sweep, minRel, maxRel };
+  return { sim, want, speed, minR, maxR, sweep, minRel, maxRel };
 }
 
 test('orbit needs a target', () => {
@@ -402,8 +403,8 @@ test('orbit needs a target', () => {
 test('orbit circles a planet: steady range, steady speed, goes all the way round', () => {
   const r = orbitRun(2);
   assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `range ${r.minR}..${r.maxR}, wanted ${r.want}`);
-  assert.ok(r.minRel > C.AP_ORBIT_SPEED - 10 && r.maxRel < C.AP_ORBIT_SPEED + 10, `speed ${r.minRel}..${r.maxRel}`);
-  assert.ok(Math.abs(r.sweep) > 2 * Math.PI, `swept ${r.sweep} rad in 150 s`);
+  assert.ok(r.minRel > r.speed - 10 && r.maxRel < r.speed + 10, `speed ${r.minRel}..${r.maxRel}`);
+  assert.ok(Math.abs(r.sweep) > 2 * Math.PI, `swept ${r.sweep} rad in 300 s`);
 });
 
 test('orbit works around a planet that moves faster than the ship\'s top speed', () => {
@@ -413,9 +414,23 @@ test('orbit works around a planet that moves faster than the ship\'s top speed',
 });
 
 test('orbit around the star stays well outside it', () => {
-  const r = orbitRun(0, { pose: { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 }, watch: 250 });
+  const r = orbitRun(0, { pose: { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 }, watch: 300 });
   assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `range ${r.minR}..${r.maxR}, wanted ${r.want}`);
   assert.ok(Math.abs(r.sweep) > Math.PI);
+});
+
+test('low, medium and high rings all hold, around a planet and the star, without touching them', () => {
+  for (const id of [2, 0]) {
+    let faster = Infinity;
+    for (const ring of ['low', 'medium', 'high']) {
+      const pose = id === 0 ? { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 } : undefined;
+      const r = orbitRun(id, { ring, pose, watch: 100, seconds: 900 });
+      assert.ok(r.minR > C.COLLIDE_MARGIN + 30, `body ${id} ${ring}: came within ${r.minR}`);
+      assert.ok(r.minR > r.want - 100 && r.maxR < r.want + 100, `body ${id} ${ring}: range ${r.minR}..${r.maxR}, wanted ${r.want}`);
+      assert.ok(r.speed < faster, 'higher rings are slower');
+      faster = r.speed;
+    }
+  }
 });
 
 test('orbit is deterministic', () => {
