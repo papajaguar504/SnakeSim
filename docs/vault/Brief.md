@@ -3,11 +3,11 @@
 **Status:** Concept set by the Commander on 2026-12-04, with volume and turn-based decided the same day. Code is still the original spherical Snake game (surface movement, real-time). No new game code written yet.
 
 ## Links
-- Spec (first draft): [[01-Projects/SnakeSim/Spec|Spec]]
-- Open questions: [[01-Projects/SnakeSim/Open-Questions|Open-Questions]]
-- Roadmap (proposal only): [[01-Projects/SnakeSim/Roadmap|Roadmap]]
-- Code notes (how the spherical physics works today): [[01-Projects/SnakeSim/Code-Notes|Code-Notes]]
-- Repo list: [[05-Reference/Repos|Repos]]
+- Spec (first draft): [Spec](Spec.md)
+- Open questions: [Backlog](Backlog.md)
+- Roadmap (proposal only): [Roadmap](Roadmap.md)
+- Code notes (how the spherical physics works today): [Code-Notes](Code-Notes.md)
+- Repo list: Repos
 
 ## What it is
 SnakeSim began as a 3D spherical version of Snake: a snake crawls over the surface of a sphere, eats pellets, grows, and dies if it hits itself. The Commander forked it because he likes how its spherical movement feels.
@@ -62,7 +62,7 @@ How deep the colony side goes, and the other open design questions, are in Open-
 2. Commander decides the remaining open questions (scale, what the sphere holds, colonies, combat).
 
 ## Open Questions
-The full list is in [[01-Projects/SnakeSim/Open-Questions|Open-Questions]]. Volume vs surface, and turn-based vs real-time, are decided. The big ones still open:
+The full list is in [Backlog](Backlog.md). Volume vs surface, and turn-based vs real-time, are decided. The big ones still open:
 - How the volume physics and camera work (the sub-questions under Spec 5.1).
 - How deep is the colony and economy side?
 - Stay with plain JavaScript and canvas, or move to WebGL / a game library?

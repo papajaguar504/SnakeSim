@@ -20,7 +20,7 @@ These come from the Commander's own words and nothing else.
 - D11. The game is turn-based. Commander's reason, 2026-12-04: it is easier to develop. What a turn contains, and how combat is resolved, is still TBD (see 5.6).
 
 ## 3. What the code does today (facts)
-Summary only. Details and file references are in [[01-Projects/SnakeSim/Code-Notes|Code-Notes]].
+Summary only. Details and file references are in [Code-Notes](Code-Notes.md).
 - Unit vectors on a radius-1 sphere. The head is fixed at screen centre, the world rotates around it.
 - Movement is rotate Z, rotate Y, rotate Z back, once per fixed 15 ms tick.
 - Steering is a heading angle changed by 0.08 rad per tick. Speed is constant (1.75x while space is held).
@@ -45,7 +45,7 @@ Links:
 - https://www.gamer.ru/en/games/master-of-orion-ii-battle-at-antares/info
 
 ## 5. TBD design areas
-Each is open except where a decision is noted. The questions behind them are in [[01-Projects/SnakeSim/Backlog|Backlog]].
+Each is open except where a decision is noted. The questions behind them are in [Backlog](Backlog.md).
 - 5.1 Space model: decided (D10). The ship flies through the volume of the sphere. Open sub-questions:
   - How is a position inside the ball stored (for example, ordinary x,y,z with a radius limit)?
   - What happens when a ship reaches the outer boundary?
@@ -78,4 +78,4 @@ Each is open except where a decision is noted. The questions behind them are in 
 - Design decisions are recorded here only after the Commander says so. Anything proposed is labelled PROPOSAL.
 
 ## 8. Phases
-Not decided. A proposed phase plan is in [[01-Projects/SnakeSim/Roadmap|Roadmap]].
+Not decided. A proposed phase plan is in [Roadmap](Roadmap.md).
