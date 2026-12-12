@@ -1,6 +1,7 @@
 # SnakeSim Backlog
 Updated: 2026-12-11
 ## To Do
+- [S] Revisit turn-based vs real-time: the prototype now flies in real time (WASD, smooth thrust and glide) because turn-by-turn jumps felt awkward. Decide whether turns become a layer on top (pause and plan, combat, colonies) or are dropped (source: Commander, 2026-12-11)
 - [S] Delete the two old codex branches and the unused leaderboard/ PHP folder (deletion needs Commander yes) (source: Brief.md)
 - [L] Prototype: ship flying through the volume of the scaled-up sphere, with turn-based movement (source: Brief.md)
 - [S] Refresh Code-Notes.md for post-a5e2ea7 work (conflict markers gone, README credit, unit-vector/pellet fixes at 872e5fd) (source: scan run 2026-12-05)
@@ -22,6 +23,7 @@ Updated: 2026-12-11
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? Blocks release (source: Brief.md)
 - [M] Volume physics sub-questions: how a position is stored, the outer boundary, the camera, how to keep or extend the rotation maths, and where planets and stars sit. Blocks the Phase 1 prototype (source: Brief.md)
 ## Recently Done (last 10)
+- [S] Prototype navigation reworked 2026-12-11: WASD thrust and turn with smoothing, drag to look, glide on release, slide along the edge of space (source: Commander)
 - [S] Turn model decided 2026-12-11: MVP moves the ship a fixed jump per turn (option A). Variable distance with thrust (option B) is wanted later (source: Commander)
 - [S] Q12 decided 2026-12-11: tech stack is three.js (WebGL) (source: Commander)
 - [S] Q15 decided 2026-12-09: the repo stays public (source: Commander)
