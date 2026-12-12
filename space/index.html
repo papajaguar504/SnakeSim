@@ -18,7 +18,7 @@
 <body>
 <div id="hud"></div>
 <div id="reticle"></div>
-<div id="help">W/S: thrust and reverse. A/D: strafe. Right-drag: steer. Left-drag: look around. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset.</div>
+<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset.</div>
 <div id="pad">
   <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>
@@ -45,6 +45,7 @@ const TURN_RATE = 1.5;    // radians/s at full key press
 const TURN_EASE = 7;      // higher = snappier turning, lower = floatier
 const LOOK_SENS = 0.005;  // radians per pixel of drag
 const MAX_PITCH = 1.45;   // just under 90 degrees
+const AD_TURN = 0.4;      // A/D turn rate while thrusting, as a share of the arrow-key turn rate (slow, gentle)
 const RECENTER = 3;       // how fast the free-look camera eases back behind the ship on release (0 = stays where you left it)
 
 // ---- Seeded random so the sky is the same every load ----
@@ -192,7 +193,11 @@ renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
 
   // Turning: key sets a target turn rate, actual rate eases toward it
-  const turnIn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
+  // A/D: while thrusting forward (W or cruise) they gently turn the ship. Hold the right mouse button
+  // (steering) or stop thrusting and they strafe instead.
+  const sideIn = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+  const adTurns = (keys.has('w') || keys.has(' ')) && dragMode !== 'steer';
+  const turnIn = Math.max(-1, Math.min(1, (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0) - (adTurns ? sideIn * AD_TURN : 0)));
   const pitchIn = (keys.has('r') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('f') || keys.has('ArrowDown') ? 1 : 0);
   yawVel += (turnIn * TURN_RATE - yawVel) * ease(TURN_EASE, dt);
   pitchVel += (pitchIn * TURN_RATE - pitchVel) * ease(TURN_EASE, dt);
@@ -206,7 +211,7 @@ renderer.setAnimationLoop((now) => {
   // Thrust: accelerate along the nose (W/S) or sideways (A/D), glide and slow down by drag
   const boost = keys.has('Shift') ? 1.8 : 1;
   const thrustIn = (keys.has('w') ? 1 : 0) - (keys.has('s') ? REVERSE : 0);
-  const strafeIn = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0);
+  const strafeIn = adTurns ? 0 : sideIn;
   const cruising = keys.has(' ');
   if (cruising) {
     // Cruise: velocity eases toward full speed along the nose, so steering curves the whole path
