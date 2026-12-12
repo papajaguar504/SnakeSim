@@ -88,7 +88,7 @@ export function createView(sim, parent) {
   });
 
   // Camera state (presentation only)
-  let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false, centering = false;
+  let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false, centering = false, zoom = 1;
   const camRel = new THREE.Vector3();           // camera offset from the ship, so it never lags at high speed
   const want = new THREE.Vector3(), camQ = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, 'YXZ');
   const lookFwd = new THREE.Vector3();
@@ -115,6 +115,7 @@ export function createView(sim, parent) {
     snap() { camInit = false; camYaw = camPitch = 0; centering = false; },
     // Swing the camera back behind the ship (C key). Looking around again takes over.
     centerCamera() { camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw)); centering = true; },   // wrapped: shortest way back
+    zoom(wheel) { zoom = clamp(zoom * Math.exp(wheel * VIEW.ZOOM_SENS), VIEW.ZOOM_MIN, VIEW.ZOOM_MAX); },
     // Which body is under a click? The nearest one on screen within a forgiving radius, or null.
     pick(sim, cx, cy) {
       let best = null, bestD = Infinity;
@@ -146,12 +147,13 @@ export function createView(sim, parent) {
       wasLooking = look.active;
       camQ.setFromEuler(euler.set(camPitch, camYaw, 0, 'YXZ')).premultiply(ship.quaternion);
       lookFwd.set(0, 0, -1).applyQuaternion(camQ);
-      want.set(0, 4, 11 + Math.min(speed * 0.12, 40)).applyQuaternion(camQ);
+      want.set(0, 4, 11 + Math.min(speed * 0.12, 40)).multiplyScalar(zoom).applyQuaternion(camQ);
       if (!camInit) { camRel.copy(want); camInit = true; }
       camRel.lerp(want, ease(6, dt));
       camera.position.set(x + camRel.x, y + camRel.y, z + camRel.z);
       camera.up.set(0, 1, 0);
-      camera.lookAt(x + lookFwd.x * 12, y + lookFwd.y * 12, z + lookFwd.z * 12);
+      const ahead = 12 * zoom;   // scales with zoom so the ship keeps its place on screen
+      camera.lookAt(x + lookFwd.x * ahead, y + lookFwd.y * ahead, z + lookFwd.z * ahead);
       const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 

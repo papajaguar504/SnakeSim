@@ -44,6 +44,9 @@ export const VIEW = Object.freeze({
   LOOK_SENS: 0.005,        // radians per pixel of mouse drag
   RECENTER: 0,             // free-look camera easing back behind the ship (0 = stays where the pilot leaves it)
   CENTER_RATE: 6,          // how fast the C key swings the camera back behind the ship
+  ZOOM_MIN: 0.6,           // closest and farthest camera distance, as a multiple of the normal one
+  ZOOM_MAX: 12,
+  ZOOM_SENS: 0.0015,       // zoom per wheel pixel (one notch of a normal mouse is about 16 percent)
   SKY_RADIUS: 4e5,
   SKY_STARS: 1500,
   DUST_COUNT: 700,
