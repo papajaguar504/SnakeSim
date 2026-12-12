@@ -67,8 +67,8 @@ test('warp needs a target', () => {
   assert.equal(engageWarp(createSim(1)), false);
 });
 
-test('Fly to and every orbit ring warp to a far target, then finish the order without overshooting', () => {
-  for (const [order, ring] of [[engageAutopilot], [engageOrbit, 'low'], [engageOrbit, 'medium'], [engageOrbit, 'high']]) {
+test('every orbit ring warps to a far target, then finishes the order without overshooting', () => {
+  for (const [order, ring] of [[engageOrbit, 'low'], [engageOrbit, 'medium'], [engageOrbit, 'high']]) {
     const sim = createSim(481);
     const giant = sim.world.bodies.filter((b) => b.kind === 'planet').reduce((a, b) => (b.radius > a.radius ? b : a));
     setTarget(sim, giant.id);
@@ -93,4 +93,18 @@ test('a near target is flown to without warp', () => {
   assert.equal(sim.autopilot.mode, 'approach');
   engageOrbit(sim, 'high');
   assert.equal(sim.autopilot.mode, 'orbit');
+});
+
+test('Fly to never warps: a far target is flown to at cruise speed', () => {
+  const sim = createSim(481);
+  setTarget(sim, OUTER);
+  assert.equal(engageAutopilot(sim), true);
+  let top = 0;
+  for (let t = 0; t < 120; t += sim.cfg.STEP) {
+    step(sim, emptyInput(), sim.cfg.STEP);
+    assert.equal(sim.autopilot.mode, 'approach');
+    assert.equal(sim.warping, false);
+    top = Math.max(top, speedOf(sim));
+  }
+  assert.ok(top > sim.cfg.CRUISE_SPEED * 0.99 && top <= sim.cfg.CRUISE_SPEED + 1, `top speed ${top}`);
 });

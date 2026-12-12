@@ -49,7 +49,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
-- [S] Fly to, G, O and the Orbit items warp first when the target is over 10,000 units away, 2026-12-12 (source: Commander)
+- [S] O and the Orbit items warp first when the target is over 10,000 units away, 2026-12-12 (source: Commander). Fly to and G did too until the Commander made them cruise only, the same day
 - [M] Right-click menu with Fly to, Low, Medium and High orbit rings (speed by distance) and Cancel autopilot, 2026-12-12 (source: Commander)
 - [M] Camera stays where you leave it; C puts it behind the ship; mouse wheel zooms, 2026-12-12 (source: Commander)
 - [M] Drift guardrails 2026-12-12: architecture tests (layering, core purity, structure, pinned three.js hash, test ratchet), pre-commit hook, Claude Code permission rules in .claude/settings.json, CLAUDE.md first-step note; 65 tests (source: Commander)

@@ -9,7 +9,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | A / D while thrusting (W or Space/cruise held) and the right mouse NOT held | The ship TURNS gently left / right (heading changes). It does not strafe. |
 | A / D when not thrusting, or with the right mouse held | The ship STRAFES sideways. Heading does not change. |
 | Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
-| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Warp to (lines up, charges, warps, then holds station; any manual flying input or X breaks it off and drops to normal speed), Fly to, Orbit Low, Medium or High (Fly to and Orbit warp first when the target is far), Details (a window about that body; changes neither target nor autopilot; Esc or its button closes it), Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
+| Right click (moved under 5 px) | On a planet or the star, opens the menu at the cursor: Warp to (lines up, charges, warps, then holds station; any manual flying input or X breaks it off and drops to normal speed), Fly to (cruise speed all the way, never warps), Orbit Low, Medium or High (Orbit warps first when the target is far), Details (a window about that body; changes neither target nor autopilot; Esc or its button closes it), Cancel autopilot (only while one is active). Opening it does not cancel the autopilot. Esc (which then does nothing else) or a press elsewhere closes it. |
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |
@@ -22,8 +22,8 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Home | Reset to the spawn point |
 | , and . | Time warp down / up (world only, never the ship) |
 | T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
-| G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, warps first if it is far (over 10,000 units), cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
-| O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Warps first if far, like G. Same cancel rules as G. G or O again switches mode. |
+| G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, cruises at full cruise speed however far it is (it never warps; that is what Warp to is for), slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
+| O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Warps first if it is far (over 10,000 units), unlike G. Same cancel rules as G. G or O again switches mode. |
 | Normal top speed 100, cruise 500 | Warp is timed, not speed-capped: about 45 s for 1 AU, never over 5 minutes. Research is to make it faster. |
 
 ## Game guide notes

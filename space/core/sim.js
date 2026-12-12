@@ -85,8 +85,8 @@ function engage(sim, then, ring, warpOver) {
 // Warp to the selected body, then hold station there. Too close to warp: just fly.
 export function engageWarp(sim) { return engage(sim, 'approach', undefined, sim.cfg.WARP_MIN); }
 
-// Fly to the selected body and hold station.
-export function engageAutopilot(sim) { return engage(sim, 'approach', undefined, sim.cfg.AUTO_WARP_MIN); }
+// Fly to the selected body at cruise speed and hold station. Never warps, however far (Commander, 2026-12-12).
+export function engageAutopilot(sim) { return engage(sim, 'approach', undefined, Infinity); }
 
 // Fly to the selected body and then circle it.
 export function engageOrbit(sim, ring = 'medium') { return engage(sim, 'orbit', ring, sim.cfg.AUTO_WARP_MIN); }

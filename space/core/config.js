@@ -46,7 +46,7 @@ export const CONFIG = Object.freeze({
   WARP_START: 100,         // how sharply warp starts: a smaller number is a harder launch
   WARP_EXIT: 300,          // drop out of warp this far before the stopping point
   WARP_MIN: 3000,          // Warp to: closer than this, do not warp: just fly there
-  AUTO_WARP_MIN: 10000,    // Fly to and Orbit warp first when farther than this (20 s of cruising; below that warp is no quicker)
+  AUTO_WARP_MIN: 10000,    // Orbit warps first when farther than this (20 s of cruising; below that warp is no quicker)
   WARP_ALIGN: 0.05,        // charge only when facing the target this closely, radians
   WARP_LEVELS: [1, 10, 100, 1000],   // time-warp multipliers for the world (the ship's own physics never speeds up)
 });
