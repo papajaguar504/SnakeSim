@@ -160,9 +160,9 @@ test('losing focus releases every held key', async () => {
   assert.equal(s.thrust, 0); assert.equal(s.side, 0);
 });
 
-test('speeds stay as decided: normal top speed 100, cruise 1000', () => {
+test('speeds stay as decided: normal top speed 100, cruise 500', () => {
   assert.equal(C.MAX_SPEED, 100);
-  assert.equal(C.CRUISE_SPEED, 1000);
+  assert.equal(C.CRUISE_SPEED, 500);
   const sim = createSim(1, { ...C, COLLISIONS: false }); resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
   const input = { ...emptyInput(), thrust: 1 };
   for (let i = 0; i < 600; i++) step(sim, input, C.STEP);

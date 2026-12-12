@@ -23,7 +23,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
 | G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
 | O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Same cancel rules as G. G or O again switches mode. |
-| Normal top speed 100, cruise 1000 | |
+| Normal top speed 100, cruise 500, warp 3000 | Warp is to be raised by research, up to 6000 at end game |
 
 ## Game guide notes
 This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.

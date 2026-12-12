@@ -9,7 +9,7 @@ export const CONFIG = Object.freeze({
   STRAFE: 0.8,             // sideways thrust as a share of forward thrust
   MAX_SPEED: 100,          // top normal speed, units/s
   BOOST: 1.8,              // Shift multiplier on thrust and top speed
-  CRUISE_SPEED: 1000,      // units/s while cruising (Commander, 2026-12-11)
+  CRUISE_SPEED: 500,       // units/s while cruising: the drive for local trips (Commander, 2026-12-12)
   CRUISE_EASE: 1,          // how fast cruise speed builds
   DROPOUT: 2,              // how fast excess speed is shed after leaving cruise
   DRAG: 0.9,               // how fast the ship slows when you let go
@@ -42,7 +42,7 @@ export const CONFIG = Object.freeze({
   AP_ARRIVE: 30,           // within this distance of the stopping point counts as arrived (autopilot then holds station)
   // Warp: the drive for long trips (Alcubierre-style, an approved departure; see docs/vault/Science-Audit.md). Tuned for today's small system.
   WARP_SPOOL: 2,           // seconds to charge after lining up
-  WARP_SPEED: 10000,       // top warp speed, units/s
+  WARP_SPEED: 3000,        // top warp speed, units/s; research is to raise it, up to 6000 at end game (Commander, 2026-12-12)
   WARP_ACCEL: 1.2,         // warp speed grows by this exponential rate, per second
   WARP_DECEL: 0.8,         // near the end: speed = this * distance left
   WARP_EXIT: 500,          // drop out of warp this far before the stopping point

@@ -316,7 +316,7 @@ test('fly-to crosses the whole system to the outermost planet and holds station 
   const sim0 = createSim(1234), outer = sim0.world.bodies.length - 1;
   const { sim, seconds } = flyTo(outer, { seconds: 600 });
   assert.ok(sim.autopilot.arrived, `not there after ${seconds}s`);
-  assert.ok(seconds < 300, `took ${seconds}s`);
+  assert.ok(seconds < 330, `took ${seconds}s`);   // cruise is 500 since 2026-12-12; warp is the quick way
   holdsStation(sim);
 });
 
