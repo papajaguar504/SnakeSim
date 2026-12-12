@@ -23,7 +23,7 @@
 Lagrange points appear in the list automatically.
 
 ## What the game shows
-Name, range, whose gravity holds it, and whether it is stable or the ship must station keep. A point outside every planet's Hill sphere is allowed and labelled as orbiting the star.
+Name, range, whose gravity holds it, and whether it is stable or the ship must station keep. A point outside every planet's Hill sphere is allowed and labelled as orbiting the star (decided: Commander, 2026-12-12).
 
 ## Travel
 - **Lock in:** choose 100 (normal) or 500 (cruise). The ship flies there, stops and holds. Any flying key takes over.
