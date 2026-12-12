@@ -1,4 +1,4 @@
-# Scale options (waiting for the Commander's choice)
+# Scale options (B chosen)
 2026-12-12. Concept only. Flight times are calculated; the real distances and sizes used are standard values from Claude's general knowledge, not checked this session.
 
 **Key point:** if sizes and distances are all shrunk by the same amount, the game looks the same up close. The only thing that changes is how long normal flight (speed 100) takes. So a true-to-life system is possible.
@@ -32,7 +32,6 @@ The warp speed is a game choice and can be tuned.
 - Planet motion can run on real time, with time warp for watching it: no built-in speed-up.
 - Big rebuild: space boundary, camera range, autopilot distances, orbit rings, and finding far objects (a list of bodies becomes necessary).
 
-## Under discussion (2026-12-12)
-- The Commander is leaning to B, not final.
-- Possible rule: crossing a system takes about 1 hour at most, in real time, so the player's time is not wasted in empty space.
-- With B, speed 100 covers only about 0.14 AU in an hour, so a normal-speed rule cannot hold across larger systems. Warp would have to carry it.
+## Decided (Commander, 2026-12-12)
+- **Scale B:** 1 AU = 2,500,000 units, true proportions.
+- **Travel time:** any trip within a system takes at most 5 minutes by warp. Normal flight (speed 100) is for local trips.

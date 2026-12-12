@@ -4,7 +4,7 @@ Updated: 2026-12-12
 ## Now (next up, in order)
 Goal: get the star system scientifically right before more gameplay. Each step ends playable.
 1. Science audit: done 2026-12-12, see Science-Audit.md
-2. [M] Distance and size scale: options in Scale-Options.md, waiting for the Commander's choice (source: Commander)
+2. Scale decided 2026-12-12: B (1 AU = 2,500,000 units) and at most 5 minutes for any warp; not built yet, needs warp and a list of bodies first (Scale-Options.md)
 3. [S] Star types use real mass, size and brightness (source: Commander)
 4. [L] Planet types and positions follow the star (Planet-Types.md, waiting for the Commander's markup). Changes the frozen golden test; needs the Commander's yes then (source: Commander)
 5. [L] Moons, per the rule in System-Concepts.md (source: Commander)

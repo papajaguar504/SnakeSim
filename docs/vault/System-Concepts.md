@@ -24,7 +24,7 @@ Started 2026-12-12. Nothing here is built or agreed in detail.
 ## Moon spacing
 Commander (2026-12-12): the closest moon is about 1 minute away at normal top speed (100); farther moons take longer; moon orbits never intersect; realism, but it is a game.
 
-Formula, accepted for now (Commander, 2026-12-12): moon n (1 = closest) orbits the planet's centre at `6.6 * planet radius + 6000 * 1.6^(n-1)`.
+Replaced by real moon distances under scale B (Scale-Options.md). Earlier formula: moon n (1 = closest) orbits the planet's centre at `6.6 * planet radius + 6000 * 1.6^(n-1)`.
 - From the High ring that is about 60, 96, 154 and 246 seconds for moons 1 to 4.
 - Separate circular radii, so paths cannot intersect. The 1.6 spacing is close to Jupiter's large moons (from memory).
 - Farther moons move slower (Kepler).
