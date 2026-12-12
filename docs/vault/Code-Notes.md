@@ -36,7 +36,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 Advice is not enough, so the rules are checked by machines. All three layers are committed in the repo:
 1. **Tests** (`node --test` in `space/`): `architecture.test.js` (layering, core purity, folder structure, pinned three.js hash, no skipped or removed tests, no external URLs in the HTML), `controls.test.js` (decided controls), the golden generator test in `sim.test.js`.
 2. **Pre-commit hook** (`.githooks/pre-commit`, enable once per clone with `git config core.hooksPath .githooks`): no commit while any test fails or `space/vendor/` is staged.
-3. **Claude Code permissions** (`.claude/settings.json`): vendor edits denied, force-push and `--no-verify` denied, edits to the controls contract, guard tests, CLAUDE.md, hooks and settings, and any deletion, ask first.
+3. **Claude Code permissions** (`.claude/settings.json`): vendor edits denied (an `Edit(...)` rule covers every file-editing tool in current Claude Code, so no separate `Write(...)` rules; they trigger a startup warning), force-push and `--no-verify` denied, edits to the controls contract, guard tests, CLAUDE.md, hooks and settings, and any deletion, ask first.
 Not covered: render, HUD and main have no behavioural tests, so drift there is only caught by the layering and structure checks and by playing the game.
 
 ## Known gaps (as of 2026-12-11)

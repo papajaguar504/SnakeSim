@@ -2,7 +2,6 @@
   "permissions": {
     "deny": [
       "Edit(/space/vendor/**)",
-      "Write(/space/vendor/**)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(git commit --no-verify*)",
@@ -10,17 +9,11 @@
     ],
     "ask": [
       "Edit(/space/CONTROLS.md)",
-      "Write(/space/CONTROLS.md)",
       "Edit(/space/tests/controls.test.js)",
-      "Write(/space/tests/controls.test.js)",
       "Edit(/space/tests/architecture.test.js)",
-      "Write(/space/tests/architecture.test.js)",
       "Edit(/.claude/**)",
-      "Write(/.claude/**)",
       "Edit(/.githooks/**)",
-      "Write(/.githooks/**)",
       "Edit(/CLAUDE.md)",
-      "Write(/CLAUDE.md)",
       "Bash(git config core.hooksPath*)",
       "Bash(rm *)",
       "Bash(git rm *)",
