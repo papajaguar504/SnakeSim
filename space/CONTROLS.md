@@ -8,7 +8,8 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | W / S | Thrust forward / reverse |
 | A / D while thrusting (W or Space/cruise held) and the right mouse NOT held | The ship TURNS gently left / right (heading changes). It does not strafe. |
 | A / D when not thrusting, or with the right mouse held | The ship STRAFES sideways. Heading does not change. |
-| Right-drag | Steers the ship (changes heading) |
+| Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
+| Right click (moved under 5 px) | Asks for the orbit menu (not drawn yet). Does not cancel the autopilot. |
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel |
 | Left click (moved under 5 px) | Selects the planet or star under the cursor |
 | Arrows, R / F | Turn and pitch |

@@ -9,6 +9,7 @@ export function createControls(canvas, pad) {
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
   let wantReset = false, wantStop = false, wantWarp = 0, wantGo = false, wantOrbit = false, wantTarget = [], wantPick = null, downX = 0, downY = 0;
+  let resting = false, wantMenu = null;   // resting: the right button is down and the mouse has not moved 5 px yet
 
   addEventListener('keydown', (e) => {
     const k = norm(e.key);
@@ -31,12 +32,17 @@ export function createControls(canvas, pad) {
     if (dragMode) return;
     dragMode = (e.pointerType === 'mouse' && e.button === 0) ? 'look' : 'steer';
     lastX = downX = e.clientX; lastY = downY = e.clientY;
+    resting = e.pointerType === 'mouse' && e.button === 2;
     canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
   });
   const stopDrag = () => { dragMode = null; canvas.style.cursor = 'grab'; };
   canvas.addEventListener('pointermove', (e) => {
     if (!dragMode) return;
     if (e.pointerType === 'mouse' && e.buttons === 0) { stopDrag(); return; }   // the button was released without us seeing it: never stay stuck in a drag
+    if (resting) {   // hand jitter is not steering; lastX stays at the press point, so no motion is lost
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 5) return;
+      resting = false;
+    }
     const dx = (e.clientX - lastX) * VIEW.LOOK_SENS, dy = (e.clientY - lastY) * VIEW.LOOK_SENS;
     if (dragMode === 'steer') { steerYaw -= dx; steerPitch -= dy; } else { lookYaw -= dx; lookPitch -= dy; }
     lastX = e.clientX; lastY = e.clientY;
@@ -44,6 +50,8 @@ export function createControls(canvas, pad) {
   canvas.addEventListener('pointerup', (e) => {
     // A left click that barely moved is a pick, not a camera drag
     if (dragMode === 'look' && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) wantPick = { x: e.clientX, y: e.clientY };
+    // A right click that barely moved asks for the menu
+    if (dragMode === 'steer' && resting && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) wantMenu = { x: e.clientX, y: e.clientY };
     stopDrag();
   });
   canvas.addEventListener('pointercancel', stopDrag);
@@ -71,6 +79,7 @@ export function createControls(canvas, pad) {
         pitch: (keys.has('r') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('f') || keys.has('ArrowDown') ? 1 : 0),
         cruise: keys.has(' '), boost: keys.has('Shift'),
         steering: dragMode === 'steer',
+        resting: dragMode === 'steer' && resting,
         steerYaw, steerPitch,
       };
       steerYaw = steerPitch = 0;
@@ -78,7 +87,8 @@ export function createControls(canvas, pad) {
     },
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
     takeCommands() {
-      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit };
+      const c = { reset: wantReset, stop: wantStop, warp: wantWarp, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit, menu: wantMenu };
+      wantMenu = null;
       wantReset = wantStop = false; wantWarp = 0; wantTarget = []; wantPick = null; wantGo = false; wantOrbit = false;
       return c;
     },

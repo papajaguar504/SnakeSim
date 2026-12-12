@@ -78,7 +78,7 @@ export function engageOrbit(sim) {
 }
 
 // Any real flying input takes the controls back. Boost is a modifier, so it does not count.
-const isManual = (i) => i.thrust || i.reverse || i.side || i.turn || i.pitch || i.cruise || i.steering || i.steerYaw || i.steerPitch;
+const isManual = (i) => i.thrust || i.reverse || i.side || i.turn || i.pitch || i.cruise || (i.steering && !i.resting) || i.steerYaw || i.steerPitch;
 
 // Direction vectors for a heading. yaw turns about world up, pitch tips the nose.
 export function heading(yaw, pitch) {
@@ -97,6 +97,7 @@ export function emptyInput() {
     turn: 0, pitch: 0,           // arrow keys / R,F axes: left and up = +1
     cruise: false, boost: false,
     steering: false,             // right mouse button held
+    resting: false,              // ...but not moved yet, so it does not take the ship back from the autopilot
     steerYaw: 0, steerPitch: 0,  // mouse steering, radians to add this step
   };
 }

@@ -89,6 +89,28 @@ test('right-drag steers the ship', async () => {
   assert.ok(s.steerYaw > 0, 'drag left steers left (positive yaw)');
 });
 
+test('a right click that moves under 5 px asks for the menu and leaves the autopilot running', async () => {
+  const t = await setup();
+  const { setTarget, engageAutopilot } = await import('../core/sim.js');
+  setTarget(t.sim, 1); engageAutopilot(t.sim);
+  t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 103, 101); t.fly(0.5);
+  assert.ok(t.sim.autopilot, 'holding the button still does not cancel');
+  t.mouse(2, 'up', 103, 101); t.fly(0.1);
+  assert.ok(t.sim.autopilot);
+  assert.deepEqual(t.controls.takeCommands().menu, { x: 103, y: 101 });
+  assert.equal(t.controls.takeCommands().menu, null, 'one click is one command');
+});
+
+test('a right-drag of 5 px or more cancels the autopilot and asks for no menu', async () => {
+  const t = await setup();
+  const { setTarget, engageAutopilot } = await import('../core/sim.js');
+  setTarget(t.sim, 1); engageAutopilot(t.sim);
+  t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 60, 100); t.fly(0.1);
+  assert.equal(t.sim.autopilot, null);
+  t.mouse(2, 'move', 100, 100); t.mouse(2, 'up', 100, 100);   // dragged away and back: still a drag
+  assert.equal(t.controls.takeCommands().menu, null);
+});
+
 test('a small left click picks, a left drag does not', async () => {
   const t = await setup();
   t.mouse(0, 'down', 100, 100); t.mouse(0, 'up', 102, 101);

@@ -68,6 +68,10 @@ Dropped from the old EVE-style plan: keep-at-range, the full overview list, comb
 Status: step 1 (select target: click or T, Esc clears; bracket, edge marker, range and bearing readout) built 2026-12-11. Step 2 (fly-to, G key: face the target, cruise, slow smoothly, stop above the surface; any manual input cancels) built 2026-12-11. Planet orbit speeds stay at their original ~50 to 100 units/s (Commander's call), so fly-to flies in the target's own frame (matches its velocity) and then holds station beside it until the pilot takes over; this is also the base for orbit. Cruise speed is now 1000. Step 3 (orbit, O key: fly in, then circle the target at 800 units or one radius above the surface, whichever is larger, 90 units/s in the target's frame, works on moving planets) built 2026-12-11. Phase C is complete.
 Test: scripted flights check that fly-to arrives and slows at the set distance and orbit holds its range.
 
+### Next, before Phase D
+1. Right-click orbit menu (`Orbit-Menu-Spec.md`). Step 1 of it (click detection) built 2026-12-12.
+2. Star-dependent generator: planet types, distances and orbital speeds all follow the star type (Commander, 2026-12-12).
+
 ### Phase D: Planet state (M)
 State machine (flying, orbiting, map, paused). Orbital insertion burn: a short scripted burn and approach, then the orbit screen with the planet large and the ship circling. Action menu on that screen with placeholders only. Leaving orbit returns you to space at the planet.
 

@@ -1,6 +1,8 @@
 # SnakeSim Backlog
-Updated: 2026-12-11
+Updated: 2026-12-12
 ## To Do
+- [M] Right-click orbit menu, per Orbit-Menu-Spec.md. Step 1 done 2026-12-12 (still right-click is detected and no longer cancels the autopilot); next: draw the menu (source: Commander)
+- [L] Generator: everything in a system follows the chosen star type, using real stellar and planetary physics (planet types, distances, orbital speeds and related values). Changes the frozen golden test (allowed while no saves exist) (source: Commander, 2026-12-12)
 - [M] Audit follow-ups still open: decide on CI (recommend none); throttle the HUD; touch targeting (source: audit)
 - [S] Update Brief.md and Spec.md for the real-time star-system design (Code-Notes.md was rewritten 2026-12-11) (source: audit)
 - [S] Delete the two old codex branches on GitHub (Commander said yes 2026-12-11; the session's proxy blocks branch deletes, so do it in the GitHub web UI under Branches) (source: Commander)
