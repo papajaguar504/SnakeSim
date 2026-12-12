@@ -81,6 +81,11 @@ test('left-drag looks around: it never steers or changes heading', async () => {
   assert.equal(t.controls.sample().steering, false);
 });
 
+test('the camera stays where the pilot leaves it: no easing back behind the ship', async () => {
+  const { VIEW } = await import('../core/config.js');
+  assert.equal(VIEW.RECENTER, 0);
+});
+
 test('right-drag steers the ship', async () => {
   const t = await setup();
   t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 40, 100);

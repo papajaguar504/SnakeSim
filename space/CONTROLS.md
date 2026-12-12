@@ -10,7 +10,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | A / D when not thrusting, or with the right mouse held | The ship STRAFES sideways. Heading does not change. |
 | Right-drag (moved 5 px or more) | Steers the ship (changes heading) |
 | Right click (moved under 5 px) | Asks for the orbit menu (not drawn yet). Does not cancel the autopilot. |
-| Left-drag | Looks around: moves the camera only, never the heading or direction of travel |
+| Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | Left click (moved under 5 px) | Selects the planet or star under the cursor |
 | Arrows, R / F | Turn and pitch |
 | Shift | Boost |
