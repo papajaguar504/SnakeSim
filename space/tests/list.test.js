@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createList, listOrder } from '../ui/list.js';
-import { createSim } from '../core/sim.js';
+import { createSim, setTarget, engageAutopilot, stopShip, step, emptyInput } from '../core/sim.js';
 
 function node() {
   const h = {};
@@ -38,4 +38,24 @@ test('the list shows every body; click selects, right-click asks for the menu, E
   win.fire('keydown', { key: 'Escape', stopImmediatePropagation: () => { stopped = true; } });
   assert.ok(stopped);
   assert.equal(el.style.display, 'none');
+});
+
+test('the destination stays marked while another body is selected', () => {
+  const parent = node();
+  const list = createList(parent, () => {}, () => {}, { createElement: node }, node());
+  const el = parent.children[0], sim = createSim(481);
+  const row = (id) => el.children[1 + listOrder(sim.world.bodies).findIndex((b) => b.id === id)];
+  list.toggle();
+  setTarget(sim, 2);
+  engageAutopilot(sim);
+  list.update(sim);
+  assert.equal(row(2).className, 'on dest');
+  setTarget(sim, 0);
+  step(sim, emptyInput());
+  list.update(sim);
+  assert.equal(row(0).className, 'on');
+  assert.equal(row(2).className, 'dest');
+  stopShip(sim);
+  list.update(sim);
+  assert.equal(row(2).className, '');
 });

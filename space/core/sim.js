@@ -77,6 +77,7 @@ export function cancelAutopilot(sim) { if (!sim.warping) sim.autopilot = null; }
 function engage(sim, then, ring, warpOver) {
   if (sim.warping || sim.target === null) return false;
   const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
+  // The order keeps its own body: selecting something else afterwards only looks at it (Commander, 2026-12-12).
   const ap = sim.autopilot = { target: sim.target, mode: then, arrived: false, ring };
   if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - endRange(b, c, then, ring) > warpOver) {
     Object.assign(ap, { mode: 'warp', then, phase: 'align', charge: 0, speed: 0 });
@@ -133,7 +134,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   let input = realInput, apVel = null, warpVel = null, holdSpeed = false;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
-    if (!body || (!sim.warping && (sim.target !== sim.autopilot.target || isManual(realInput)))) sim.autopilot = null;   // target changed or the pilot took over
+    if (!body || (!sim.warping && isManual(realInput))) sim.autopilot = null;   // the pilot took over
     else {
       const bv = bodyVelocity(sim.world.bodies, body, sim.worldT), k = sim.clock.scale;
       const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
@@ -150,7 +151,6 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
           const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz), v = Math.min(a.speed, c.AP_APPROACH_SPEED);
           s.vx = vel.x + dx / d * v; s.vy = vel.y + dy / d * v; s.vz = vel.z + dz / d * v;
           a.mode = a.then; sim.warping = false;
-          sim.target = a.target;   // another body may have been selected on the way; the order is still for this one
         }
       } else {
         const ap = autopilotControl(s, body, vel, c, a.mode, a.ring, sim.world.system.star.mass);

@@ -407,10 +407,10 @@ test('any manual flying input cancels fly-to, but boost and looking around do no
   assert.ok(sim.autopilot, 'boost alone keeps it running');
 });
 
-test('changing or clearing the target, stopping, or resetting cancels fly-to', () => {
+test('selecting another body keeps the order; stopping or resetting cancels it', () => {
   const make = () => { const s = createSim(481); setTarget(s, HOME); engageAutopilot(s); return s; };
-  let s = make(); cycleTarget(s); step(s, IDLE, C.STEP); assert.equal(s.autopilot, null);
-  s = make(); setTarget(s, null); step(s, IDLE, C.STEP); assert.equal(s.autopilot, null);
+  let s = make(); cycleTarget(s); step(s, IDLE, C.STEP); assert.equal(s.autopilot.target, HOME);
+  s = make(); setTarget(s, null); step(s, IDLE, C.STEP); assert.equal(s.autopilot.target, HOME);
   s = make(); stopShip(s); assert.equal(s.autopilot, null);
   s = make(); resetShip(s); assert.equal(s.autopilot, null);
 });

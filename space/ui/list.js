@@ -49,7 +49,8 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
       if (!rows.length) build(sim.world.bodies);
       for (const r of rows) {
         r.el.textContent = rowText(r.body, sim.ship, sim.cfg.UNITS_PER_AU);
-        r.el.className = r.body.id === sim.target ? 'on' : '';
+        // 'on' is the selected body; 'dest' is the one the autopilot is flying to, circling or facing (green)
+        r.el.className = [r.body.id === sim.target && 'on', r.body.id === sim.autopilot?.target && 'dest'].filter(Boolean).join(' ');
       }
     },
   };

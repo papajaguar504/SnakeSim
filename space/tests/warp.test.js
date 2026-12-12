@@ -63,7 +63,9 @@ test('warp is a direct shot: nothing drops the ship out until it arrives', () =>
   assert.equal(sim.warping, true);
   assert.deepEqual(sim.ship, plain.ship, 'the controls moved the ship');
   arrive(sim);
-  assert.equal(sim.target, OUTER, 'holds station at the body it warped to');
+  assert.equal(sim.autopilot.target, OUTER, 'holds station at the body it warped to');
+  assert.equal(sim.target, HOME, 'the selection is left alone');
+  setTarget(sim, OUTER);
   checkThere(sim);
 });
 
