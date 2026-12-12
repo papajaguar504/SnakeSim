@@ -6,6 +6,7 @@ import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
 import { createMenu } from './ui/menu.js';
 import { createDetails } from './ui/details.js';
+import { createList } from './ui/list.js';
 import { bodyDetails } from './core/science.js';
 
 const SEED = 1234;
@@ -24,6 +25,9 @@ const menu = createMenu(document.body, (action, id, ring) => {
   setTarget(sim, id);
   if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });
+const bodyById = (id) => sim.world.bodies.find((b) => b.id === id);
+const list = createList(document.body, (id) => setTarget(sim, id), (id, x, y) => menu.open(x, y, bodyById(id), !!sim.autopilot));
+document.getElementById('listbutton').addEventListener('click', (e) => { e.currentTarget.blur(); list.toggle(); });
 
 let acc = 0, last = performance.now();
 view.renderer.setAnimationLoop((now) => {
@@ -34,6 +38,7 @@ view.renderer.setAnimationLoop((now) => {
   if (cmds.stop) stopShip(sim);
   if (cmds.center) view.centerCamera();
   view.zoom(controls.takeZoom());
+  if (cmds.list) list.toggle();
   if (cmds.warp) changeWarp(sim, cmds.warp);
   for (const c of cmds.target) { if (c === 'cycle') cycleTarget(sim); else setTarget(sim, null); }
   if (cmds.go) engageAutopilot(sim);
@@ -57,4 +62,5 @@ view.renderer.setAnimationLoop((now) => {
 
   view.render(sim, acc / CONFIG.STEP, frame, controls.takeLook());
   hud.update(sim, input);
+  list.update(sim);
 });

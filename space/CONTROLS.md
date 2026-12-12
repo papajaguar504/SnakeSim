@@ -13,6 +13,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |
+| L (or the System list button) | Shows or hides the list of every body with its range. Click a row to select it, right-click a row for the same menu as on screen. Esc closes it. |
 | Left click (moved under 5 px) | Selects the planet or star under the cursor |
 | Arrows, R / F | Turn and pitch |
 | Shift | Boost |

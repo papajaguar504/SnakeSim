@@ -24,6 +24,7 @@ How the code in `space/` works, as of 2026-12-11. It describes the code, not the
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
 | `core/science.js` | Real star values and the physics behind the Details window (Kepler period, temperature, zones). |
 | `ui/details.js` | The Details window. |
+| `ui/list.js` | The system list. |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |
 | `CONTROLS.md` | The decided controls. Locked by `tests/controls.test.js`. |
 | `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator) and `controls.test.js` (real input code driving the real sim). |

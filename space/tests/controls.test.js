@@ -106,6 +106,16 @@ test('the mouse wheel zooms the camera only and does not disturb the autopilot',
   assert.equal(t.controls.takeZoom(), 0);
 });
 
+test('L asks for the system list, once per press, and leaves the autopilot running', async () => {
+  const t = await setup();
+  const { setTarget, engageAutopilot } = await import('../core/sim.js');
+  setTarget(t.sim, 1); engageAutopilot(t.sim);
+  t.key('l'); t.fly(0.1);
+  assert.ok(t.sim.autopilot);
+  assert.equal(t.controls.takeCommands().list, true);
+  assert.equal(t.controls.takeCommands().list, false);
+});
+
 test('right-drag steers the ship', async () => {
   const t = await setup();
   t.mouse(2, 'down', 100, 100); t.mouse(2, 'move', 40, 100);

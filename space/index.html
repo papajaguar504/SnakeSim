@@ -24,6 +24,11 @@
   #details button { font: 14px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
   #warpfx { position: absolute; inset: 0; display: none; pointer-events: none; -webkit-backdrop-filter: blur(3px) hue-rotate(20deg); backdrop-filter: blur(3px) hue-rotate(20deg);
     -webkit-mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%); mask-image: radial-gradient(ellipse at center, transparent 45%, #000 85%); }
+  #listbutton { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); font: 14px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  #list { position: absolute; left: 10px; top: 210px; background: #04181cee; border: 1px solid #3aa; border-radius: 6px; padding: 4px; }
+  #list div { padding: 4px 8px; color: #ffcc44; }
+  #list button { display: block; width: 100%; padding: 5px 8px; text-align: left; white-space: pre; font: 14px monospace; background: none; color: #9fe; border: 0; cursor: pointer; }
+  #list button:hover, #list button.on { background: #1b6a6a; }
   #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; }
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
@@ -33,9 +38,10 @@
 <body>
 <div id="warpfx"></div>
 <div id="hud"></div>
+<button id="listbutton">System list (L)</button>
 <div id="reticle"></div>
 <div id="bracket"><span></span></div>
-<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. C: camera behind ship. Wheel: zoom. Right-click a planet or star: orders. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp. Click a planet or press T to target (Esc clears). G: fly to target. O: orbit target.</div>
+<div id="help">W/S: thrust and reverse. A/D: turn while thrusting, strafe when held with right mouse or not thrusting. Right-drag: steer. Left-drag: look around. C: camera behind ship. L: system list. Wheel: zoom. Right-click a planet or star: orders. Arrows or R/F: turn and pitch. Shift: boost. Space (hold): cruise. X: stop. Home: reset. , and . : time warp. Click a planet or press T to target (Esc clears). G: fly to target. O: orbit target.</div>
 <div id="pad">
   <button data-k="a">&#9664;<br><small>strafe</small></button>
   <button data-k="w">&#9650;<br><small>thrust</small></button>
