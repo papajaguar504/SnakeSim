@@ -12,6 +12,7 @@ export function menuItems(body, autopilotActive, cfg = CONFIG) {
   for (const [ring, name, like] of RINGS) {
     items.push({ action: 'orbit', ring, label: `Orbit: ${name}, like ${like}, ${fmtDistance(orbitRange(body, cfg, ring), cfg.UNITS_PER_AU)} up`, key: ring === 'medium' ? 'O' : '' });
   }
+  items.push({ action: 'align', label: 'Align to', key: '' });
   items.push({ action: 'details', label: 'Details', key: '' });
   if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
   return items;

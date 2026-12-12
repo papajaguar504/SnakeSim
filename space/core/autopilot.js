@@ -49,6 +49,16 @@ export function warpControl(a, s, body, bodyVel, c) {
   return { input, vel: { x: bodyVel.x + dx / d * a.speed, y: bodyVel.y + dy / d * a.speed, z: bodyVel.z + dz / d * a.speed } };
 }
 
+// Align to: turn the nose onto the body and nothing else. No thrust and no velocity of its own.
+export function alignControl(s, body, c) {
+  const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
+  const wantPitch = clamp(Math.asin(clamp(dy / d, -1, 1)), -c.MAX_PITCH, c.MAX_PITCH);
+  const yawErr = wrap(Math.atan2(-dx, -dz) - s.yaw), pitchErr = wantPitch - s.pitch, maxTurn = c.AP_TURN * c.STEP;
+  const done = Math.hypot(yawErr, pitchErr) <= c.ALIGN_DONE;
+  const turn = (err) => (done ? err : clamp(err * 0.2, -maxTurn, maxTurn));   // the last sliver is closed in one go
+  return { done, input: { steerYaw: turn(yawErr), steerPitch: turn(pitchErr) } };
+}
+
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
 export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium', starMass = 1) {

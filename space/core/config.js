@@ -30,6 +30,7 @@ export const CONFIG = Object.freeze({
   AP_BACK_SPEED: 30,       // if too close, back off at most this fast
   AP_EASE: 3,              // how quickly the ship's velocity settles onto the autopilot's wanted velocity, per second
   AP_TURN: 1.5,            // autopilot turn rate, radians/s
+  ALIGN_DONE: 0.002,       // Align to is finished when the nose is this close to the body, radians
   AP_ALIGN: 0.35,          // only drive when within this angle of the target (radians)
   ORBIT_RINGS: Object.freeze({ low: 1.06, medium: 4.2, high: 6.6 }),   // distance from the body's centre, in body radii (like LEO, GPS, GEO)
   ORBIT_FLOOR: 40,         // no ring is closer to the surface than this

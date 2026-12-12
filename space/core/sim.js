@@ -2,7 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
-import { autopilotControl, warpControl, endRange } from './autopilot.js';
+import { autopilotControl, warpControl, alignControl, endRange } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -82,6 +82,13 @@ function engage(sim, then, ring, warpOver) {
   return true;
 }
 
+// Turn to face the selected body, then hand back. It never drives the ship.
+export function engageAlign(sim) {
+  if (sim.target === null) return false;
+  sim.autopilot = { target: sim.target, mode: 'align', arrived: false };
+  return true;
+}
+
 // Warp to the selected body, then hold station there. Too close to warp: just fly.
 export function engageWarp(sim) { return engage(sim, 'approach', undefined, sim.cfg.WARP_MIN); }
 
@@ -125,7 +132,11 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     else {
       const bv = bodyVelocity(sim.world.bodies, body, sim.worldT), k = sim.clock.scale;
       const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
-      if (a.mode === 'warp') {
+      if (a.mode === 'align') {
+        const al = alignControl(s, body, c);
+        input = { ...realInput, ...al.input };
+        if (al.done) sim.autopilot = null;
+      } else if (a.mode === 'warp') {
         const w = warpControl(a, s, body, vel, c);
         input = { ...realInput, ...w.input };
         warpVel = w.vel;

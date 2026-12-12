@@ -20,8 +20,8 @@ function setup() {
 }
 
 test('the menu offers Cancel autopilot only while one is active', () => {
-  assert.deepEqual(menuItems({ radius: 500 }, false).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'details']);
-  assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'details', 'cancel']);
+  assert.deepEqual(menuItems({ radius: 500 }, false).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'align', 'details']);
+  assert.deepEqual(menuItems({ radius: 500 }, true).map((i) => i.ring || i.action), ['warp', 'fly', 'low', 'medium', 'high', 'align', 'details', 'cancel']);
 });
 
 test('choosing an entry reports the body and closes the menu', () => {

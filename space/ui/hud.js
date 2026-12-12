@@ -20,7 +20,8 @@ export function createHud(el) {
         `Nearest: ${nearName} ${far(near)}<br>` +
         `Time x${sim.clock.scale}<br>` +
         (sim.autopilot && ti && sim.autopilot.mode === 'warp' ? `WARP: ${{ align: 'lining up on', charge: 'charging for', travel: 'travelling to' }[sim.autopilot.phase]} ${ti.body.name}${sim.autopilot.then === 'orbit' ? `, then ${sim.autopilot.ring} orbit` : ''} (move or press X to cancel)<br>` : '') +
-        (sim.autopilot && ti && sim.autopilot.mode !== 'warp' ? `AUTOPILOT: ${sim.autopilot.mode === 'orbit' ? (sim.autopilot.arrived ? `orbiting (${sim.autopilot.ring})` : `flying to ${sim.autopilot.ring} orbit`) : (sim.autopilot.arrived ? 'holding station at' : 'flying to')} ${ti.body.name} (move or press X to cancel)<br>` : '') +
+        (sim.autopilot && ti && sim.autopilot.mode === 'align' ? `AUTOPILOT: turning to face ${ti.body.name}<br>` : '') +
+        (sim.autopilot && ti && sim.autopilot.mode !== 'warp' && sim.autopilot.mode !== 'align' ? `AUTOPILOT: ${sim.autopilot.mode === 'orbit' ? (sim.autopilot.arrived ? `orbiting (${sim.autopilot.ring})` : `flying to ${sim.autopilot.ring} orbit`) : (sim.autopilot.arrived ? 'holding station at' : 'flying to')} ${ti.body.name} (move or press X to cancel)<br>` : '') +
         (ti ? `Target: ${ti.body.name}  range ${far(ti.range)}  bearing ${(ti.bearing * 180 / Math.PI).toFixed(0)}&deg;` : 'Target: none (click a planet or press T)') +
         (dist >= R - 0.01 ? '<br>At the edge of space' : '');
     },

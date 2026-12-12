@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, stopShip } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
 import { orbitRange, orbitSpeed } from '../core/autopilot.js';
@@ -517,5 +517,30 @@ test('manual input leaves orbit, and G or O switch between approach and orbit', 
   engageAutopilot(sim); assert.equal(sim.autopilot.mode, 'approach');
   engageOrbit(sim); assert.equal(sim.autopilot.mode, 'orbit');
   step(sim, { ...emptyInput(), thrust: 1 }, C.STEP);
+  assert.equal(sim.autopilot, null);
+});
+
+test('Align to turns the nose onto the body, then finishes without driving the ship', () => {
+  const sim = createSim(481);
+  for (const b of sim.world.bodies) {
+    resetShip(sim);
+    sim.ship.yaw += Math.PI;   // start facing away
+    const at = { x: sim.ship.x, y: sim.ship.y, z: sim.ship.z };
+    setTarget(sim, b.id);
+    assert.equal(engageAlign(sim), true);
+    for (let t = 0; t < 10 && sim.autopilot; t += C.STEP) step(sim, emptyInput());
+    assert.equal(sim.autopilot, null, `${b.name}: still turning`);
+    assert.ok(targetInfo(sim).bearing < 0.01, `${b.name}: bearing ${targetInfo(sim).bearing}`);
+    assert.deepEqual({ x: sim.ship.x, y: sim.ship.y, z: sim.ship.z }, at, `${b.name}: the ship moved`);
+  }
+});
+
+test('Align to needs a target, and manual input breaks it off', () => {
+  const sim = createSim(481);
+  assert.equal(engageAlign(sim), false);
+  setTarget(sim, sim.world.home);
+  sim.ship.yaw += Math.PI;
+  engageAlign(sim);
+  step(sim, { ...emptyInput(), thrust: 1 });
   assert.equal(sim.autopilot, null);
 });

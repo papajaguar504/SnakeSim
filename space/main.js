@@ -1,6 +1,6 @@
 // Wires the pieces together: input -> fixed-step simulation -> drawing and HUD.
 import { CONFIG } from './core/config.js';
-import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget, engageAutopilot, engageOrbit, engageWarp, cancelAutopilot } from './core/sim.js';
+import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget, engageAutopilot, engageOrbit, engageWarp, engageAlign, cancelAutopilot } from './core/sim.js';
 import { createView } from './render/view.js';
 import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
@@ -23,7 +23,7 @@ const menu = createMenu(document.body, (action, id, ring) => {
     return;
   }
   setTarget(sim, id);
-  if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
+  if (action === 'align') engageAlign(sim); else if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
 });
 const bodyById = (id) => sim.world.bodies.find((b) => b.id === id);
 const list = createList(document.body, (id) => setTarget(sim, id), (id, x, y) => menu.open(x, y, bodyById(id), !!sim.autopilot));
