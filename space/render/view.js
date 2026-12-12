@@ -90,7 +90,7 @@ export function createView(sim, parent) {
       const speed = Math.hypot(s.vx, s.vy, s.vz);
 
       // Free-look: left-drag orbits the camera around the ship; it eases back behind on release
-      if (look.active) { camYaw -= look.dyaw; camPitch = clamp(camPitch - look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }
+      if (look.active) { camYaw += look.dyaw; camPitch = clamp(camPitch + look.dpitch, -cfg.MAX_PITCH, cfg.MAX_PITCH); }   // controls already hands us signed deltas (drag left = positive yaw = look left)
       else {
         if (wasLooking) camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw));   // shortest way back
         if (VIEW.RECENTER > 0) { const k = ease(VIEW.RECENTER, dt); camYaw -= camYaw * k; camPitch -= camPitch * k; }
