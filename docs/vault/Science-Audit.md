@@ -36,6 +36,8 @@ The science rule says a departure must be chosen and recorded. None of these is 
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
 | 22 | Edge of space | A wall at 200,000 units. Real systems have none. |
 
+**Approved 2026-12-12 (Commander): faster-than-light travel.** It is a game, so the ship needs a "warp" concept to cover distances in game time. Scientific basis: the Alcubierre warp metric (1994), a solution in general relativity that needs exotic negative energy and has never been shown to be possible (from Claude's general knowledge; paper: https://arxiv.org/abs/gr-qc/0009013). How warp works in play is not designed yet.
+
 ## C. Smaller simplifications
 - Orbits are perfect circles (real ones are slightly oval) and tilt up to about 9 degrees.
 - Planets do not spin or tilt. Planet colours are arbitrary.
