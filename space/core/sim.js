@@ -1,7 +1,7 @@
 // The simulation: pure, deterministic, no three.js and no DOM.
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
-import { createWorld, advanceBodies } from './world.js';
+import { createWorld, advanceBodies, bodyVelocity } from './world.js';
 import { autopilotControl } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -11,7 +11,7 @@ export function createSim(seed, cfg = CONFIG) {
     seed, cfg,
     t: 0,                         // ship time in seconds (never warped)
     target: null,                 // id of the selected body (0 = star), or null
-    autopilot: null,              // { target } while flying to a body on its own, else null
+    autopilot: null,              // { target, arrived } while flying to a body on its own, else null
     worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
     clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
@@ -66,7 +66,7 @@ export function stopShip(sim) { sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim
 // Start flying to the selected body. Returns false if nothing is selected.
 export function engageAutopilot(sim) {
   if (sim.target === null) return false;
-  sim.autopilot = { target: sim.target };
+  sim.autopilot = { target: sim.target, arrived: false };
   return true;
 }
 
@@ -96,14 +96,16 @@ export function emptyInput() {
 
 export function step(sim, realInput, dt = sim.cfg.STEP) {
   const c = sim.cfg, s = sim.ship, p = sim.prev;
-  let input = realInput;
+  let input = realInput, apVel = null;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
     if (!body || sim.target !== sim.autopilot.target || isManual(realInput)) sim.autopilot = null;   // target changed or the pilot took over
     else {
-      const ap = autopilotControl(s, body, c);
-      if (ap.arrived) sim.autopilot = null;
-      else input = { ...realInput, ...ap.input };
+      const bv = bodyVelocity(body, sim.worldT), k = sim.clock.scale;
+      const ap = autopilotControl(s, body, { x: bv.x * k, y: bv.y * k, z: bv.z * k }, c);
+      sim.autopilot.arrived = ap.arrived;
+      input = { ...realInput, ...ap.input };
+      apVel = ap.vel;
     }
   }
   p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.pitch = s.pitch;
@@ -130,6 +132,10 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     s.vx += (fwd.x * c.CRUISE_SPEED - s.vx) * k;
     s.vy += (fwd.y * c.CRUISE_SPEED - s.vy) * k;
     s.vz += (fwd.z * c.CRUISE_SPEED - s.vz) * k;
+  } else if (apVel) {
+    // Autopilot approach and hold: velocity settles onto the wanted velocity (the target's own motion plus a closing speed)
+    const k = ease(c.AP_EASE);
+    s.vx += (apVel.x - s.vx) * k; s.vy += (apVel.y - s.vy) * k; s.vz += (apVel.z - s.vz) * k;
   } else {
     const thrustIn = input.thrust - input.reverse * c.REVERSE;
     const strafeIn = adTurns ? 0 : input.side;

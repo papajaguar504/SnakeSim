@@ -65,7 +65,7 @@ Why first: the Commander does not want an EVE clone. The game loads ONE star sys
 ### Phase C: Trimmed navigation (M)
 Kept: select a target (click or a short list), range and bearing readouts with target brackets, **fly to target** with automatic slowdown at a set distance, **orbit** at a range.
 Dropped from the old EVE-style plan: keep-at-range, the full overview list, combat commands, align-and-warp timing, a top-down system map unless it turns out to be needed.
-Status: step 1 (select target: click or T, Esc clears; bracket, edge marker, range and bearing readout) built 2026-12-11. Step 2 (fly-to, G key: face the target, cruise, slow smoothly, stop above the surface; any manual input cancels) built 2026-12-11. Planet orbits slowed 10x (ORBIT_T0 30000) so the autopilot can catch a planet; use time warp to watch them move. Next: orbit.
+Status: step 1 (select target: click or T, Esc clears; bracket, edge marker, range and bearing readout) built 2026-12-11. Step 2 (fly-to, G key: face the target, cruise, slow smoothly, stop above the surface; any manual input cancels) built 2026-12-11. Planet orbit speeds stay at their original ~50 to 100 units/s (Commander's call), so fly-to flies in the target's own frame (matches its velocity) and then holds station beside it until the pilot takes over; this is also the base for orbit. Cruise speed is now 1000. Next: orbit.
 Test: scripted flights check that fly-to arrives and slows at the set distance and orbit holds its range.
 
 ### Phase D: Planet state (M)

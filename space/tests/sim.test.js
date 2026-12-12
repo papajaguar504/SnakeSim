@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
 import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, stopShip } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
+import { bodyVelocity } from '../core/world.js';
 import { rng, deriveSeed } from '../core/rng.js';
 
 const STEPS = (sec) => Math.round(sec / C.STEP);
@@ -259,20 +260,35 @@ test('after hitting a body the ship has no speed left pointing into it', () => {
 
 // ---- fly-to autopilot ----
 const IDLE = emptyInput();
-// Engage fly-to on body `id` from the home spawn (or a given pose) and run until it finishes or time runs out.
+// Engage fly-to on body `id` and run until it reports arrival (or time runs out).
 function flyTo(id, { pose, seconds = 400, seed = 1234 } = {}) {
   const sim = createSim(seed);
   if (pose) resetShip(sim, pose);
   setTarget(sim, id);
   assert.equal(engageAutopilot(sim), true);
   let closest = Infinity, t = 0;
-  for (; t < seconds && sim.autopilot; t += C.STEP) {
+  for (; t < seconds && !sim.autopilot.arrived; t += C.STEP) {
     step(sim, IDLE, C.STEP);
     closest = Math.min(closest, targetInfo(sim).range);
   }
   return { sim, closest, seconds: t };
 }
 const stopGap = (sim) => Math.max(C.AP_STOP_MIN, targetInfo(sim).body.radius * C.AP_STOP_FRAC);
+const relSpeed = (sim) => {   // ship speed relative to the target body
+  const b = targetInfo(sim).body, v = bodyVelocity(b, sim.worldT), s = sim.ship;
+  return Math.hypot(s.vx - v.x, s.vy - v.y, s.vz - v.z);
+};
+// After arriving, keep running and check it keeps station: stays near the stopping range, still matched, still engaged.
+function holdsStation(sim, seconds = 90) {
+  const gap = stopGap(sim);
+  for (let t = 0; t < seconds; t += C.STEP) {
+    step(sim, IDLE, C.STEP);
+    const r = targetInfo(sim).range;
+    assert.ok(r > gap - 3 * C.AP_ARRIVE && r < gap + 3 * C.AP_ARRIVE, `drifted to ${r} (gap ${gap}) after ${t.toFixed(1)}s`);
+  }
+  assert.ok(sim.autopilot, 'still engaged');
+  assert.ok(relSpeed(sim) < 5, `relative speed ${relSpeed(sim)}`);
+}
 
 test('fly-to needs a target', () => {
   const sim = createSim(1);
@@ -280,36 +296,41 @@ test('fly-to needs a target', () => {
   assert.equal(sim.autopilot, null);
 });
 
-test('fly-to from the spawn arrives near the planet, stops there, and never touches it', () => {
+test('fly-to from the spawn arrives near the planet, never touches it, then holds station', () => {
   const { sim, closest, seconds } = flyTo(1);
-  assert.equal(sim.autopilot, null, `still running after ${seconds}s`);
-  const gap = stopGap(sim);
-  assert.ok(closest >= gap - 5, `got within ${closest}, wanted to stop at ${gap}`);
-  for (let i = 0; i < 600; i++) step(sim, IDLE, C.STEP);   // coast to rest
-  const r = targetInfo(sim).range;
-  assert.ok(r > gap - 60 && r < gap + 150, `settled at ${r}, wanted about ${gap}`);
-  assert.ok(speedOf(sim) < 15, `speed ${speedOf(sim)}`);
+  assert.ok(sim.autopilot.arrived, `not there after ${seconds}s`);
+  assert.ok(closest >= stopGap(sim) - 3 * C.AP_ARRIVE, `closest ${closest}, gap ${stopGap(sim)}`);
+  holdsStation(sim);
 });
 
-test('fly-to crosses the whole system to the outermost planet and stops short of it', () => {
+test('fly-to can park beside a planet that moves faster than the ship\'s top speed', () => {
+  const sim0 = createSim(1234), b = sim0.world.bodies[1];
+  assert.ok(Math.hypot(...Object.values(bodyVelocity(b, 0))) > C.MAX_SPEED, 'planet 1 outruns normal flight');
+  const { sim } = flyTo(1);
+  assert.ok(sim.autopilot.arrived);
+  holdsStation(sim);
+});
+
+test('fly-to crosses the whole system to the outermost planet and holds station there', () => {
   const sim0 = createSim(1234), outer = sim0.world.bodies.length - 1;
-  const { sim, closest, seconds } = flyTo(outer, { seconds: 600 });
-  assert.equal(sim.autopilot, null, `still running after ${seconds}s`);
-  assert.ok(closest >= stopGap(sim) - 5, `closest ${closest}`);
+  const { sim, seconds } = flyTo(outer, { seconds: 600 });
+  assert.ok(sim.autopilot.arrived, `not there after ${seconds}s`);
   assert.ok(seconds < 300, `took ${seconds}s`);
+  holdsStation(sim);
 });
 
 test('fly-to the star stops well outside it', () => {
   const { sim, closest } = flyTo(0, { pose: { x: 20000, y: 0, z: 0, yaw: 0, pitch: 0 } });
-  assert.equal(sim.autopilot, null);
-  assert.ok(closest >= stopGap(sim) - 5 && closest > 1000, `closest ${closest}`);
+  assert.ok(sim.autopilot.arrived);
+  assert.ok(closest >= stopGap(sim) - 3 * C.AP_ARRIVE && closest > 1000, `closest ${closest}`);
+  holdsStation(sim, 30);
 });
 
 test('fly-to turns around first when the target is behind', () => {
   const sim0 = createSim(1234), p = sim0.world.bodies[1];
   const { sim, closest } = flyTo(1, { pose: { x: p.x, y: p.y + 6000, z: p.z, yaw: 0, pitch: 0 } });   // above the planet, facing -Z
-  assert.equal(sim.autopilot, null);
-  assert.ok(closest >= stopGap(sim) - 5);
+  assert.ok(sim.autopilot.arrived);
+  assert.ok(closest >= stopGap(sim) - 3 * C.AP_ARRIVE);
 });
 
 test('any manual flying input cancels fly-to, but boost and looking around do not', () => {
@@ -336,10 +357,12 @@ test('fly-to is deterministic', () => {
   assert.deepEqual(a, b);
 });
 
-test('fly-to already inside its stopping range just finishes', () => {
-  const sim = createSim(1234); setTarget(sim, 1); engageAutopilot(sim);
-  const b = sim.world.bodies[1];
-  resetShip(sim, { x: b.x + b.radius + 100, y: b.y, z: b.z, yaw: 0, pitch: 0 }); engageAutopilot(sim);
-  step(sim, IDLE, C.STEP);
-  assert.equal(sim.autopilot, null);
+test('fly-to from too close backs off to the stopping range', () => {
+  const sim = createSim(1234), b = sim.world.bodies[1];
+  setTarget(sim, 1);
+  resetShip(sim, { x: b.x + b.radius + 100, y: b.y, z: b.z, yaw: 0, pitch: 0 });
+  engageAutopilot(sim);
+  for (let i = 0; i < 60 * 30; i++) step(sim, IDLE, C.STEP);
+  assert.ok(sim.autopilot.arrived);
+  assert.ok(Math.abs(targetInfo(sim).range - stopGap(sim)) < 3 * C.AP_ARRIVE);
 });

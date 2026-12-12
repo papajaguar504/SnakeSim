@@ -18,5 +18,5 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Home | Reset to the spawn point |
 | , and . | Time warp down / up (world only, never the ship) |
 | T | Cycle target. Esc clears it |
-| G | Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
-| Normal top speed 100, cruise 2000 | |
+| G | Fly to the target on autopilot: turns to face it, cruises, slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new target, or Home cancels it. Boost and looking around do not. |
+| Normal top speed 100, cruise 1000 | |
