@@ -43,7 +43,7 @@ void main() {
   // many faint stars
   vec3 cell = d * 420.0;
   float h = hash(floor(cell));
-  float star = step(0.985, h) * smoothstep(0.45, 0.05, length(fract(cell) - 0.5));
+  float star = step(0.985, h) * (1.0 - smoothstep(0.05, 0.45, length(fract(cell) - 0.5)));
   col += vec3(0.8, 0.85, 1.0) * star * hash(floor(cell) + 9.0) * (1.0 - 0.8 * dust);
   col = col / (1.0 + col * 0.35);
   gl_FragColor = vec4(col, 1.0);

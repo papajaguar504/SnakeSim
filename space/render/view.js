@@ -28,6 +28,8 @@ export function createView(sim, parent) {
   scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.25));   // faint ambient so night sides are not pure black
 
   scene.background = nebulaSky(renderer, sim.seed);   // infinitely far: it turns with the camera and never moves
+  // It lives only on the graphics card: draw it again if the card was reset (three.js has restored itself by then)
+  renderer.domElement.addEventListener('webglcontextrestored', () => { scene.background = nebulaSky(renderer, sim.seed); });
 
   // Stars: a distant shell that follows the camera, so they never parallax
   const skyRand = rng(deriveSeed(sim.seed, 'sky'));
