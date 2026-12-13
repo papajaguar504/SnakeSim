@@ -10,7 +10,7 @@ Work counts are Claude's estimates. One stage at a time, in this order. Findings
 1. [x] Quick fixes, 2026-12-13: belt rocks orbit; giant moons follow the planet's tilt; orbit speed capped at 200 km/s (not round the star); old notes corrected
 2. [x] True orbits, 2026-12-13: the autopilot always circles the body's centre, as steep as the angle it arrives from. Left over: on a near-polar orbit the nose swings round quickly at two points, because the ship cannot pitch past straight up
 3. [ ] Generator v3, before any saves exist: gas giant size tied to mass; published habitable zone; no moons on close-in planets; lighter moon systems; stable spacing. Moves the home system and updates the golden test: ask first
-   Added by the second audit (Science-Audit.md, section E): sub-Neptunes, more small planets round M stars, fewer giants. Open for the Commander: an Exotic type, and whether to bend the real star mix
+   Added by the second audit (Science-Audit.md, section E): sub-Neptunes, more small planets round M stars, fewer giants. Stage 3 waits for Generation-Rules.md (canon) to be settled with the Commander
 4. [ ] Planet climates: tidally locked worlds get a day and a night side; tilted worlds get ice where it belongs. Research first and show the Commander before painting
 5. [ ] Looks: done 2026-12-13: ice moon looks, real star colours, eclipses, and a nebula sky (a Milky Way was built and removed). Left: a source for desert worlds. Ice moon looks judged fine in play
 
