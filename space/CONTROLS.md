@@ -14,6 +14,11 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |
 | L (or the System list button) | Shows or hides the list of every body with its range. Click a row to select it, right-click a row for the same menu as on screen. Esc closes it. |
+| M (or the Map button) | Opens or leaves the system map: the system from above at true scale, drawn over a faint view of the flight. The flight view carries on behind it. The System list is put away and comes back as it was. Any open menu or Details window closes. |
+| Esc on the map | Leaves the map and nothing more: the selected body stays selected |
+| Map: click a body (either button) | Selects it and shows its console: Details, range and the right-click orders (none during a warp). The map stays open after an order. |
+| Map: wheel, left-drag, C | Zooms toward the pointer, slides the map, back to the whole system. The flight camera is not touched. Moons appear once zoomed in. |
+| Map: other keys | G, O, T, X and Home work as in flight. L does nothing. Flying keys (W S A D, arrows, R F, Shift, Space) and mouse steering do nothing: the ship carries on by itself. |
 | Left click (moved under 5 px) | Selects the planet or star under the cursor |
 | Arrows, R / F | Turn and pitch |
 | Shift | Boost |

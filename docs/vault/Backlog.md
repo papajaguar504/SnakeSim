@@ -52,6 +52,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] System map, first version: M or the Map button, true scale with zoom, console panel with Details and orders, 2026-12-13. Next: the Commander tries it and says what to change (source: Commander)
 - [S] Orbiting slowed: an Earth-size Low orbit takes 15 minutes (was 10), 2026-12-13 (source: Commander)
 - [S] One speed line in the HUD (the against-the-star line is gone); red "Entering warp..." and "Leaving warp..." messages, 2026-12-13 (source: Commander)
 - [S] Normal top speed 200 km/s (was 100 units/s, about 6,000 km/s) and speed shown in km/s, 2026-12-13 (source: Commander)

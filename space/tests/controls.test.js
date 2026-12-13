@@ -207,3 +207,35 @@ test('O asks to orbit the target, once per press', async () => {
   t.key('o'); assert.equal(t.controls.takeCommands().orbit, true);
   assert.equal(t.controls.takeCommands().orbit, false);
 });
+
+test('M asks for the map once per press, and holding it does not flicker', async () => {
+  const t = await setup();
+  t.key('m'); t.win.fire('keydown', { key: 'm', repeat: true });
+  assert.equal(t.controls.takeCommands().map, true);
+  assert.equal(t.controls.takeCommands().map, false);
+});
+
+test('on the map, flying keys do nothing, and a key held when it opens is let go', async () => {
+  const t = await setup();
+  t.key('w'); t.controls.setConsole(true);
+  t.key('w'); t.key('d'); t.key(' '); t.key('ArrowLeft'); t.key('Shift'); t.fly(1);
+  assert.equal(speedOf(t.sim), 0);
+  assert.equal(t.sim.ship.yaw, 0);
+  t.controls.setConsole(false);
+  t.key('w'); t.fly(1);
+  assert.ok(speedOf(t.sim) > 0, 'flying works again after leaving');
+});
+
+test('on the map G, O, T, X and Home still work, and Esc only leaves it', async () => {
+  const t = await setup();
+  t.controls.setConsole(true);
+  t.key('g'); t.key('o'); t.key('t'); t.key('x'); t.key('Home'); t.key('Escape');
+  const c = t.controls.takeCommands();
+  assert.ok(c.go && c.orbit && c.stop && c.reset && c.map);
+  assert.deepEqual(c.target, ['cycle'], 'Esc does not clear the target from the map');
+  t.controls.setConsole(false);
+  t.key('Escape');
+  const d = t.controls.takeCommands();
+  assert.deepEqual(d.target, ['clear']);
+  assert.equal(d.map, false);
+});

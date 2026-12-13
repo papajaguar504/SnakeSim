@@ -8,7 +8,7 @@ export function createControls(canvas, pad) {
   const keys = new Set();
   let dragMode = null, lastX = 0, lastY = 0;
   let steerYaw = 0, steerPitch = 0, lookYaw = 0, lookPitch = 0;
-  let wantReset = false, wantStop = false, wantGo = false, wantOrbit = false, wantCenter = false, wantList = false, wheel = 0, wantTarget = [], wantPick = null, downX = 0, downY = 0;
+  let wantReset = false, wantStop = false, wantGo = false, wantOrbit = false, wantCenter = false, wantList = false, wantMap = false, consoleMode = false, wheel = 0, wantTarget = [], wantPick = null, downX = 0, downY = 0;
   let resting = false, wantMenu = null;   // resting: the right button is down and the mouse has not moved 5 px yet
 
   addEventListener('keydown', (e) => {
@@ -20,8 +20,9 @@ export function createControls(canvas, pad) {
     if (k === 'o') { wantOrbit = true; return; }
     if (k === 'c') { wantCenter = true; return; }
     if (k === 'l') { wantList = true; return; }
-    if (k === 'Escape') { wantTarget.push('clear'); return; }
-    if (HANDLED.includes(k)) { keys.add(k); e.preventDefault(); }
+    if (k === 'm') { if (!e.repeat) wantMap = true; return; }
+    if (k === 'Escape') { if (e.repeat) return; if (consoleMode) wantMap = true; else wantTarget.push('clear'); return; }   // on the map Esc only leaves it, held or not
+    if (HANDLED.includes(k)) { if (!consoleMode) keys.add(k); e.preventDefault(); }
   });
   addEventListener('keyup', (e) => keys.delete(norm(e.key)));
   addEventListener('blur', () => keys.clear());
@@ -73,6 +74,12 @@ export function createControls(canvas, pad) {
 
   const axis = (pos, neg) => (keys.has(pos) ? 1 : 0) - (keys.has(neg) ? 1 : 0);
   return {
+    // While the map is up the ship takes no flying input: held keys and drags are let go.
+    setConsole(on) {
+      consoleMode = on;
+      keys.clear(); stopDrag();
+      steerYaw = steerPitch = lookYaw = lookPitch = wheel = 0; wantPick = wantMenu = null; resting = false;
+    },
     // Called once per drawn frame. Steering deltas are consumed here and applied in the first step.
     sample() {
       const input = {
@@ -91,7 +98,8 @@ export function createControls(canvas, pad) {
     takeLook() { const l = { active: dragMode === 'look', dyaw: lookYaw, dpitch: lookPitch }; lookYaw = lookPitch = 0; return l; },
     takeZoom() { const z = wheel; wheel = 0; return z; },   // wheel pixels since last frame; positive = zoom out
     takeCommands() {
-      const c = { reset: wantReset, stop: wantStop, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit, menu: wantMenu, center: wantCenter, list: wantList };
+      const c = { reset: wantReset, stop: wantStop, target: wantTarget, pick: wantPick, go: wantGo, orbit: wantOrbit, menu: wantMenu, center: wantCenter, list: wantList, map: wantMap };
+      wantMap = false;
       wantMenu = null; wantCenter = false; wantList = false;
       wantReset = wantStop = false; wantTarget = []; wantPick = null; wantGo = false; wantOrbit = false;
       return c;

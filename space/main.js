@@ -7,6 +7,7 @@ import { createHud } from './ui/hud.js';
 import { createMenu } from './ui/menu.js';
 import { createDetails } from './ui/details.js';
 import { createList } from './ui/list.js';
+import { createMap, mapSwitch } from './ui/map.js';
 import { bodyDetails } from './core/science.js';
 
 const SEED = 481;   // a Sun-like star with an Earth-like home planet, a moon, a belt and giant planets
@@ -16,7 +17,8 @@ const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
 const hud = createHud(document.getElementById('hud'), document.getElementById('warpmsg'));
 const details = createDetails(document.body);
-const menu = createMenu(document.body, (action, id, ring) => {
+// One place for orders, whether they come from the right-click menu or the map's console
+function order(action, id, ring) {
   if (action === 'cancel') { cancelAutopilot(sim); return; }
   if (action === 'details') {   // looking something up never changes the target or the autopilot
     const body = sim.world.bodies.find((b) => b.id === id);
@@ -27,10 +29,14 @@ const menu = createMenu(document.body, (action, id, ring) => {
   if (sim.warping) return;   // a menu opened before the jump started
   setTarget(sim, id);
   if (action === 'warp') engageWarp(sim); else if (action === 'fly') engageAutopilot(sim); else engageOrbit(sim, ring);
-});
+}
+const menu = createMenu(document.body, order);
 const bodyById = (id) => sim.world.bodies.find((b) => b.id === id);
 const list = createList(document.body, (id) => setTarget(sim, id), (id, x, y) => menu.open(x, y, bodyById(id), !!sim.autopilot, sim.warping));
 document.getElementById('listbutton').addEventListener('click', (e) => { e.currentTarget.blur(); list.toggle(); });
+const map = createMap(document.body, { onSelect: (id) => setTarget(sim, id), onOrder: order });
+const toggleMap = mapSwitch({ map, controls, list, menu, details });
+document.getElementById('mapbutton').addEventListener('click', (e) => { e.currentTarget.blur(); toggleMap(sim); });
 
 let acc = 0, last = performance.now();
 view.renderer.setAnimationLoop((now) => {
@@ -39,9 +45,10 @@ view.renderer.setAnimationLoop((now) => {
   const cmds = controls.takeCommands();
   if (cmds.reset) { newGame(sim); view.snap(); menu.close(); }
   if (cmds.stop) stopShip(sim);
-  if (cmds.center) view.centerCamera();
+  if (cmds.center) { if (map.isOpen()) map.reset(); else view.centerCamera(); }
   view.zoom(controls.takeZoom());
-  if (cmds.list) list.toggle();
+  if (cmds.map) toggleMap(sim);
+  if (cmds.list && !map.isOpen()) list.toggle();
   for (const c of cmds.target) { if (c === 'cycle') cycleTarget(sim); else setTarget(sim, null); }
   if (cmds.go) engageAutopilot(sim);
   if (cmds.orbit) engageOrbit(sim);
@@ -65,4 +72,5 @@ view.renderer.setAnimationLoop((now) => {
   view.render(sim, acc / CONFIG.STEP, frame, controls.takeLook());
   hud.update(sim, input);
   list.update(sim);
+  map.update(sim);
 });

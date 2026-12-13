@@ -42,6 +42,7 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
 
   return {
     close,
+    isOpen: () => isOpen,
     toggle() { isOpen = !isOpen; el.style.display = isOpen ? 'block' : 'none'; },
     // Every frame. Only the text changes, so a click is never lost to a rebuild.
     update(sim) {
