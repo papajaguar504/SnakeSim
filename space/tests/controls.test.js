@@ -44,14 +44,14 @@ test('W+D with the right mouse held strafes: heading unchanged', async () => {
   const t = await setup();
   t.mouse(2, 'down'); t.key('w'); t.key('d'); t.fly(1.5);
   assert.ok(Math.abs(t.sim.ship.yaw) < 0.02, `yaw ${t.sim.ship.yaw}`);
-  assert.ok(t.sim.ship.x > 5, 'moved sideways');
+  assert.ok(t.sim.ship.x > C.MAX_SPEED * 0.05, 'moved sideways');
 });
 
 test('D alone (no thrust) strafes and does not turn', async () => {
   const t = await setup();
   t.key('d'); t.fly(1.5);
   assert.ok(Math.abs(t.sim.ship.yaw) < 0.02);
-  assert.ok(t.sim.ship.x > 5);
+  assert.ok(t.sim.ship.x > C.MAX_SPEED * 0.05);
 });
 
 test('cruise counts as thrusting: A/D turns in cruise too', async () => {
@@ -170,13 +170,13 @@ test('losing focus releases every held key', async () => {
   assert.equal(s.thrust, 0); assert.equal(s.side, 0);
 });
 
-test('speeds stay as decided: normal top speed 100, cruise 500', () => {
-  assert.equal(C.MAX_SPEED, 100);
+test('speeds stay as decided: normal top speed 3.34 (200 km/s), cruise 500', () => {
+  assert.equal(C.MAX_SPEED, 3.34);
   assert.equal(C.CRUISE_SPEED, 500);
   const sim = createSim(1, { ...C, COLLISIONS: false }); resetShip(sim, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 });
   const input = { ...emptyInput(), thrust: 1 };
   for (let i = 0; i < 600; i++) step(sim, input, C.STEP);
-  assert.ok(Math.abs(speedOf(sim) - 100) < 0.5);
+  assert.ok(Math.abs(speedOf(sim) - 3.34) < 0.02);
 });
 
 test('a right-mouse release the page never saw cannot leave steering stuck (A/D must still turn)', async () => {

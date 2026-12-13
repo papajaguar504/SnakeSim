@@ -50,7 +50,7 @@ test('heading vectors are unit length, perpendicular, and match the conventions'
 test('holding W tops out at exactly MAX_SPEED', () => {
   const sim = run(fresh(1), 10, { thrust: 1 });
   assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < 1e-6, `speed ${speedOf(sim)}`);
-  assert.ok(sim.ship.z < -100, 'moved forward (-Z)');
+  assert.ok(sim.ship.z < -C.MAX_SPEED, 'moved forward (-Z)');
 });
 
 test('strafe distance matches the closed-form drag model (within 2%)', () => {
@@ -67,7 +67,7 @@ test('W+D without the right mouse turns the ship; with it, strafes', () => {
   assert.ok(turned.ship.yaw < -0.5, `yaw ${turned.ship.yaw}`);
   const strafed = run(fresh(1), 2.5, { thrust: 1, side: 1, steering: true });
   assert.ok(Math.abs(strafed.ship.yaw) < 1e-12, 'heading unchanged');
-  assert.ok(strafed.ship.x > 100, `strafed right, x ${strafed.ship.x}`);
+  assert.ok(strafed.ship.x > C.MAX_SPEED, `strafed right, x ${strafed.ship.x}`);
 });
 
 test('boost raises the cap, and releasing it eases back down instead of snapping', () => {
@@ -81,7 +81,7 @@ test('boost raises the cap, and releasing it eases back down instead of snapping
 
 test('D alone strafes and does not turn', () => {
   const sim = run(fresh(1), 2, { side: 1 });
-  assert.ok(sim.ship.x > 60 && sim.ship.yaw === 0);
+  assert.ok(sim.ship.x > C.MAX_SPEED * 0.6 && sim.ship.yaw === 0);
 });
 
 test('mouse steering changes heading but not speed', () => {
@@ -306,7 +306,7 @@ const GIANT = createSim(481).world.bodies.find((b) => b.type === 'gas').id;
 const stopHeight = (id) => floorRange(createSim(481).world.bodies[id], C) ?? C.COLLIDE_MARGIN;
 
 test('flying into a planet stops at the surface, never inside', () => {
-  const { closest } = rammingRun(HOME, { thrust: 1 }, 45);
+  const { closest } = rammingRun(HOME, { thrust: 1 }, 3000 / C.MAX_SPEED + 15);
   assert.ok(closest >= stopHeight(HOME) - 1e-3, `closest approach ${closest}`);
   assert.ok(closest < stopHeight(HOME) + 50, 'it actually reached the surface');
 });
@@ -319,7 +319,7 @@ test('cruising into a planet, a moon or the star does not tunnel through', () =>
 });
 
 test('after hitting a body the ship has no speed left pointing into it', () => {
-  const { sim, body } = rammingRun(GIANT, { thrust: 1 }, 45);
+  const { sim, body } = rammingRun(GIANT, { thrust: 1 }, 3000 / C.MAX_SPEED + 15);
   const s = sim.ship, d = Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z);
   const into = (s.vx * (body.x - s.x) + s.vy * (body.y - s.y) + s.vz * (body.z - s.z)) / d;
   assert.ok(into < 1, `speed into the body ${into}`);

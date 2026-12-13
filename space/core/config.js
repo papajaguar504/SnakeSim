@@ -5,10 +5,10 @@ export const CONFIG = Object.freeze({
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
   UNITS_PER_AU: 2500000,   // scale B (Commander, 2026-12-12): true proportions; one unit is about 60 km
-  THRUST: 133,             // forward acceleration, units/s^2 (scaled 3.33x with MAX_SPEED so acceleration time is unchanged)
+  THRUST: 4.45,            // forward acceleration, units/s^2 (scaled with MAX_SPEED so acceleration time is unchanged)
   REVERSE: 0.5,            // reverse thrust as a share of forward thrust
   STRAFE: 0.8,             // sideways thrust as a share of forward thrust
-  MAX_SPEED: 100,          // top normal speed, units/s
+  MAX_SPEED: 3.34,         // top normal speed, units/s: 200 km/s, about the Parker Solar Probe's record 192 km/s (NASA, 2024-12-24)
   BOOST: 1.8,              // Shift multiplier on thrust and top speed
   CRUISE_SPEED: 500,       // units/s while cruising: the drive for local trips (Commander, 2026-12-12)
   CRUISE_EASE: 1,          // how fast cruise speed builds
