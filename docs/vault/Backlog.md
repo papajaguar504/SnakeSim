@@ -10,6 +10,7 @@ Work counts are Claude's estimates. One stage at a time, in this order. Findings
 1. [x] Quick fixes, 2026-12-13: belt rocks orbit; giant moons follow the planet's tilt; orbit speed capped at 200 km/s (not round the star); old notes corrected
 2. [x] True orbits, 2026-12-13: the autopilot always circles the body's centre, as steep as the angle it arrives from. Left over: on a near-polar orbit the nose swings round quickly at two points, because the ship cannot pitch past straight up
 3. [ ] Generator v3, before any saves exist: gas giant size tied to mass; published habitable zone; no moons on close-in planets; lighter moon systems; stable spacing. Moves the home system and updates the golden test: ask first
+   Added by the second audit (Science-Audit.md, section E): sub-Neptunes, more small planets round M stars, fewer giants. Open for the Commander: an Exotic type, and whether to bend the real star mix
 4. [ ] Planet climates: tidally locked worlds get a day and a night side; tilted worlds get ice where it belongs. Research first and show the Commander before painting
 5. [ ] Looks: done 2026-12-13: ice moon looks, real star colours, eclipses, and a nebula sky (a Milky Way was built and removed). Left: a source for desert worlds. Ice moon looks judged fine in play
 
@@ -63,6 +64,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Science audit, second pass (planet options and star balance), and the system list: title line removed, columns sort on click, 2026-12-13 (source: Commander)
 - [M] HUD order formalized (system, star, planets, faction, target) and the system list put in columns (type, zone, size in Earths, range), 2026-12-13. Factions named in core/lore.js, invented by design (source: Commander)
 - [M] Subtle nebula sky in place of the Milky Way, 2026-12-13; brightness judged good in play, as is the home star's colour; faction colours come with factions (source: Commander)
 - [S] "Orbit tilt" line in Details for planets, moons and the asteroid, naming what it is measured from, 2026-12-13 (source: Commander)

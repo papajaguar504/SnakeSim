@@ -49,6 +49,29 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |
 | D14 | Desert worlds' look has no checked source | Open, stage 5 |
 
+## E. Audit of 2026-12-13, second pass: planet options and star balance
+Asked by the Commander before other systems are generated. Game figures are measured over 20,000 generated systems. Read: `core/` (not rng.js and world.js beyond their use), `render/view.js`, `surface-kinds.js`. Not re-read: `surface.js`, `nebula.js`, the `ui/` files and `main.js`. The asteroid belt gets its own audit.
+
+**What exists.** Lava, barren, toxic, desert, temperate, jungle, ocean, utopia, ice, ice giant, gas giant, asteroid. There is no "exotic" type ("exotics" is only a resource). Utopia is 0.04 % of planets, about 1 system in 400, never round M or A stars. Star types drive planet count, giant odds, living-world odds and every zone.
+
+**Star mix.** M 76 %, K 14 %, G 6 %, F 3 %, A 0.5 %: already the real proportions, so most random systems are red dwarfs. Changing that for play is a departure that needs a yes.
+
+| # | Finding | State |
+|---|---|---|
+| E1 | No sub-Neptunes. Only 1.4 % of planets are 2 to 3.5 Earth radii and none 4.5 to 9, though 2 to 3 Earths is one of the two main groups of close-in small planets (radius gap at 1.5 to 2) | Open, stage 3 |
+| E2 | M stars get fewer planets than G stars (6.0 against 7.0). Surveys find about 3.5 times more small close-in planets round M than round F, G and K (Mulders 2015, read second hand) | Open, stage 3 |
+| E3 | Giant planets far too common: chance per system M 8, K 20, G 35, F 50, A 65 %. Johnson 2010: about 3 % (M) to 14 % (A) | Open, stage 3 |
+| E4 | Missing kinds of star: white dwarfs, brown dwarfs, red giants, O and B, and double or multiple stars (about 27 % of M dwarfs, roughly half of Sun-like stars) | Open, decide with the galaxy phase |
+| E5 | No rings, though all four giants of the Solar System have them (general knowledge) | Open |
+| E6 | A giant close to its star is painted like Jupiter | Open, stage 5 |
+| E7 | Night sides get a faint fill light (not recorded before); background stars are random dots | Game choices, awaiting a yes |
+
+Candidates for an "Exotic" type: iron world (candidates seen), stripped giant core (candidates), hycean ocean world (hypothetical, disputed), carbon world (theory only).
+
+Section B still matches the code. Section D's open items (D1, D2, D6, D7, D9, D12, D13, D14) are unchanged.
+
+Sources for E: https://arxiv.org/pdf/1703.10375 (radius gap), https://arxiv.org/pdf/1005.3084 (giants by star mass), https://arxiv.org/pdf/1610.05765 or https://arxiv.org/pdf/1801.08543 (occurrence reviews), https://arxiv.org/pdf/2412.12264 (M dwarf multiples), https://en.wikipedia.org/wiki/List_of_planet_types (exotic candidates).
+
 ## Sources
 - Star values: Mamajek table, https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
 - Star numbers: https://www.pas.rochester.edu/~emamajek/memo_star_dens.html (percentages calculated here from its densities for M to A)
