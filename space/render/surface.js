@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed } from '../core/rng.js';
+import { PAINTS } from './surface-kinds.js';
 
 // The random block, shared by every painted planet
 let noiseBlock = null, noiseSeed = null;
@@ -18,15 +19,17 @@ function noiseTexture(masterSeed) {
   return noiseBlock;
 }
 
-const VERTEX_HEAD = 'varying vec3 vSurfacePos;\n';
+// vSunward: the direction of the star (at the world's origin) in the planet's own turning frame, for shading crater walls
+const VERTEX_HEAD = 'varying vec3 vSurfacePos;\nvarying vec3 vSunward;\n';
+const VERTEX_PLACE = 'vSurfacePos = position;\nvSunward = transpose(mat3(modelMatrix)) * -modelMatrix[3].xyz;';
 
-const FRAGMENT_HEAD = `
+const SHARED = `
 varying vec3 vSurfacePos;
+varying vec3 vSunward;
+vec3 surfaceGlow = vec3(0.0);
 uniform highp sampler3D uNoise;
 uniform float uNoiseSize;
 uniform uint uSeed;
-uniform float uSea, uCloud, uTerrainGain, uDetailGain, uHaze;
-uniform vec3 uDeep, uShallow, uForest, uGrass, uDesert, uTundra, uRock, uSnow, uCloudColor, uAir;
 
 // Gradient noise on a whole-number lattice (integer hash, so it holds up at tens of thousands of cells across the planet)
 vec3 surfaceGradient(ivec3 c, uint seed) {
@@ -63,85 +66,84 @@ vec2 surfaceLayers(vec3 p, float freq, int count, float gain, float pixel, uint 
   return vec2(sum, sqrt(lost) * 0.25);
 }
 
-vec3 surfaceColor(vec3 dir, float pixel, float facing) {
-  // Terrain height: continents and coasts
-  vec2 h = surfaceLayers(dir, 1.6, 14, uTerrainGain, pixel, uSeed);
-  float soft = h.y + fwidth(h.x) * 0.5 + 0.0005;
-  float land = smoothstep(uSea - soft, uSea + soft, h.x);
-  float high = clamp((h.x - uSea) / 0.3, 0.0, 1.0);
+// Craters in ever smaller sizes, about as many per area at each size for its size (so numbers go as 1 / diameter^2).
+// x: light and shadow on the walls and rims, facing the sun or away; y: brighter fresh debris and darker floors.
+vec2 craters(vec3 dir, float freq, int count, float chance, float pixel, vec3 sun, uint seed) {
+  vec3 level = sun - dir * dot(sun, dir);   // the sun's direction along the ground
+  vec2 sum = vec2(0.0);
+  for (int k = 0; k < count; k++) {
+    float fade = 1.0 - smoothstep(0.1, 0.3, freq * pixel);
+    if (fade <= 0.0) break;
+    uint own = seed + uint(k) * 2003u;
+    bool swap = k % 2 == 1;
+    vec3 q = (swap ? dir.zxy : dir) * freq, light = swap ? level.zxy : level;
+    ivec3 base = ivec3(floor(q - 0.5));
+    for (int n = 0; n < 8; n++) {
+      ivec3 c = base + ivec3(n & 1, (n >> 1) & 1, n >> 2);
+      vec3 what = surfaceGradient(c, own + 977u) * 0.5 + 0.5;
+      if (what.x > chance) continue;
+      // A crater reaches at most 1.7 x 0.43 = 0.73 cells, and the cells not looked at are at least 0.75 away
+      vec3 off = q - (vec3(c) + 0.5 + surfaceGradient(c, own) * 0.25);
+      float far = length(off), d = far / (0.17 + 0.26 * what.y * what.y);
+      if (d >= 1.7) continue;
+      float slope = d < 1.0 ? -d * d : (1.7 - d) / 0.7 * 0.6;
+      sum.x += fade * slope * dot(off / max(far, 1e-4), light);
+      float fresh = what.z > 0.86 ? 1.0 : 0.15;
+      sum.y += fade * (d < 0.75 ? -0.12 : fresh * 0.5 * (1.0 - smoothstep(1.0, 1.7, d)) * smoothstep(0.75, 1.0, d));
+    }
+    freq *= 2.3;
+  }
+  return sum;
+}
 
-  // Patchiness from hundreds of kilometres down to a few hundred metres, and where it rains
-  float patches = surfaceLayers(dir, 24.0, 10, uDetailGain, pixel, uSeed + 71u).x;
-  float wet = surfaceLayers(dir, 3.1, 5, 0.65, pixel, uSeed + 137u).x + patches * 0.25;
-
-  // Climate by latitude (the poles lie on the spin axis): wet tropics, dry belt near 30 degrees, forests, tundra, ice
-  float lat = degrees(asin(clamp(abs(dir.y), 0.0, 1.0))) + wet * 14.0 + patches * 5.0;
-  float dry = smoothstep(10.0, 22.0, lat) * (1.0 - smoothstep(32.0, 45.0, lat));
-  vec3 ground = mix(uGrass, uForest, smoothstep(-0.05, 0.05, wet + patches * 0.7));
-  ground = mix(ground, uDesert, dry * (1.0 - smoothstep(-0.08, 0.12, wet)));
-  ground = mix(ground, uTundra, smoothstep(58.0, 66.0, lat));
-  ground = mix(ground, uRock, smoothstep(0.35, 0.65, high + patches * 0.4));
-  // Snow lies higher up the nearer the equator
-  float snowline = mix(0.85, 0.0, smoothstep(15.0, 72.0, lat));
-  ground = mix(ground, uSnow, smoothstep(snowline - 0.06, snowline + 0.06, high + patches * 0.2));
-  ground *= clamp(1.0 + patches * 1.3, 0.6, 1.45);
-
-  vec3 sea = mix(uDeep, uShallow, smoothstep(uSea - 0.07, uSea, h.x));
-  // Currents and plankton blooms colour the water in streaks
-  float swirl = surfaceLayers(dir + patches * 0.04, 14.0, 5, uDetailGain, pixel, uSeed + 601u).x;
-  sea = mix(sea, uShallow, smoothstep(0.02, 0.35, swirl) * 0.55);
-  sea *= clamp(1.0 + patches * 0.5 + swirl * 0.5, 0.65, 1.5);
-  sea = mix(sea, uSnow, smoothstep(72.0, 77.0, lat + patches * 20.0));   // sea ice
-  vec3 color = mix(sea, ground, land);
-
-  // Weather: clouds bent into swirls; more at the equator and in the storm belts, fewer in the dry belt
-  vec3 bend = vec3(blockNoise(dir * 3.0 + 11.3), blockNoise(dir.yzx * 3.0 + 47.9), blockNoise(dir.zxy * 3.0 + 83.1)) * 0.7;
-  vec2 c = surfaceLayers(dir * vec3(1.0, 1.7, 1.0) + bend * 0.35, 2.6, 11, uDetailGain * 0.9, pixel, uSeed + 503u);
-  float alat = degrees(asin(clamp(abs(dir.y), 0.0, 1.0)));
-  vec3 away = (vec3(alat) - vec3(0.0, 55.0, 25.0)) / vec3(9.0, 12.0, 10.0);   // how far from each belt
-  float belt = dot(exp(-away * away), vec3(0.07, 0.07, -0.09));
-  float cloud = smoothstep(uCloud - c.y, uCloud + 0.2 + c.y, c.x + belt);
-  float thick = clamp(0.75 + (c.x - uCloud) * 1.2 + patches * 0.8, 0.25, 0.95);
-  // Cloud tops are lumpy and banded, never a flat white sheet
-  vec3 tops = uCloudColor * clamp(0.86 + patches * 0.7 + (c.x - uCloud) * 0.25, 0.62, 1.05);
-  color = mix(color, tops, cloud * thick);
-  // Small fair-weather cumulus, in fields, a few to some tens of kilometres across
-  vec2 puff = surfaceLayers(dir + bend * 0.004, 330.0, 4, 0.8, pixel, uSeed + 701u);
-  float field = smoothstep(-0.12, 0.2, surfaceLayers(dir, 30.0, 2, 0.7, pixel, uSeed + 809u).x);
-  color = mix(color, uCloudColor, smoothstep(0.08 - puff.y, 0.36 + puff.y, puff.x) * field * 0.85);
-
-  // Air: a thin veil straight down, thick toward the limb
-  float haze = 1.0 - exp(-uHaze / max(facing, 0.04));
-  return mix(color, uAir, haze);
+// A network of thin winding lines (cracks, canyons), each set finer than the last
+float lines(vec3 p, float freq, int count, float width, float pixel, uint seed) {
+  float sum = 0.0, weight = 1.0;
+  for (int k = 0; k < count; k++) {
+    float fade = 1.0 - smoothstep(0.25 * width * 6.0, 0.7, freq * pixel * 4.0);
+    float line = 0.0;
+    if (fade > 0.0) line = 1.0 - smoothstep(width * 0.4, width, abs(surfaceNoise(p * freq + float(k) * 7.31, seed + uint(k) * 1013u)));
+    sum += weight * mix(width * 2.0, line, fade);   // too fine to see: its average
+    weight *= 0.7; freq *= 2.6;
+  }
+  return sum;
 }
 `;
 
 const FRAGMENT_PAINT = `
 {
   vec3 dir = normalize(vSurfacePos);
-  diffuseColor.rgb = surfaceColor(dir, length(fwidth(dir)) * 0.7, dot(normalize(vNormal), normalize(vViewPosition)));
+  float facing = dot(normalize(vNormal), normalize(vViewPosition));
+  vec3 color = vec3(0.5);
+  paint(dir, length(fwidth(dir)) * 0.7, facing, normalize(vSunward), color, surfaceGlow);
+  // Air: a thin veil straight down, thick toward the limb (none where there is no air)
+  diffuseColor.rgb = mix(color, C_air, 1.0 - exp(-P_haze / max(facing, 0.04)));
 }
 `;
 
-export function hasSurface(body) { return body.type === 'temperate'; }
+export function hasSurface(body) { return body.type in VIEW.SURFACE.kinds; }
 
 export function surfaceMaterial(body, masterSeed) {
-  const S = VIEW.SURFACE, c = (hex) => ({ value: new THREE.Color(hex) });
+  const S = VIEW.SURFACE, kind = S.kinds[body.type];
+  // Each type's numbers become constants (P_name) and its colours a list of uniforms (C_name)
+  const numbers = Object.entries({ terrainGain: S.terrainGain, detailGain: S.detailGain, haze: 0, ...kind.numbers });
+  const colors = Object.entries({ air: 0x000000, ...kind.colors });
+  const defines = numbers.map(([n, v]) => `#define P_${n} (${Number(v).toFixed(5)})\n`).join('')
+    + `uniform vec3 uColor[${colors.length}];\n` + colors.map(([n], i) => `#define C_${n} uColor[${i}]\n`).join('');
   const uniforms = {
-    uNoise: { value: noiseTexture(masterSeed) }, uNoiseSize: { value: S.noiseSize }, 
+    uNoise: { value: noiseTexture(masterSeed) }, uNoiseSize: { value: S.noiseSize },
     uSeed: { value: deriveSeed(masterSeed, `surface ${body.id}`) },
-    uSea: { value: S.seaLevel }, uCloud: { value: S.cloudLevel }, uHaze: { value: S.haze },
-    uTerrainGain: { value: S.terrainGain }, uDetailGain: { value: S.detailGain },
-    uDeep: c(S.colors.deep), uShallow: c(S.colors.shallow), uForest: c(S.colors.forest), uGrass: c(S.colors.grass), uDesert: c(S.colors.desert),
-    uTundra: c(S.colors.tundra), uRock: c(S.colors.rock), uSnow: c(S.colors.snow), uCloudColor: c(S.colors.cloud), uAir: c(S.colors.air),
+    uColor: { value: colors.map(([, hex]) => new THREE.Color(hex)) },
   };
   // Ordinary lit material, so light, night side and depth match every other body; only the colour is replaced
   const material = new THREE.MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurfacePos = position;');
-    shader.fragmentShader = FRAGMENT_HEAD + shader.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>' + FRAGMENT_PAINT);
+    shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERTEX_PLACE);
+    shader.fragmentShader = defines + SHARED + PAINTS[kind.paint] + shader.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>' + FRAGMENT_PAINT)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += surfaceGlow;');
   };
-  material.customProgramCacheKey = () => 'surface-temperate';
+  material.customProgramCacheKey = () => `surface-${body.type}`;
   return material;
 }

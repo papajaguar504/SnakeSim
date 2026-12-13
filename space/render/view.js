@@ -131,6 +131,7 @@ export function createView(sim, parent) {
   const warpFx = document.getElementById('warpfx');
   let warpLevel = 0, charge = 0, scroll = 0;   // 0..1, eased so effects never pop
 
+  renderer.compile(scene, camera);   // build every surface now, so a planet coming into view never stalls the game
   addEventListener('resize', () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;

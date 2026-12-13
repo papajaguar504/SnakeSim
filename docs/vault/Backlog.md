@@ -52,6 +52,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] Surfaces for all planet, moon and asteroid types, 2026-12-13. Open: the Utopia look needs a yes; the Commander judges the others (source: Commander)
 - [S] Gas and ice giants flattened by their spin, 2026-12-13 (source: Commander)
 - [S] Spin and axial tilt, tidal locking, shown in Details, 2026-12-13. Gravity on the ship and 3D mountains deferred (source: Commander)
 - [M] Painted surface for the temperate home planet, 2026-12-13. Next: the Commander judges the look and frame rate, then the other planet types (source: Commander)

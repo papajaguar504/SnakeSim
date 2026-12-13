@@ -75,15 +75,37 @@ export const VIEW = Object.freeze({
   SKY_RADIUS: 4e5,         // background stars, drawn first so nothing is ever hidden behind them
   // Painted planet surfaces (render/surface.js; sources in docs/vault/Surface-Textures.md). Colours are chosen by eye.
   SURFACE: Object.freeze({
-    seaLevel: 0.098,       // terrain height under which is sea: leaves about 71 % ocean, as on Earth
-    cloudLevel: -0.066,    // cloud noise over which there is cloud: about two thirds of the sky, thin in places
     terrainGain: 0.71,     // each finer terrain octave is this much weaker (2^-0.5: the fractal measured on real planets)
     detailGain: 0.82,      // ground mottling and cloud texture keep more of their strength when close (by eye)
     noiseSize: 128,        // side of the block of random numbers the fine layers read (2 MB)
-    haze: 0.05,            // blue air seen looking straight down; it thickens toward the edge of the disc
-    colors: Object.freeze({
-      deep: 0x0a2250, shallow: 0x1d5c7a, forest: 0x23451f, grass: 0x5d7233, desert: 0xb59a68,
-      tundra: 0x77705a, rock: 0x6b5c4c, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x6f9fe0,
+    // One entry per planet type: which recipe, its numbers and its colours. Utopia is still a plain colour (not approved).
+    kinds: Object.freeze({
+      // sea: terrain height under which is sea (0.098 leaves about 71 % ocean, as on Earth). cloud: cloud noise over
+      // which there is cloud (-0.066: about two thirds of the sky, thin in places). dry: strength of the dry belt.
+      temperate: { paint: 'earthlike', numbers: { sea: 0.098, cloud: -0.066, dry: 1, haze: 0.05 }, colors: {
+        deep: 0x0a2250, shallow: 0x1d5c7a, forest: 0x23451f, grass: 0x5d7233, desert: 0xb59a68,
+        tundra: 0x77705a, rock: 0x6b5c4c, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x6f9fe0 } },
+      jungle: { paint: 'earthlike', numbers: { sea: 0.05, cloud: -0.11, dry: 0.15, haze: 0.06 }, colors: {
+        deep: 0x08283f, shallow: 0x1c6660, forest: 0x0f3d16, grass: 0x2f6b22, desert: 0x8a8a4a,
+        tundra: 0x5c6e4a, rock: 0x5a5040, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x74b0d0 } },
+      ocean: { paint: 'earthlike', numbers: { sea: 0.3, cloud: -0.1, dry: 0.5, haze: 0.06 }, colors: {
+        deep: 0x061c4a, shallow: 0x14507e, forest: 0x2a4a24, grass: 0x66763a, desert: 0xbfa878,
+        tundra: 0x77705a, rock: 0x5c5248, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x6f9fe0 } },
+      // plains: height of the noise above which lie dark lava plains. craters: share of places that hold a crater.
+      barren: { paint: 'barren', numbers: { plains: 0.08, craters: 0.8 }, colors: { high: 0x9a928a, plain: 0x4b4846 } },
+      asteroid: { paint: 'barren', numbers: { plains: 0.3, craters: 0.9 }, colors: { high: 0x6e6a66, plain: 0x44413e } },
+      ice: { paint: 'ice', numbers: { craters: 0.15 }, colors: { ice: 0xdde8ee, stain: 0xb9a892, crack: 0x7a4632 } },
+      lava: { paint: 'lava', numbers: { sulfur: 0.5, glow: 1.4 }, colors: {
+        crust: 0x1c1512, old: 0x4a3a30, sulfur: 0xb08a2a, magma: 0xff4a0a, white: 0xffc050 } },
+      // cap: how near the pole (sine of latitude) the polar ice starts
+      desert: { paint: 'desert', numbers: { craters: 0.3, cap: 0.94, haze: 0.04 }, colors: {
+        sand: 0xc4874f, rust: 0x9c4f2a, dark: 0x54382a, cap: 0xece6de, air: 0xd9a47a } },
+      toxic: { paint: 'toxic', numbers: { haze: 0.09 }, colors: {
+        bright: 0xe6d490, shade: 0xb0934e, stain: 0x9a7440, air: 0xe8d8a0 } },
+      gas: { paint: 'gas', numbers: { haze: 0.02 }, colors: {
+        zone: 0xe3d3b8, belt: 0x9c7152, accent: 0xc98f5e, pole: 0x6d6660, storm: 0xb05a3c, air: 0xd8c8b0 } },
+      icegiant: { paint: 'icegiant', numbers: { haze: 0.07 }, colors: {
+        base: 0x8fd0d8, deep: 0x4f97b8, pole: 0x6fb0c0, streak: 0xeaf6f8, air: 0xa0d8e8 } },
     }),
   }),
   SKY_STARS: 1500,

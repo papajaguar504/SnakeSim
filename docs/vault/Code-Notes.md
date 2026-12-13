@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 131 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 132 tests.
 
 ## Layout
 | Path | Role |
@@ -26,7 +26,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
 | `core/science.js` | Real star values, physics formulas, distance text and the Details window rows. |
 | `ui/details.js` | The Details window. |
-| `render/surface.js` | Painted planet surfaces (temperate type so far), per-pixel shader; see Surface-Textures.md. |
+| `render/surface.js`, `surface-kinds.js` | Painted surfaces for every type but Utopia: shared noise, craters and cracks, then one recipe per family; see Surface-Textures.md. |
 | `ui/list.js` | The system list. |
 | `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. A click glides the view to the planet's system (`focusView`, `glideView`) and follows it until dragged. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |

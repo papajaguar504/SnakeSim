@@ -1,6 +1,6 @@
 # Planet surfaces
 
-Built 2026-12-13: the temperate type only (the home planet). Other types are still plain colours and come after the Commander has judged this one.
+Built 2026-12-13 for every planet, moon and asteroid type except Utopia (invented; its look needs the Commander's yes, so it is still a plain colour). Recipes: `space/render/surface-kinds.js`; numbers and colours: `VIEW.SURFACE.kinds`.
 
 ## How
 `space/render/surface.js`: a lit material whose colour is worked out per pixel by the graphics card. Noise is added in ever finer layers only while a layer is bigger than a pixel, so it is detailed from low orbit and does not shimmer from far away. Each planet's pattern comes from the master seed (`surface <body id>`); the generator is untouched. Numbers and colours: `VIEW.SURFACE` in `core/config.js`.
@@ -13,11 +13,23 @@ Built 2026-12-13: the temperate type only (the home planet). Other types are sti
 | Dry belt near 30 degrees latitude (Hadley circulation) | NOAA JetStream, https://www.noaa.gov/jetstream/global/global-circulations |
 | Terrain as a fractal (each finer layer 2^-0.5 as strong) | Turcotte 1987, JGR 92, E597 (read from abstracts and citations, not the full text) |
 
+| Barren rock and asteroid: craters in all sizes, numbers going as 1 / diameter^2; dark lava plains | Lunar equilibrium crater counts, slope about -2 (e.g. Minton et al. 2019, Icarus; arXiv 1902.07746) |
+| Barren ice: reddish-brown crack network, few craters | NASA on Europa, https://science.nasa.gov/photojournal/ (PIA23166, PIA23872) |
+| Lava: dark crust, glowing lakes and cracks, sulfur stains | Juno observations of Io's lava lakes, arXiv 2410.10688 |
+| Toxic: unbroken pale yellow sulfuric acid cloud, faint swirls | NASA on Venus, https://science.nasa.gov/photojournal/venus-from-mariner-10/ |
+| Gas giant: light zones and darker belts along latitude, oval storms | Jupiter's belts and zones (standard astronomy texts) |
+| Ice giant: blue-green from methane, faint bands | Methane absorbs red light (standard astronomy texts) |
+| Desert: rust dust, darker rock, canyons, craters, polar caps | Mars (general knowledge; no source checked) |
+| Jungle and ocean | The temperate recipe with other numbers; Jungle is an invented type |
+
 ## Simplified or chosen by eye
 - Colours, cloud shapes, the storm and equator cloud belts, snow and ice limits, ocean streaks.
 - No seasons. Clouds lie flat on the surface and turn with it, with no weather movement.
 - No relief shading (tried, it drew a grid). The blue air is painted on the disc; there is no glow beyond the edge.
 - Fine layers read a 128^3 block of random numbers (2 MB) to keep the frame rate up.
+
+## Cost by type (2026-12-13)
+Milliseconds per frame filling a 1278 x 1270 window from low orbit, same machine: temperate 38, desert 52, barren 45, ice 41, lava 37, gas 30, ice giant 30, toxic 23. All surfaces are built at load, which takes about 2 s.
 
 ## Measured (2026-12-13, 1278 x 1270 window, one machine)
 Low orbit looking straight down: about 34 frames a second. Medium orbit: about 51. Before the planet fills the view: about 58.
