@@ -2,6 +2,7 @@
 Updated: 2026-12-13
 
 ## Now (next up, in order)
+- [M] Nebula sky for each system: red, blue and dark-dust clouds from the system's seed, brighter than life (a departure from the science rule, approved by the Commander 2026-12-13). Three samples shown; waiting for the pick (source: Commander)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
@@ -30,6 +31,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later
+- [L] Factions: a real part of the game (Commander, 2026-12-13). Sky colours should then show who holds a system, as EVE Online's backgrounds mark its regions (source: Commander)
 - [L] Title screen with settings, New Game and Load Game; a new game then starts in a space station (source: Commander, 2026-12-13)
 - [S] Orbital floor for the star, set by heat (Parker Solar Probe is the real record)
 - [L] Bigger ships, earned through research (source: Commander, 2026-12-12)
