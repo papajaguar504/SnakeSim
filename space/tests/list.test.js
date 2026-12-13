@@ -29,7 +29,7 @@ test('the list shows every body; click selects, right-click asks for the menu, E
   assert.equal(el.children.length, 0, 'nothing is built while closed');
   list.toggle(); list.update(sim);
   assert.equal(el.children.length, sim.world.bodies.length + 1);
-  assert.match(el.children[0].textContent, /NAME +TYPE +ZONE +SIZE +RANGE$/);
+  assert.equal(el.children[0].children.map((h) => h.textContent.trim()).join(' '), 'NAME TYPE ZONE SIZE RANGE');
   assert.match(el.children[2].textContent, /^Planet 1 +Lava +Hot +\d+\.\d\d  [\d.]+ AU$/);
   el.children[2].fire('click');
   el.children[2].fire('contextmenu', { preventDefault() {}, clientX: 5, clientY: 6 });
@@ -59,4 +59,26 @@ test('the destination stays marked while another body is selected', () => {
   stopShip(sim);
   list.update(sim);
   assert.equal(row(2).className, '');
+});
+
+test('a column header sorts, then reverses, then goes back; moons stay under their planet', () => {
+  const parent = node();
+  const list = createList(parent, () => {}, () => {}, { createElement: node }, node());
+  const el = parent.children[0], sim = createSim(481), { bodies } = sim.world;
+  list.toggle(); list.update(sim);
+  const size = el.children[0].children[3];
+  const shown = () => el.children.slice(1).map((r) => r.textContent);
+  const own = shown();
+  const sizes = () => shown().slice(1).filter((t) => !t.startsWith('  ')).map((t) => Number(t.slice(40, 45)));
+  size.fire('click'); list.update(sim);
+  assert.deepEqual(sizes(), [...sizes()].sort((a, b) => a - b));
+  assert.ok(shown()[0].includes(' Star '), 'the star stays on top');
+  size.fire('click'); list.update(sim);
+  assert.deepEqual(sizes(), [...sizes()].sort((a, b) => b - a));
+  const big = (b) => b.def?.radiusE ?? 0, order = listOrder(bodies, big, -1);
+  assert.equal(order.length, bodies.length);
+  let planet = null;
+  for (const b of order) { if (b.kind === 'planet') planet = b; if (b.kind === 'moon') assert.equal(b.parent, planet.id); }
+  size.fire('click'); list.update(sim);
+  assert.deepEqual(shown(), own);
 });

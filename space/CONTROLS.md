@@ -13,7 +13,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Left-drag | Looks around: moves the camera only, never the heading or direction of travel. The view stays where you leave it, relative to the ship; it does not swing back behind |
 | C | Swings the camera back behind the ship. Moves the camera only: the ship and the autopilot are not affected. |
 | Mouse wheel | Zooms the camera: forward closer, back farther. Moves the camera only. |
-| L (or the System list button) | Shows or hides the list of every body with its range. Click a row to select it, right-click a row for the same menu as on screen. Esc closes it. |
+| L (or the System list button) | Shows or hides the list of every body with its range. Click a row to select it, right-click a row for the same menu as on screen. Click a column header to sort by it, again to reverse, a third time for the system's own order (the star stays on top, moons stay under their planet). Esc closes it. |
 | M (or the Map button) | Opens or leaves the system map: the system from above at true scale, drawn over a faint view of the flight. The flight view carries on behind it. The System list is put away and comes back as it was. Any open menu or Details window closes. |
 | Esc on the map | Leaves the map and nothing more: the selected body stays selected |
 | Map: click a body (either button) | Selects it and shows its console: Details, range and the right-click orders (none during a warp). The map stays open after an order. The view glides (about 1 s) to a close-up of that planet and all its moons, and stays with it as it moves until the map is dragged. A moon: its planet's system. The star: the whole system. Wheel or drag stops a glide. T selects without moving the map. |
