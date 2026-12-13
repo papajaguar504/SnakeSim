@@ -2,6 +2,7 @@
 Updated: 2026-12-13
 
 ## Now (next up, in order)
+- [S] Add an "Orbit tilt" line to the Details window, for planets, moons and the asteroid. First task of the next session (source: Commander, 2026-12-13)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
