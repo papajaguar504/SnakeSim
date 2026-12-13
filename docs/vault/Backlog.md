@@ -2,7 +2,6 @@
 Updated: 2026-12-13
 
 ## Now (next up, in order)
-- [S] Paint the Utopia world. Look approved 2026-12-13: Earth-like, turquoise shallows, many island chains, lush green land, thin cloud (source: Commander)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
@@ -53,6 +52,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Utopia world painted, 2026-12-13: checked in a sample render only, as the home system has none (source: Commander)
 - [M] Surfaces for all planet, moon and asteroid types, 2026-12-13. The Utopia look was approved the same day (see Now); the Commander judges the others (source: Commander)
 - [S] Gas and ice giants flattened by their spin, 2026-12-13 (source: Commander)
 - [S] Spin and axial tilt, tidal locking, shown in Details, 2026-12-13. Gravity on the ship and 3D mountains deferred (source: Commander)

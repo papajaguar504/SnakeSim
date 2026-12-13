@@ -1,6 +1,6 @@
 # Planet surfaces
 
-Built 2026-12-13 for every planet, moon and asteroid type except Utopia (invented; its look needs the Commander's yes, so it is still a plain colour). Recipes: `space/render/surface-kinds.js`; numbers and colours: `VIEW.SURFACE.kinds`.
+Built 2026-12-13 for every planet, moon and asteroid type. Utopia is an invented world (a recorded departure from the science rule); the Commander approved its look 2026-12-13: Earth-like, turquoise shallows, many island chains, lush green land, thin cloud. Recipes: `space/render/surface-kinds.js`; numbers and colours: `VIEW.SURFACE.kinds`.
 
 ## How
 `space/render/surface.js`: a lit material whose colour is worked out per pixel by the graphics card. Noise is added in ever finer layers only while a layer is bigger than a pixel, so it is detailed from low orbit and does not shimmer from far away. Each planet's pattern comes from the master seed (`surface <body id>`); the generator is untouched. Numbers and colours: `VIEW.SURFACE` in `core/config.js`.
@@ -20,16 +20,19 @@ Built 2026-12-13 for every planet, moon and asteroid type except Utopia (invente
 | Gas giant: light zones and darker belts along latitude, oval storms | Jupiter's belts and zones (standard astronomy texts) |
 | Ice giant: blue-green from methane, faint bands | Methane absorbs red light (standard astronomy texts) |
 | Desert: rust dust, darker rock, canyons, craters, polar caps | Mars (general knowledge; no source checked) |
+| Utopia: island chains in winding lines | Volcanic island arcs where plates meet and hotspot chains, USGS This Dynamic Earth, https://pubs.usgs.gov/gip/dynamic/understanding.html and https://pubs.usgs.gov/gip/dynamic/hotspots.html |
+| Utopia: turquoise shallows | Bright sea floor seen through clear shallow water, as on the Bahama Banks, NASA Earth Observatory, https://science.nasa.gov/earth/earth-observatory/water-turbidity-in-the-bahamas-13880/ |
 | Jungle and ocean | The temperate recipe with other numbers; Jungle is an invented type |
 
 ## Simplified or chosen by eye
+- Utopia's chains are noise lines, not plate boundaries; its continents are flattened so the chains show; no dry belt and a raised snow line.
 - Colours, cloud shapes, the storm and equator cloud belts, snow and ice limits, ocean streaks.
 - No seasons. Clouds lie flat on the surface and turn with it, with no weather movement.
 - No relief shading (tried, it drew a grid). The blue air is painted on the disc; there is no glow beyond the edge.
 - Fine layers read a 128^3 block of random numbers (2 MB) to keep the frame rate up.
 
 ## Cost by type (2026-12-13)
-Milliseconds per frame filling a 1278 x 1270 window from low orbit, same machine: temperate 38, desert 52, barren 45, ice 41, lava 37, gas 30, ice giant 30, toxic 23. All surfaces are built at load, which takes about 2 s.
+Milliseconds per frame filling a 1278 x 1270 window from low orbit, same machine: temperate 38, desert 52, barren 45, ice 41, lava 37, gas 30, ice giant 30, toxic 23. All surfaces are built at load, which takes about 2 s. Utopia was added later and its cost is not measured.
 
 ## Measured (2026-12-13, 1278 x 1270 window, one machine)
 Low orbit looking straight down: about 34 frames a second. Medium orbit: about 51. Before the planet fills the view: about 58.

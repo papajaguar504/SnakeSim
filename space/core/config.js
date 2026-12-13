@@ -78,7 +78,10 @@ export const VIEW = Object.freeze({
     terrainGain: 0.71,     // each finer terrain octave is this much weaker (2^-0.5: the fractal measured on real planets)
     detailGain: 0.82,      // ground mottling and cloud texture keep more of their strength when close (by eye)
     noiseSize: 128,        // side of the block of random numbers the fine layers read (2 MB)
-    // One entry per planet type: which recipe, its numbers and its colours. Utopia is still a plain colour (not approved).
+    // One entry per planet type: which recipe, its numbers and its colours. Utopia is invented (look approved 2026-12-13).
+    // shelf: how far under sea level the shallow colour reaches. streaks: plankton colour in open water. veil: how solid
+    // cloud is. isles: how much the arc lines lift the sea floor into island chains. snowLift: raises the snow line.
+    defaults: Object.freeze({ shelf: 0.07, streaks: 0.55, veil: 1, isles: 0, snowLift: 0 }),
     kinds: Object.freeze({
       // sea: terrain height under which is sea (0.098 leaves about 71 % ocean, as on Earth). cloud: cloud noise over
       // which there is cloud (-0.066: about two thirds of the sky, thin in places). dry: strength of the dry belt.
@@ -100,6 +103,9 @@ export const VIEW = Object.freeze({
       // cap: how near the pole (sine of latitude) the polar ice starts
       desert: { paint: 'desert', numbers: { craters: 0.3, cap: 0.94, haze: 0.04 }, colors: {
         sand: 0xc4874f, rust: 0x9c4f2a, dark: 0x54382a, cap: 0xece6de, air: 0xd9a47a } },
+      utopia: { paint: 'earthlike', numbers: { sea: 0.11, cloud: 0.02, dry: 0, haze: 0.04, shelf: 0.08, streaks: 0.1, veil: 0.7, isles: 0.16, snowLift: 0.6 }, colors: {
+        deep: 0x073063, shallow: 0x1fc4b4, forest: 0x175c1c, grass: 0x4c9a2a, desert: 0xc9bd84,
+        tundra: 0x6f8a55, rock: 0x6e6a52, snow: 0xf0f5f8, cloud: 0xf8fafc, air: 0x74b8e8 } },
       toxic: { paint: 'toxic', numbers: { haze: 0.09 }, colors: {
         bright: 0xe6d490, shade: 0xb0934e, stain: 0x9a7440, air: 0xe8d8a0 } },
       gas: { paint: 'gas', numbers: { haze: 0.02 }, colors: {

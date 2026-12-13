@@ -26,7 +26,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
 | `core/science.js` | Real star values, physics formulas, distance text and the Details window rows. |
 | `ui/details.js` | The Details window. |
-| `render/surface.js`, `surface-kinds.js` | Painted surfaces for every type but Utopia: shared noise, craters and cracks, then one recipe per family; see Surface-Textures.md. |
+| `render/surface.js`, `surface-kinds.js` | Painted surfaces for every type: shared noise, craters and cracks, then one recipe per family; see Surface-Textures.md. |
 | `ui/list.js` | The system list. |
 | `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. A click glides the view to the planet's system (`focusView`, `glideView`) and follows it until dragged. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |

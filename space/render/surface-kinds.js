@@ -8,6 +8,15 @@ const EARTHLIKE = `
 void paint(vec3 dir, float pixel, float facing, vec3 sun, inout vec3 color, inout vec3 glow) {
   // Terrain height: continents and coasts
   vec2 h = surfaceLayers(dir, 1.6, 14, P_terrainGain, pixel, uSeed);
+  // Island chains: volcanic arcs along winding lines, broken into separate islands by hills and hollows along them
+  if (P_isles > 0.0) {
+    vec3 sway = vec3(blockNoise(dir * 9.0 + 5.1), blockNoise(dir * 9.0 + 29.7), blockNoise(dir * 9.0 + 61.3)) * 0.05;
+    float arc = 1.0 - smoothstep(0.0, 0.11, abs(surfaceNoise((dir + sway) * 4.5, uSeed + 1201u)));
+    arc *= smoothstep(-0.2, 0.1, surfaceNoise(dir * 2.3, uSeed + 1301u));
+    vec2 beads = surfaceLayers(dir, 38.0, 9, P_terrainGain, pixel, uSeed + 1401u);
+    h.x = h.x * 0.5 + arc * (P_isles + beads.x * 0.8);   // low continents, so the chains show
+    h.y = h.y * 0.5 + arc * beads.y * 0.8;
+  }
   float soft = h.y + fwidth(h.x) * 0.5 + 0.0005;
   float land = smoothstep(P_sea - soft, P_sea + soft, h.x);
   float high = clamp((h.x - P_sea) / 0.3, 0.0, 1.0);
@@ -24,14 +33,14 @@ void paint(vec3 dir, float pixel, float facing, vec3 sun, inout vec3 color, inou
   ground = mix(ground, C_tundra, smoothstep(58.0, 66.0, lat));
   ground = mix(ground, C_rock, smoothstep(0.35, 0.65, high + patches * 0.4));
   // Snow lies higher up the nearer the equator
-  float snowline = mix(0.85, 0.0, smoothstep(15.0, 72.0, lat));
+  float snowline = mix(0.85, 0.0, smoothstep(15.0, 72.0, lat)) + P_snowLift;
   ground = mix(ground, C_snow, smoothstep(snowline - 0.06, snowline + 0.06, high + patches * 0.2));
   ground *= clamp(1.0 + patches * 1.3, 0.6, 1.45);
 
-  vec3 sea = mix(C_deep, C_shallow, smoothstep(P_sea - 0.07, P_sea, h.x));
+  vec3 sea = mix(C_deep, C_shallow, smoothstep(P_sea - P_shelf, P_sea, h.x));
   // Currents and plankton blooms colour the water in streaks
   float swirl = surfaceLayers(dir + patches * 0.04, 14.0, 5, P_detailGain, pixel, uSeed + 601u).x;
-  sea = mix(sea, C_shallow, smoothstep(0.02, 0.35, swirl) * 0.55);
+  sea = mix(sea, C_shallow, smoothstep(0.02, 0.35, swirl) * P_streaks);
   sea *= clamp(1.0 + patches * 0.5 + swirl * 0.5, 0.65, 1.5);
   sea = mix(sea, C_snow, smoothstep(72.0, 77.0, lat + patches * 20.0));   // sea ice
   color = mix(sea, ground, land);
@@ -46,11 +55,11 @@ void paint(vec3 dir, float pixel, float facing, vec3 sun, inout vec3 color, inou
   float thick = clamp(0.75 + (c.x - P_cloud) * 1.2 + patches * 0.8, 0.25, 0.95);
   // Cloud tops are lumpy and banded, never a flat white sheet
   vec3 tops = C_cloud * clamp(0.86 + patches * 0.7 + (c.x - P_cloud) * 0.25, 0.62, 1.05);
-  color = mix(color, tops, cloud * thick);
+  color = mix(color, tops, cloud * thick * P_veil);
   // Small fair-weather cumulus, in fields, a few to some tens of kilometres across
   vec2 puff = surfaceLayers(dir + bend * 0.004, 330.0, 4, 0.8, pixel, uSeed + 701u);
   float field = smoothstep(-0.12, 0.2, surfaceLayers(dir, 30.0, 2, 0.7, pixel, uSeed + 809u).x);
-  color = mix(color, C_cloud, smoothstep(0.08 - puff.y, 0.36 + puff.y, puff.x) * field * 0.85);
+  color = mix(color, C_cloud, smoothstep(0.08 - puff.y, 0.36 + puff.y, puff.x) * field * 0.85 * P_veil);
 }
 `;
 

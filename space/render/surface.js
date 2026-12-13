@@ -126,7 +126,7 @@ export function hasSurface(body) { return body.type in VIEW.SURFACE.kinds; }
 export function surfaceMaterial(body, masterSeed) {
   const S = VIEW.SURFACE, kind = S.kinds[body.type];
   // Each type's numbers become constants (P_name) and its colours a list of uniforms (C_name)
-  const numbers = Object.entries({ terrainGain: S.terrainGain, detailGain: S.detailGain, haze: 0, ...kind.numbers });
+  const numbers = Object.entries({ terrainGain: S.terrainGain, detailGain: S.detailGain, haze: 0, ...S.defaults, ...kind.numbers });
   const colors = Object.entries({ air: 0x000000, ...kind.colors });
   const defines = numbers.map(([n, v]) => `#define P_${n} (${Number(v).toFixed(5)})\n`).join('')
     + `uniform vec3 uColor[${colors.length}];\n` + colors.map(([n], i) => `#define C_${n} uColor[${i}]\n`).join('');
