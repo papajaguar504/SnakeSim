@@ -234,6 +234,8 @@ test('on the map G, O, T, X and Home still work, and Esc only leaves it', async 
   assert.ok(c.go && c.orbit && c.stop && c.reset && c.map);
   assert.deepEqual(c.target, ['cycle'], 'Esc does not clear the target from the map');
   t.controls.setConsole(false);
+  t.win.fire('keydown', { key: 'Escape', repeat: true });
+  assert.deepEqual(t.controls.takeCommands().target, [], 'Esc held a moment too long keeps the target');
   t.key('Escape');
   const d = t.controls.takeCommands();
   assert.deepEqual(d.target, ['clear']);
