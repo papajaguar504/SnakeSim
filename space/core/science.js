@@ -118,6 +118,7 @@ export function bodyDetails(body, world, cfg) {
       ? ['Distance from planet', `${whole(d.a * kmPerUnit)} km`]
       : ['Distance from star', `${d.au.toFixed(d.au < 1 ? 3 : 2)} AU`],
     ['Orbital period', span(d.period)],
+    ['Orbit tilt', `${(Math.abs(d.incl) * 180 / Math.PI).toFixed(1)} degrees from ${body.kind !== 'moon' ? 'the system\'s plane' : d.lean ? 'its planet\'s equator' : 'its planet\'s orbit plane'}`],
     ['Day length', body.spin.locked ? `locked: the same face always to the ${body.kind === 'moon' ? 'planet' : 'star'}` : `${num(body.spin.period / 3600)} hours`],
     ['Axial tilt', `${Math.round(body.spin.tilt * 180 / Math.PI)} degrees${body.spin.tilt > Math.PI / 2 ? ' (turns backwards)' : ''}`],
     ['Temperature', `about ${Math.round(k)} K (${Math.round(k - 273.15)} C), before any greenhouse effect`],

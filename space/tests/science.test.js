@@ -32,6 +32,21 @@ test('every body in a system has details', () => {
   }
 });
 
+test('Details gives the orbit tilt and what it is measured from', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 100; seed++) {
+    const { world, cfg } = createSim(seed);
+    for (const b of world.bodies.filter((x) => x.def)) {
+      const [, value] = bodyDetails(b, world, cfg).find(([label]) => label === 'Orbit tilt');
+      const from = b.kind !== 'moon' ? "the system's plane"
+        : ['gas', 'icegiant'].includes(world.bodies[b.parent].type) ? "its planet's equator" : "its planet's orbit plane";
+      assert.equal(value, `${(Math.abs(b.def.incl) * 180 / Math.PI).toFixed(1)} degrees from ${from}`, b.name);
+      seen.add(`${b.kind} ${from}`);
+    }
+  }
+  assert.equal(seen.size, 4, 'planets, the asteroid and both sorts of moon');
+});
+
 test('distances read in AU when large and in km when small', () => {
   assert.equal(fmtDistance(2500000, 2500000), '1.00 AU');
   assert.equal(fmtDistance(6420, 2500000), '384,173 km');

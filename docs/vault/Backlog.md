@@ -2,7 +2,6 @@
 Updated: 2026-12-13
 
 ## Now (next up, in order)
-- [S] Add an "Orbit tilt" line to the Details window, for planets, moons and the asteroid. First task of the next session (source: Commander, 2026-12-13)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
@@ -63,6 +62,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] "Orbit tilt" line in Details for planets, moons and the asteroid, naming what it is measured from, 2026-12-13 (source: Commander)
 - [S] Orbit tilts from research, ranges approved by the Commander, 2026-12-13: Orbit-Tilts.md. Same planets per seed; only the angles changed (source: Commander)
 - [S] Utopia world painted, 2026-12-13: checked in a sample render only, as the home system has none (source: Commander)
 - [M] Surfaces for all planet, moon and asteroid types, 2026-12-13. The Utopia look was approved the same day (see Now); the Commander judges the others (source: Commander)
