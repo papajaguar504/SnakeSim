@@ -1,0 +1,21 @@
+# Runs the whole test suite on GitHub for every push to master and every pull request.
+# It reports failures; it does not stop GitHub Pages from publishing.
+name: tests
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: space
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test

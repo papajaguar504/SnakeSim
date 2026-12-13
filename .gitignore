@@ -1,2 +1,5 @@
 secrets.php
 spherical_snake.db
+# Private Claude files: this repo is public
+CLAUDE.local.md
+.claude/settings.local.json

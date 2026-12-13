@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 92 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 108 tests.
 
 ## Layout
 | Path | Role |
@@ -42,12 +42,13 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 Advice is not enough, so the rules are checked by machines. All three layers are committed in the repo:
 1. **Tests** (`node --test` in `space/`): `architecture.test.js` (layering, core purity, folder structure, pinned three.js hash, no skipped or removed tests, no external URLs in the HTML), `controls.test.js` (decided controls), the golden generator test in `sim.test.js`.
 2. **Pre-commit hook** (`.githooks/pre-commit`, enable once per clone with `git config core.hooksPath .githooks`): no commit while any test fails or `space/vendor/` is staged.
-3. **Claude Code permissions** (`.claude/settings.json`): vendor edits denied (an `Edit(...)` rule covers every file-editing tool in current Claude Code, so no separate `Write(...)` rules; they trigger a startup warning), force-push and `--no-verify` denied, edits to the controls contract, guard tests, CLAUDE.md, hooks and settings, and any deletion, ask first.
-Not covered: render, HUD and main have no behavioural tests, so drift there is only caught by the layering and structure checks and by playing the game.
+3. **GitHub Actions** (`.github/workflows/tests.yml`): the same tests on every push to `master` and every pull request. It reports failures; it does not block GitHub Pages.
+4. **Claude Code permissions** (`.claude/settings.json`): vendor edits denied (an `Edit(...)` rule covers every file-editing tool in current Claude Code, so no separate `Write(...)` rules; they trigger a startup warning), force-push and `--no-verify` denied, edits to the controls contract, guard tests, CLAUDE.md, hooks and settings, and any deletion, ask first.
+Not covered: render and main have no behavioural tests (the HUD has a small one in `tests/hud.test.js`), so drift there is only caught by the layering and structure checks and by playing the game.
 
 ## Known gaps (as of 2026-12-12)
 - Collisions are simple: the ship is pushed out to the body's orbital floor (20 units for the star) and slides along it. Warp passes through everything.
 - Orbit lines are polygons, so very close up they can miss a planet by a few units.
-- Render, HUD and main are not covered by tests (the sim and input are).
+- Render and main are not covered by tests (the sim and input are; the HUD only lightly).
 - HUD rewrites its text every frame.
 - Touch cannot pick a target: a touch drag steers, tap-to-pick is not wired, and T needs a keyboard.

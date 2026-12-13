@@ -26,5 +26,11 @@ Run `git config core.hooksPath .githooks`. It turns on the pre-commit guard that
 - Verify facts before stating them. Label guesses.
 - **Science rule (owner, 2026-12-12): every aspect of this game must rely on actual scientific principles and studies.** Research before designing, cite the source next to the number or in `docs/vault/`, and say what is simplified. A deliberate departure (compressed distances, an invented thing such as the Utopia world) needs the owner's yes and is recorded as one.
 
+## Reviews and checks
+- After each feature: run `/code-review` on the change and fix the real findings before calling it done.
+- Any change the player can see: check it in a real browser too. If that is not possible, say it was not checked.
+- At the end of each roadmap phase: run `/security-review`, and re-read `docs/vault/Science-Audit.md` against the code.
+- After a push: confirm the `tests` workflow on GitHub passed.
+
 ## Working style
 The owner is a QA engineer: technical, but overwhelmed by long instruction lists. Give one small step at a time. He uses Windows (Command Prompt, not PowerShell). Be direct, no padding, disagree plainly when something is a bad idea.
