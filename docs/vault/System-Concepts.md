@@ -3,7 +3,7 @@ Started 2026-12-12. Nothing here is built or agreed in detail.
 
 ## Commander's ideas
 - Planets have moons. A moon can be selected and orbited like a planet.
-- Flying from a planet's orbit to its moon takes a noticeable time at normal top speed (100 units/s).
+- Flying from a planet's orbit to its moon takes a noticeable time at normal top speed (now 200 km/s).
 - Most systems have at least one asteroid belt.
 - Comets.
 - Maybe rogue planets that pass through a system once.

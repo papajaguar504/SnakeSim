@@ -221,7 +221,7 @@ export function createView(sim, parent) {
       camera.up.set(0, 1, 0);
       const ahead = 12 * zoom * shipScale;   // scales with zoom so the ship keeps its place on screen
       camera.lookAt(x + lookFwd.x * ahead, y + lookFwd.y * ahead, z + lookFwd.z * ahead);
-      const fov = 60 + Math.min(speed / cfg.MAX_SPEED, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
+      const fov = 60 + Math.min(speed / VIEW.SPEED_FEEL_REF, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 
       // Dots are placed relative to the camera, so they stay steady millions of units out

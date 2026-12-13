@@ -76,7 +76,7 @@ test('boost raises the cap, and releasing it eases back down instead of snapping
   run(sim, 0.1, { thrust: 1 });
   assert.ok(speedOf(sim) > C.MAX_SPEED * 1.2, 'still above the cap just after release');
   run(sim, 6, { thrust: 1 });
-  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < 0.5, `settled ${speedOf(sim)}`);
+  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < C.MAX_SPEED * 0.01, `settled ${speedOf(sim)}`);
 });
 
 test('D alone strafes and does not turn', () => {
@@ -96,9 +96,9 @@ test('cruise builds to cruise speed along the nose and sheds it smoothly after r
   const sim = run(fresh(1), 10, { cruise: true });
   assert.ok(Math.abs(speedOf(sim) - C.CRUISE_SPEED) < 5, `speed ${speedOf(sim)}`);
   run(sim, 0.5);
-  assert.ok(speedOf(sim) > C.MAX_SPEED * 2, 'not an instant stop');
+  assert.ok(speedOf(sim) > C.CRUISE_SPEED * 0.2, 'not an instant stop');
   run(sim, 8);
-  assert.ok(speedOf(sim) <= C.MAX_SPEED + 1, `speed after dropout ${speedOf(sim)}`);
+  assert.ok(speedOf(sim) <= C.MAX_SPEED * 1.01, `speed after dropout ${speedOf(sim)}`);
 });
 
 test('the ship slides along the edge of space and never leaves it', () => {
@@ -322,7 +322,7 @@ test('after hitting a body the ship has no speed left pointing into it', () => {
   const { sim, body } = rammingRun(GIANT, { thrust: 1 }, 3000 / C.MAX_SPEED + 15);
   const s = sim.ship, d = Math.hypot(s.x - body.x, s.y - body.y, s.z - body.z);
   const into = (s.vx * (body.x - s.x) + s.vy * (body.y - s.y) + s.vz * (body.z - s.z)) / d;
-  assert.ok(into < 1, `speed into the body ${into}`);
+  assert.ok(into < C.MAX_SPEED * 0.01, `speed into the body ${into}`);
 });
 
 // ---- fly-to autopilot ----
@@ -355,7 +355,7 @@ function holdsStation(sim, seconds = 90) {
     assert.ok(r > gap - 3 * C.AP_ARRIVE && r < gap + 3 * C.AP_ARRIVE, `drifted to ${r} (gap ${gap}) after ${t.toFixed(1)}s`);
   }
   assert.ok(sim.autopilot, 'still engaged');
-  assert.ok(relSpeed(sim) < 5, `relative speed ${relSpeed(sim)}`);
+  assert.ok(relSpeed(sim) < C.MAX_SPEED * 0.2, `relative speed ${relSpeed(sim)}`);
 }
 
 test('fly-to needs a target', () => {
@@ -462,7 +462,7 @@ function orbitRun(id, { ring = 'medium', watch } = {}) {
 const near = (r, what) => {
   const tol = Math.max(40, r.want * 0.05);
   assert.ok(r.minR > r.want - tol && r.maxR < r.want + tol, `${what}: range ${r.minR}..${r.maxR}, wanted ${r.want}`);
-  assert.ok(r.minRel > r.speed * 0.8 - 2 && r.maxRel < r.speed * 1.2 + 2, `${what}: speed ${r.minRel}..${r.maxRel}, wanted ${r.speed}`);
+  assert.ok(r.minRel > r.speed * 0.8 && r.maxRel < r.speed * 1.2, `${what}: speed ${r.minRel}..${r.maxRel}, wanted ${r.speed}`);
 };
 
 test('orbit needs a target', () => {

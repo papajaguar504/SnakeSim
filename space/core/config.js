@@ -62,6 +62,7 @@ export const VIEW = Object.freeze({
   ZOOM_MIN: 0.6,           // closest and farthest camera distance, as a multiple of the normal one
   ZOOM_MAX: 12,
   ZOOM_SENS: 0.0015,       // zoom per wheel pixel (one notch of a normal mouse is about 16 percent)
+  SPEED_FEEL_REF: 100,     // speed, units/s, at which the view has widened by its normal 12 degrees (its own number, so a lower top speed does not stretch the view)
   WARP_FOV: 16,            // extra field of view at full warp, degrees (a mild stretch)
   STREAK_COUNT: 160,
   BELT_ROCKS: 4000,

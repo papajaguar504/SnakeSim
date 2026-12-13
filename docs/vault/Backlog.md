@@ -18,6 +18,8 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] System list: built 2026-12-12 (L or the button); moons, stations and waypoints are to appear in it as they are built (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
 - [S] Time warp near bodies: a ship parked by a planet at x1000 can be flung to its far side (source: Code-Notes.md)
+- [S] Under time warp the speed readout includes the sped-up planet motion (parked at x1000 it reads about 30,000 km/s); decide what speed to show (source: code review, 2026-12-13)
+- [S] From time warp x10 a planet outruns normal flight (200 km/s), so tapping a key beside one leaves it behind (source: code review, 2026-12-13)
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later
@@ -52,6 +54,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Normal top speed 200 km/s (was 100 units/s, about 6,000 km/s) and speed shown in km/s, 2026-12-13 (source: Commander)
 - [S] O and the Orbit items warp first when the target is over 10,000 units away, 2026-12-12 (source: Commander). Fly to and G did too until the Commander made them cruise only, the same day
 - [M] Right-click menu with Fly to, Low, Medium and High orbit rings (speed by distance) and Cancel autopilot, 2026-12-12 (source: Commander)
 - [M] Camera stays where you leave it; C puts it behind the ship; mouse wheel zooms, 2026-12-12 (source: Commander)
