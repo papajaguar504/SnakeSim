@@ -15,6 +15,7 @@ export function createSim(seed, cfg = CONFIG) {
     autopilot: null,              // { target, mode, arrived } while flying to a body on its own, else null
     warping: false,               // true while actually travelling in warp
     worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
+    carried: { x: 0, y: 0, z: 0 }, carriedPrev: { x: 0, y: 0, z: 0 },   // distance moved along with a body
     clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
     ship: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 },
@@ -38,6 +39,9 @@ export function frameBody(sim) {
   return best;
 }
 
+// The body flying is being measured against right now (as of the last step, stop or reset).
+export const currentFrame = (sim) => (sim.frame.id === null ? null : sim.world.bodies[sim.frame.id]);
+
 // That body's velocity as the world runs now (time warp speeds it up), in units per ship-second.
 function frameVelocity(sim, body, scale = sim.clock.scale) {
   if (!body) return { x: 0, y: 0, z: 0 };
@@ -56,7 +60,10 @@ function rest(sim) {
 export function resetShip(sim, pose) {
   if (!pose) {
     const p = sim.world.bodies[sim.world.home], d = Math.hypot(p.x, p.y, p.z) || 1, c = sim.cfg;
-    const ux = p.x / d, uy = p.y / d, uz = p.z / d, gap = Math.max(c.SPAWN_MIN, p.radius * c.SPAWN_RADII), up = gap * 0.05;
+    const ux = p.x / d, uy = p.y / d, uz = p.z / d;
+    // Start inside the home planet's sphere of influence, so the ship is moving with it
+    const soi = sphereOfInfluence(p.def.a, p.def.massE, sim.world.system.star.mass / EARTH_PER_SUN);
+    const gap = Math.min(Math.max(c.SPAWN_MIN, p.radius * c.SPAWN_RADII), Math.max(soi * 0.8, (p.radius + soi) / 2)), up = gap * 0.05;
     const x = p.x - ux * gap, y = p.y - uy * gap + up, z = p.z - uz * gap;
     const dx = p.x - x, dy = p.y - y, dz = p.z - z;
     pose = { x, y, z, yaw: Math.atan2(-dx, -dz), pitch: Math.asin(dy / Math.hypot(dx, dy, dz)) * 0.5 };
@@ -213,7 +220,8 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
 
   // The ship moves with the body whose sphere of influence it is in: carry it as that body's velocity changes. Crossing
   // into or out of a sphere changes no velocity, only what flying is measured against.
-  const body = frameBody(sim), fv = frameVelocity(sim, body), id = body ? body.id : null;
+  // Align to keeps the one it has until it ends: switching would change the speed it is holding and turn it.
+  const body = holdSpeed ? currentFrame(sim) : frameBody(sim), fv = frameVelocity(sim, body), id = body ? body.id : null;
   if (sim.frame.id === id) { s.vx += fv.x - sim.frame.v.x; s.vy += fv.y - sim.frame.v.y; s.vz += fv.z - sim.frame.v.z; }
   sim.frame = { id, v: fv };
   // Manual flight and cruise work on the velocity relative to that body; autopilot and warp give their own.
@@ -269,6 +277,13 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   sim.t += dt;
   sim.worldT += dt * sim.clock.scale;
   advanceBodies(sim.world, sim.worldT);
+  const moved = frameVelocity(sim, body);
+  if (!warpVel) { s.vx += moved.x - fv.x; s.vy += moved.y - fv.y; s.vz += moved.z - fv.z; }
+  sim.frame.v = moved;
+  // How far the ship has been carried along, so the picture can show only its own motion
+  const was = sim.carried;
+  sim.carriedPrev = was;
+  sim.carried = { x: was.x + fv.x * dt, y: was.y + fv.y * dt, z: was.z + fv.z * dt };
 
   // Bodies are solid: push the ship out to just above the surface and remove the speed pointing into it, so it slides along.
   if (c.COLLISIONS && !sim.warping) {   // in warp the ship passes by everything (steering around is in the Backlog)
@@ -286,13 +301,13 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
 
 // Speed relative to whatever the ship is moving with: the number flying is measured in.
 export function speedOf(sim) {
-  const s = sim.ship, v = frameVelocity(sim, frameBody(sim));
+  const s = sim.ship, v = frameVelocity(sim, currentFrame(sim));
   return Math.hypot(s.vx - v.x, s.vy - v.y, s.vz - v.z);
 }
 
 // Speed against the star, at real time (the sped-up part of time warp is left out).
 export function starSpeed(sim) {
-  const s = sim.ship, body = frameBody(sim), v = frameVelocity(sim, body), real = frameVelocity(sim, body, 1);
+  const s = sim.ship, body = currentFrame(sim), v = frameVelocity(sim, body), real = frameVelocity(sim, body, 1);
   return Math.hypot(s.vx - v.x + real.x, s.vy - v.y + real.y, s.vz - v.z + real.z);
 }
 export function distFromCenter(sim) { return Math.hypot(sim.ship.x, sim.ship.y, sim.ship.z); }

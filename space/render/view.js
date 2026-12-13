@@ -235,11 +235,14 @@ export function createView(sim, parent) {
       // Sky follows the camera; dust wraps around the ship
       sky.position.copy(camera.position);
       dust.position.set(x, y, z);
+      // Dust shows the ship's own motion: what a planet carries it by is taken out
+      const cp = sim.carriedPrev, cn = sim.carried;
+      const ox = x - (cp.x + (cn.x - cp.x) * alpha), oy = y - (cp.y + (cn.y - cp.y) * alpha), oz = z - (cp.z + (cn.z - cp.z) * alpha);
       const da = dustAttr.array, S = VIEW.DUST_CELL;
       for (let i = 0; i < VIEW.DUST_COUNT; i++) {
-        da[i * 3]     = (((dustBase[i * 3]     - x) % S) + S) % S - S / 2;
-        da[i * 3 + 1] = (((dustBase[i * 3 + 1] - y) % S) + S) % S - S / 2;
-        da[i * 3 + 2] = (((dustBase[i * 3 + 2] - z) % S) + S) % S - S / 2;
+        da[i * 3]     = (((dustBase[i * 3]     - ox) % S) + S) % S - S / 2;
+        da[i * 3 + 1] = (((dustBase[i * 3 + 1] - oy) % S) + S) % S - S / 2;
+        da[i * 3 + 2] = (((dustBase[i * 3 + 2] - oz) % S) + S) % S - S / 2;
       }
       dustAttr.needsUpdate = true;
       camera.updateMatrixWorld();

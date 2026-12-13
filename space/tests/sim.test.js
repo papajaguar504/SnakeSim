@@ -647,3 +647,33 @@ test('crossing out of a sphere of influence never jolts the ship', () => {
   }
   assert.ok(seen.has(sim.world.home) && seen.has(null), 'left the planet for open space');
 });
+
+test('under time warp a ship at rest beside any planet or moon reads zero, and is carried, not flying', () => {
+  for (const b of createSim(481).world.bodies.filter((x) => x.def)) {
+    const sim = createSim(481, NO_COLLIDE);
+    sim.clock.scale = 1000;
+    resetShip(sim, { x: b.x + b.radius * 2, y: b.y, z: b.z });
+    const from = { ...sim.ship };
+    for (let t = 0; t < 5; t += C.STEP) step(sim, emptyInput());
+    assert.ok(speedOf(sim) < 1e-6, `${b.name}: ${speedOf(sim)}`);
+    const own = Math.hypot(sim.ship.x - from.x - sim.carried.x, sim.ship.y - from.y - sim.carried.y, sim.ship.z - from.z - sim.carried.z);
+    assert.ok(own < 0.01, `${b.name}: own motion ${own}`);
+  }
+});
+
+test('Align to never speeds the ship up when a sphere of influence sweeps over it', () => {
+  const sim = createSim(481, NO_COLLIDE), home = sim.world.bodies[sim.world.home];
+  resetShip(sim, { x: 0, y: 0, z: 0 });
+  engageAlign(sim, home.id);
+  step(sim, emptyInput());
+  Object.assign(sim.ship, { x: home.x + home.radius * 3, y: home.y, z: home.z });   // the sphere arrives
+  for (let t = 0; t < 1; t += C.STEP) step(sim, emptyInput());
+  assert.ok(speedOf(sim) < 1e-6, `speed ${speedOf(sim)}`);
+});
+
+test('a new game starts inside the home sphere of influence, whatever the seed', () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const sim = createSim(seed);
+    assert.equal(frameBody(sim)?.id, sim.world.home, `seed ${seed}`);
+  }
+});

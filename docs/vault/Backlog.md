@@ -17,7 +17,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [S] System list: built 2026-12-12 (L or the button); moons, stations and waypoints are to appear in it as they are built (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
-- [S] Time warp near bodies: a ship parked by a planet at x1000 can be flung to its far side (source: Code-Notes.md)
+- [S] Time warp near bodies: recheck whether a ship parked at x1000 can still be flung to the far side, now that it moves with the planet (source: Code-Notes.md)
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later

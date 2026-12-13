@@ -1,5 +1,5 @@
 // Text readout. Reads the simulation, never changes it.
-import { speedOf, starSpeed, frameBody, distFromCenter, targetInfo } from '../core/sim.js';
+import { speedOf, starSpeed, currentFrame, distFromCenter, targetInfo } from '../core/sim.js';
 import { fmtDistance, fmtSpeed } from '../core/science.js';
 
 export function createHud(el) {
@@ -13,7 +13,7 @@ export function createHud(el) {
         const d = Math.max(0, Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius);   // to the surface, same as target range
         if (d < near) { near = d; nearBody = b; }
       }
-      const frame = frameBody(sim);   // what the speed is measured against: the body whose pull matters here, else the star
+      const frame = currentFrame(sim);   // what the speed is measured against: the body whose pull matters here, else the star
       const apName = sim.autopilot ? sim.world.bodies.find((b) => b.id === sim.autopilot.target).name : '';   // the selection can differ from this
       const star = sim.world.system.star, ti = targetInfo(sim), U = sim.cfg.UNITS_PER_AU, far = (v) => fmtDistance(v, U);
       el.innerHTML =

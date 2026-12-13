@@ -1,7 +1,7 @@
 // The on-screen readout, run against the real simulation with a stand-in for the page element.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, setTarget, engageAutopilot, emptyInput } from '../core/sim.js';
+import { createSim, resetShip, setTarget, engageAutopilot, emptyInput } from '../core/sim.js';
 import { createHud } from '../ui/hud.js';
 import { bodyVelocity } from '../core/world.js';
 
@@ -26,7 +26,7 @@ test('the readout shows speed relative to the body the ship moves with, named, a
   sim.clock.scale = 1000;
   match(0);
   assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), 'parked reads 0 under time warp too');
-  Object.assign(sim.ship, { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
+  resetShip(sim, { x: 0, y: 0, z: 0 });
   assert.ok(readout(sim).startsWith('Speed 0 km/s (star)<br>Star:'), 'in open space there is one speed');
 });
 
