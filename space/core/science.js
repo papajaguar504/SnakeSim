@@ -8,11 +8,11 @@ import { TYPES } from './planets.js';
 import { GIANTS } from './spin.js';
 
 export const STARS = Object.freeze({
-  M: { spectral: 'M3V', label: 'red dwarf',         mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xffa250 },
-  K: { spectral: 'K2V', label: 'orange dwarf',      mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffd6b0 },
-  G: { spectral: 'G2V', label: 'yellow dwarf',      mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xffede6 },
-  F: { spectral: 'F5V', label: 'yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xdddeff },
-  A: { spectral: 'A5V', label: 'white star',        mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0x9ab0ff },
+  M: { spectral: 'M3V', label: 'red dwarf',         short: 'small red dwarf', mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xffa250 },
+  K: { spectral: 'K2V', label: 'orange dwarf',      short: 'cool orange dwarf', mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffd6b0 },
+  G: { spectral: 'G2V', label: 'yellow dwarf',      short: 'medium yellow dwarf', mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xffede6 },
+  F: { spectral: 'F5V', label: 'yellow-white star', short: 'hot yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xdddeff },
+  A: { spectral: 'A5V', label: 'white star',        short: 'hot white star', mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0x9ab0ff },
 });
 
 // Standard constants.
@@ -99,6 +99,9 @@ export function zoneName(au, z) {
   if (au <= z.hzOut) return 'Habitable zone';
   return au < z.snow ? 'Too cold for liquid water' : 'Beyond the snow line (ice)';
 }
+
+// The zone in one word, for the system list.
+export const zoneShort = (au, z) => (au < z.hzIn ? 'Hot' : au <= z.hzOut ? 'Habitable' : 'Cold');
 
 const num = (v) => (v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2));
 const whole = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');

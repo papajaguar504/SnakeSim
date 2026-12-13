@@ -1,7 +1,7 @@
 // The system list: every body with its range, so far ones can be picked without finding them on screen.
 // Left-click selects, right-click opens the orders menu (the same as on screen). Plain DOM: it never touches the sim.
 import { TYPES } from '../core/planets.js';
-import { fmtDistance } from '../core/science.js';
+import { fmtDistance, zones, zoneShort, STARS } from '../core/science.js';
 
 // Each planet followed by its moons; the asteroid and the star in their places.
 export function listOrder(bodies) {
@@ -10,10 +10,18 @@ export function listOrder(bodies) {
   return out;
 }
 
-export function rowText(body, ship, unitsPerAu) {
-  const range = Math.max(0, Math.hypot(body.x - ship.x, body.y - ship.y, body.z - ship.z) - body.radius);
-  const type = body.kind === 'star' ? 'star' : TYPES[body.type].label.toLowerCase();
-  return `${body.kind === 'moon' ? '   ' : ''}${body.name}  (${type})  ${fmtDistance(range, unitsPerAu)}`;
+// Columns are padded with spaces: the rows are in a monospace font and keep them.
+const columns = (name, type, zone, size, range) => `${name.padEnd(18)}${type.padEnd(11)}${zone.padEnd(11)}${size.padStart(5)}  ${range}`;
+export const HEADER = columns('NAME', 'TYPE', 'ZONE', 'SIZE', 'RANGE');
+
+// Size is the radius as a multiple of Earth's. A moon has its planet's zone.
+export function rowText(body, world, ship, unitsPerAu) {
+  const range = fmtDistance(Math.max(0, Math.hypot(body.x - ship.x, body.y - ship.y, body.z - ship.z) - body.radius), unitsPerAu);
+  if (body.kind === 'star') return columns(body.name, 'Star', '', '', range);
+  const au = body.kind === 'moon' ? world.bodies[body.parent].def.au : body.def.au;
+  const size = body.def.radiusE;
+  return columns(`${body.kind === 'moon' ? '  ' : ''}${body.name}`, TYPES[body.type].short,
+    zoneShort(au, zones(STARS[world.system.star.type])), size.toFixed(size >= 10 ? 1 : 2), range);
 }
 
 export function createList(parent, onSelect, onMenu, doc = document, win = window) {
@@ -29,7 +37,7 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
 
   function build(bodies) {
     const title = doc.createElement('div');
-    title.textContent = 'System: click selects, right-click orders';
+    title.textContent = `System: click selects, right-click orders\n${HEADER}`;
     rows = listOrder(bodies).map((body) => {
       const b = doc.createElement('button');
       // blur: a focused button would be "pressed" again by Space, which is the cruise key
@@ -49,7 +57,7 @@ export function createList(parent, onSelect, onMenu, doc = document, win = windo
       if (!isOpen) return;
       if (!rows.length) build(sim.world.bodies);
       for (const r of rows) {
-        r.el.textContent = rowText(r.body, sim.ship, sim.cfg.UNITS_PER_AU);
+        r.el.textContent = rowText(r.body, sim.world, sim.ship, sim.cfg.UNITS_PER_AU);
         // 'on' is the selected body; 'dest' is the one the autopilot is flying to, circling or facing (green)
         r.el.className = [r.body.id === sim.target && 'on', r.body.id === sim.autopilot?.target && 'dest'].filter(Boolean).join(' ');
       }

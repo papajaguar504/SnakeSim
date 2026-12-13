@@ -18,14 +18,24 @@ test('the readout shows speed relative to the body the ship moves with, named, o
     Object.assign(sim.ship, { vx: v.x + extra, vy: v.y, vz: v.z });
   };
   match(0);
-  assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), readout(sim));
+  assert.ok(readout(sim).includes(`<br>Speed 0 km/s (${home.name})<br>`), readout(sim));
   match(sim.cfg.MAX_SPEED);
-  assert.ok(readout(sim).startsWith(`Speed 200 km/s (${home.name})<br>`), readout(sim));
+  assert.ok(readout(sim).includes(`<br>Speed 200 km/s (${home.name})<br>`), readout(sim));
   assert.equal(readout(sim).match(/km\/s/g).length, 1, 'there is only one speed line');
   assert.ok(readout(sim, { ...emptyInput(), cruise: true }).includes('CRUISE'));
   assert.ok(!readout(sim).includes('Time x'), 'there is no time speed-up to show');
   resetShip(sim, { x: 0, y: 0, z: 0 });
-  assert.ok(readout(sim).startsWith('Speed 0 km/s (star)<br>Star:'), 'in open space it is measured against the star');
+  assert.ok(readout(sim).includes('<br>Speed 0 km/s (star)<br>'), 'in open space it is measured against the star');
+});
+
+test('the readout starts with system, star, planets, faction and target, in that order', () => {
+  const sim = createSim(481), { system } = sim.world;
+  const lines = readout(sim).split('<br>');
+  assert.match(lines[0], /^System: SS-\d{4}$/);
+  assert.match(lines[1], new RegExp(`^Star: ${system.star.type}, \\S+ \\S+ \\S+$`));
+  assert.equal(lines[2], `Planets: ${system.planets.length}`);
+  assert.equal(lines[3], 'Faction: Unclaimed');
+  assert.match(lines[4], /^Target: /);
 });
 
 test('the readout names the target and what the autopilot is doing', () => {

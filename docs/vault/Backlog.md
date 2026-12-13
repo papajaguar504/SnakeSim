@@ -11,7 +11,7 @@ Work counts are Claude's estimates. One stage at a time, in this order. Findings
 2. [x] True orbits, 2026-12-13: the autopilot always circles the body's centre, as steep as the angle it arrives from. Left over: on a near-polar orbit the nose swings round quickly at two points, because the ship cannot pitch past straight up
 3. [ ] Generator v3, before any saves exist: gas giant size tied to mass; published habitable zone; no moons on close-in planets; lighter moon systems; stable spacing. Moves the home system and updates the golden test: ask first
 4. [ ] Planet climates: tidally locked worlds get a day and a night side; tilted worlds get ice where it belongs. Research first and show the Commander before painting
-5. [ ] Looks: done 2026-12-13: ice moon looks, real star colours, eclipses, and a nebula sky (a Milky Way was built and removed). Left: a source for desert worlds. Ice moon looks cannot be judged in play yet: the home system has none
+5. [ ] Looks: done 2026-12-13: ice moon looks, real star colours, eclipses, and a nebula sky (a Milky Way was built and removed). Left: a source for desert worlds. Ice moon looks still to be judged in play (moons of planets 6, 7 and 8)
 
 Choices rather than fixes (advice, each still needs a yes): gravity, drag and acceleration wait for the gravity discussion; keep faster orbiting, unfading light and space dust and record them as approved; elliptical orbits, seasons and double stars later.
 
@@ -63,6 +63,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] HUD order formalized (system, star, planets, faction, target) and the system list put in columns (type, zone, size in Earths, range), 2026-12-13. Factions named in core/lore.js, invented by design (source: Commander)
 - [M] Subtle nebula sky in place of the Milky Way, 2026-12-13; brightness judged good in play, as is the home star's colour; faction colours come with factions (source: Commander)
 - [S] "Orbit tilt" line in Details for planets, moons and the asteroid, naming what it is measured from, 2026-12-13 (source: Commander)
 - [S] Orbit tilts from research, ranges approved by the Commander, 2026-12-13: Orbit-Tilts.md. Same planets per seed; only the angles changed (source: Commander)

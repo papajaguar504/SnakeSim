@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 143 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 144 tests.
 
 ## Layout
 | Path | Role |
@@ -21,7 +21,8 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/sim.js` | `createSim`, `step` (flight model), `resetShip`, targeting (`cycleTarget`, `setTarget`, `targetInfo`), time warp (`changeWarp`). |
 | `input/controls.js` | Keyboard, mouse and touch into the sim's input object. No game logic. |
 | `render/view.js` | Everything three.js: scene, camera, free-look, bracket overlay, click picking. Reads the sim, never changes it. |
-| `ui/hud.js` | Text readout. |
+| `ui/hud.js` | Text readout: system, star, planets, faction and target first, then speed, nearest body and autopilot. |
+| `core/lore.js` | Invented names: the five factions (with their colours) and system designations. No system is claimed yet. |
 | `vendor/` | three.js r160 and its licence. Do not edit. To upgrade, replace the file with the official build and re-run everything. |
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
 | `render/nebula.js` | The nebula sky, drawn once at load from the system's seed; see Sky.md. |

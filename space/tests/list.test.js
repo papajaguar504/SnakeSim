@@ -29,7 +29,8 @@ test('the list shows every body; click selects, right-click asks for the menu, E
   assert.equal(el.children.length, 0, 'nothing is built while closed');
   list.toggle(); list.update(sim);
   assert.equal(el.children.length, sim.world.bodies.length + 1);
-  assert.match(el.children[2].textContent, /^Planet 1 {2}\(lava world\) {2}[\d.]+ AU$/);
+  assert.match(el.children[0].textContent, /NAME +TYPE +ZONE +SIZE +RANGE$/);
+  assert.match(el.children[2].textContent, /^Planet 1 +Lava +Hot +\d+\.\d\d  [\d.]+ AU$/);
   el.children[2].fire('click');
   el.children[2].fire('contextmenu', { preventDefault() {}, clientX: 5, clientY: 6 });
   assert.deepEqual(selected, [1]);
