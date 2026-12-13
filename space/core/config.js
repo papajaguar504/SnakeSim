@@ -66,6 +66,19 @@ export const VIEW = Object.freeze({
   STREAK_COUNT: 160,
   BELT_ROCKS: 4000,
   SKY_RADIUS: 4e5,         // background stars, drawn first so nothing is ever hidden behind them
+  // Painted planet surfaces (render/surface.js; sources in docs/vault/Surface-Textures.md). Colours are chosen by eye.
+  SURFACE: Object.freeze({
+    seaLevel: 0.098,       // terrain height under which is sea: leaves about 71 % ocean, as on Earth
+    cloudLevel: -0.066,    // cloud noise over which there is cloud: about two thirds of the sky, thin in places
+    terrainGain: 0.71,     // each finer terrain octave is this much weaker (2^-0.5: the fractal measured on real planets)
+    detailGain: 0.82,      // ground mottling and cloud texture keep more of their strength when close (by eye)
+    noiseSize: 128,        // side of the block of random numbers the fine layers read (2 MB)
+    haze: 0.05,            // blue air seen looking straight down; it thickens toward the edge of the disc
+    colors: Object.freeze({
+      deep: 0x0a2250, shallow: 0x1d5c7a, forest: 0x23451f, grass: 0x5d7233, desert: 0xb59a68,
+      tundra: 0x77705a, rock: 0x6b5c4c, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x6f9fe0,
+    }),
+  }),
   SKY_STARS: 1500,
   DUST_COUNT: 700,
   DUST_CELL: 1200,
