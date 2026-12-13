@@ -42,6 +42,24 @@ export function isOldIce(body, world, cfg) {
   return !(body.kind === 'moon' && GIANTS.includes(parent.type) && body.def.a / parent.def.radius < cfg.ICE_CRACK_RADII);
 }
 
+// Eclipses: the share of the star's disc still showing past one other body, both seen from the same point. s and o are
+// the angular radii of the star and the body, d the angle between their centres. All of it hidden is the umbra, part of
+// it the penumbra (NASA, https://science.nasa.gov/eclipses/geometry/). Small-angle areas; the disc is evenly bright
+// (simplified: no limb darkening, no light bent through air). render/surface.js does the same sum on the graphics card.
+export function sunShare(s, o, d) {
+  if (d >= s + o) return 1;
+  if (d <= Math.abs(o - s)) return o >= s ? 0 : 1 - (o * o) / (s * s);
+  const part = (r, other) => r * r * Math.acos(Math.max(-1, Math.min(1, (d * d + r * r - other * other) / (2 * d * r))));
+  const kite = 0.5 * Math.sqrt(Math.max(0, (s + o - d) * (d + s - o) * (d - s + o) * (d + s + o)));
+  return 1 - (part(s, o) + part(o, s) - kite) / (Math.PI * s * s);
+}
+
+// Which bodies can throw a shadow on this one: a planet's moons; a moon's planet. (Moon on moon is left out.)
+export function shadowCasters(body, bodies) {
+  if (body.kind === 'moon') return [bodies[body.parent]];
+  return body.kind === 'planet' ? bodies.filter((b) => b.kind === 'moon' && b.parent === body.id) : [];
+}
+
 // The lowest altitude a ship can hold over a planet, moon or asteroid, in km (null for the star, which is not covered yet).
 // With air: FLOOR_SCALE_HEIGHTS scale heights, the air squeezed tighter by stronger gravity (20 x 8.5 = 170 km on Earth,
 // where SLATS held 167 km on its engine). Without air: terrain and lumpy gravity set it (the Moon mapping orbit, 50 km).

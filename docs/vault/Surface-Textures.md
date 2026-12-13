@@ -25,6 +25,9 @@ Built 2026-12-13 for every planet, moon and asteroid type. Utopia is an invented
 | Utopia: turquoise shallows | Bright sea floor seen through clear shallow water, as on the Bahama Banks, NASA Earth Observatory, https://science.nasa.gov/earth/earth-observatory/water-turbidity-in-the-bahamas-13880/ |
 | Jungle and ocean | The temperate recipe with other numbers; Jungle is an invented type |
 
+## Eclipses (2026-12-13)
+A planet is shaded by its moons and a moon by its planet: each pixel works out how much of the star's disc is still showing (`sunShare` in `core/science.js`, the same sum in `surface.js`), so the umbra, penumbra and ringed eclipses come out of the real sizes and distances. NASA, https://science.nasa.gov/eclipses/geometry/ . Only the star's direct light is blocked. Simplified: no limb darkening, no air bending light into the shadow (a real eclipsed moon turns red), no moon on moon, and the ship is not shaded. Frame rate: no clear change (gas giant and home planet filling a 1278 x 1270 window, readings swing by about 9 ms). The home moon first eclipses the star on game day 9.
+
 ## Simplified or chosen by eye
 - Utopia's chains are noise lines, not plate boundaries; its continents are flattened so the chains show; no dry belt and a raised snow line.
 - Colours, cloud shapes, the storm and equator cloud belts, snow and ice limits, ocean streaks.

@@ -8,7 +8,7 @@ import { orbitPlane } from '../core/world.js';
 import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
-import { isOldIce } from '../core/science.js';
+import { isOldIce, shadowCasters } from '../core/science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -88,6 +88,8 @@ export function createView(sim, parent) {
     if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
     if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
   }
+
+  const casting = new Map([...meshes.keys()].map((b) => [b, shadowCasters(b, bodies)]));
 
   // Far bodies are smaller than a pixel: a dot for each, so they show as points of light, as in real space
   const dotAttr = new THREE.Float32BufferAttribute(new Float32Array(bodies.length * 3), 3);
@@ -205,6 +207,19 @@ export function createView(sim, parent) {
       for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
       // Turn each body on its tilted axis; minus, because the orbits run that way round
       for (const [b, m] of meshes) m.quaternion.copy(leans.get(b)).multiply(turn.setFromAxisAngle(UP, -spinAngle(b.spin, sim.worldT)));
+      // Where the star and any body that could shade it are, seen from each planet's centre
+      for (const [b, m] of meshes) {
+        const shade = m.material.userData.shade;
+        if (!shade) continue;
+        shade.uStar.value.copy(m.position).negate();   // the star is at the origin
+        shade.uStarRadius.value = star.radius;
+        const casters = casting.get(b);
+        shade.uCasters.value = casters.length;
+        casters.forEach((c, i) => {
+          const at = meshes.get(c).position;
+          shade.uCaster.value[i].set(at.x - m.position.x, at.y - m.position.y, at.z - m.position.z, c.radius);
+        });
+      }
       turnBelt(sim.worldT);
       for (const [line, parent] of moonLines) line.position.copy(meshes.get(parent).position);
       const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;

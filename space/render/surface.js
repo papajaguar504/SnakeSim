@@ -20,8 +20,42 @@ function noiseTexture(masterSeed) {
 }
 
 // vSunward: the direction of the star (at the world's origin) in the planet's own turning frame, for shading crater walls
-const VERTEX_HEAD = 'varying vec3 vSurfacePos;\nvarying vec3 vSunward;\n';
-const VERTEX_PLACE = 'vSurfacePos = position;\nvSunward = transpose(mat3(modelMatrix)) * -modelMatrix[3].xyz;';
+const MAX_CASTERS = 6;   // the most moons a planet can have (core/system.js)
+const VERTEX_HEAD = 'varying vec3 vSurfacePos;\nvarying vec3 vSunward;\nvarying vec3 vFromCentre;\n';
+// vFromCentre: the same point from the planet's centre along the world's axes, for shadows
+const VERTEX_PLACE = 'vSurfacePos = position;\nvFromCentre = mat3(modelMatrix) * position;\nvSunward = transpose(mat3(modelMatrix)) * -modelMatrix[3].xyz;';
+
+// Shadows of other bodies (eclipses). Everything is measured from this planet's centre, which keeps the numbers small.
+// The sum is sunShare() in core/science.js.
+const SHADOWS = `
+varying vec3 vFromCentre;
+uniform vec3 uStar;
+uniform float uStarRadius;
+uniform vec4 uCaster[${MAX_CASTERS}];   // place and radius
+uniform int uCasters;
+float sunShare(float s, float o, float d) {
+  if (d >= s + o) return 1.0;
+  if (d <= abs(o - s)) return o >= s ? 0.0 : 1.0 - (o * o) / (s * s);
+  float a = s * s * acos(clamp((d * d + s * s - o * o) / (2.0 * d * s), -1.0, 1.0));
+  float b = o * o * acos(clamp((d * d + o * o - s * s) / (2.0 * d * o), -1.0, 1.0));
+  float kite = 0.5 * sqrt(max(0.0, (s + o - d) * (d + s - o) * (d - s + o) * (d + s + o)));
+  return clamp(1.0 - (a + b - kite) / (3.14159265 * s * s), 0.0, 1.0);
+}
+float sunLeft(vec3 p) {
+  vec3 toStar = uStar - p;
+  float far = length(toStar), s = asin(min(1.0, uStarRadius / far)), left = 1.0;
+  toStar /= far;
+  for (int i = 0; i < uCasters; i++) {
+    vec3 toIt = uCaster[i].xyz - p;
+    float near = length(toIt);
+    toIt /= near;
+    if (dot(toIt, toStar) < 0.5 || near > far) continue;   // not between here and the star
+    float d = atan(length(cross(toIt, toStar)), dot(toIt, toStar));
+    left *= sunShare(s, asin(min(1.0, uCaster[i].w / near)), d);
+  }
+  return left;
+}
+`;
 
 const SHARED = `
 varying vec3 vSurfacePos;
@@ -134,16 +168,22 @@ export function surfaceMaterial(body, masterSeed, old = false) {
     uNoise: { value: noiseTexture(masterSeed) }, uNoiseSize: { value: S.noiseSize },
     uSeed: { value: deriveSeed(masterSeed, `surface ${body.id}`) },
     uColor: { value: colors.map(([, hex]) => new THREE.Color(hex)) },
+    // Set every frame by view.js
+    uStar: { value: new THREE.Vector3() }, uStarRadius: { value: 0 }, uCasters: { value: 0 },
+    uCaster: { value: Array.from({ length: MAX_CASTERS }, () => new THREE.Vector4()) },
   };
   // Ordinary lit material, so light, night side and depth match every other body; only the colour is replaced
   const material = new THREE.MeshLambertMaterial();
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = VERTEX_HEAD + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERTEX_PLACE);
-    shader.fragmentShader = defines + SHARED + PAINTS[kind.paint] + shader.fragmentShader
+    shader.fragmentShader = defines + SHADOWS + SHARED + PAINTS[kind.paint] + shader.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>' + FRAGMENT_PAINT)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += surfaceGlow;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += surfaceGlow;')
+      // only the star's direct light is blocked: the faint all-round light stays
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= sunLeft(vFromCentre);');
   };
+  material.userData.shade = uniforms;
   material.customProgramCacheKey = () => `surface-${body.type}${old ? '-old' : ''}`;
   return material;
 }

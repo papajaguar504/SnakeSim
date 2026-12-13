@@ -1,7 +1,7 @@
 // The science behind the Details window, checked against the Solar System.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm, isOldIce } from '../core/science.js';
+import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm, isOldIce, sunShare, shadowCasters } from '../core/science.js';
 import { CONFIG, VIEW } from '../core/config.js';
 import { TYPES } from '../core/planets.js';
 import { floorRange, orbitRange, orbitSpeed } from '../core/autopilot.js';
@@ -61,6 +61,24 @@ test('only ice moons close to a giant are cracked; other ice worlds are old and 
 test('star colours run from orange to blue-white with temperature', () => {
   const bluer = ['M', 'K', 'G', 'F', 'A'].map((t) => (STARS[t].color & 0xff) / (STARS[t].color >> 16));
   bluer.slice(1).forEach((v, i) => assert.ok(v > bluer[i], 'MKGFA'[i + 1]));
+});
+
+test('eclipses: total, ringed, partial and none', () => {
+  assert.equal(sunShare(1, 1, 2), 1, 'discs apart');
+  assert.equal(sunShare(1, 2, 0.5), 0, 'umbra');
+  assert.equal(sunShare(1, 0.5, 0), 0.75, 'a ring of star round a small body');
+  assert.ok(Math.abs(sunShare(1, 1, 1) - 0.609) < 0.001, 'half way');
+  let last = 0;
+  for (let d = 0; d <= 2.5; d += 0.1) { const v = sunShare(1, 1.2, d); assert.ok(v >= last && v <= 1, `${d}`); last = v; }
+});
+
+test('a planet is shaded by its moons and a moon by its planet', () => {
+  const { world } = createSim(481), home = world.bodies[world.home];
+  const moons = shadowCasters(home, world.bodies);
+  assert.equal(moons.length, home.def.moons.length);
+  assert.deepEqual(shadowCasters(moons[0], world.bodies), [home]);
+  assert.deepEqual(shadowCasters(world.bodies[0], world.bodies), []);
+  for (const b of world.bodies) assert.ok(shadowCasters(b, world.bodies).length <= 6, b.name);
 });
 
 test('distances read in AU when large and in km when small', () => {
