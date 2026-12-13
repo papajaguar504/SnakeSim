@@ -74,6 +74,10 @@ export const VIEW = Object.freeze({
   MAP_ZOOM_SENS: 0.004,    // map zoom per wheel pixel (one notch of a normal mouse is about 1.5x)
   MAP_MAX_SCALE: 4,        // closest map zoom, pixels per world unit
   MAP_MOON_MIN_PX: 14,     // a moon shows once its orbit is this big on screen
+  MAP_GLIDE_SECONDS: 1,    // how long the move to a clicked body takes
+  MAP_FOCUS_FIT: 0.8,      // the outermost moon orbit reaches this share of the half screen in a close-up
+  MAP_FOCUS_REACH: 1500,   // close-up half width for a body with no moons, world units (about a typical moon orbit)
+  MAP_PANEL_PX: 320,       // screen width the console takes, so a close-up is centred beside it
   MAP_PICK_PX: 10,         // how near a click must be to a small dot
   MAP_DOT: Object.freeze({ star: 8, planet: 5, moon: 3.5, asteroid: 3 }),   // smallest dot drawn, pixels: true sizes would be invisible
 });

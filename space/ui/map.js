@@ -21,6 +21,30 @@ export function zoomAt(view, w, h, sx, sy, factor, min, max) {
   return { cx: x - (sx - w / 2) / scale, cz: z - (sy - h / 2) / scale, scale };
 }
 
+// The close-up a click goes to: a planet with all its moons' orbits, centred in the room left of the console.
+// A moon means its planet's system; the star means the whole system.
+export function focusView(bodies, id, w, h) {
+  if (bodies[id].kind === 'star') return fitView(bodies, w, h);
+  const root = systemOf(bodies, id);
+  const moons = bodies.filter((b) => b.kind === 'moon' && b.parent === root.id).map((m) => m.def.a);
+  const reach = moons.length ? Math.max(...moons) : Math.max(VIEW.MAP_FOCUS_REACH, root.radius * 4);
+  const panel = Math.min(VIEW.MAP_PANEL_PX, w / 2);
+  const scale = Math.min(VIEW.MAP_MAX_SCALE, (Math.min(w - panel, h) / 2) * VIEW.MAP_FOCUS_FIT / reach);
+  return { cx: root.x + panel / 2 / scale, cz: root.z, scale };
+}
+
+export function systemOf(bodies, id) { return bodies[id].kind === 'moon' ? bodies[bodies[id].parent] : bodies[id]; }
+
+// Part way (e from 0 to 1) from one view to another. The zoom changes by equal ratios, and one point is walked
+// straight across the screen so it never leaves it: the point we are going to when zooming in, else the old centre.
+export function glideView(from, to, point, e, w, h) {
+  if (e >= 1) return to;
+  const anchor = to.scale >= from.scale ? point : { x: from.cx, z: from.cz };
+  const a = toScreen(from, w, h, anchor.x, anchor.z), b = toScreen(to, w, h, anchor.x, anchor.z);
+  const scale = from.scale * (to.scale / from.scale) ** e;
+  return { cx: anchor.x - (a[0] + (b[0] - a[0]) * e - w / 2) / scale, cz: anchor.z - (a[1] + (b[1] - a[1]) * e - h / 2) / scale, scale };
+}
+
 // A moon is drawn once its orbit is big enough on screen to stand clear of its planet.
 export function visibleBodies(bodies, view) { return bodies.filter((b) => b.kind !== 'moon' || b.def.a * view.scale >= VIEW.MAP_MOON_MIN_PX); }
 
@@ -76,6 +100,25 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
   el.append(canvas, panel);
   parent.appendChild(el);
   let isOpen = false, view = null, sim = null, drag = null, shown = '', rangeLine = null;
+  let glide = null, follow = null;   // glide: a move under way; follow: the body the view stays with, and where it last was
+
+  const settle = () => { glide = null; follow = null; };
+  const glideTo = (id) => { follow = null; glide = { id, from: view, start: win.performance.now() }; };
+  const stayWith = (id) => { const b = systemOf(sim.world.bodies, id); follow = b.def ? { body: b, x: b.x, z: b.z } : null; };
+
+  // Every frame, before drawing: carry on a glide, else keep up with the followed body as it moves
+  function move(w, h) {
+    if (glide) {
+      const t = Math.min(1, (win.performance.now() - glide.start) / (VIEW.MAP_GLIDE_SECONDS * 1000));
+      const to = focusView(sim.world.bodies, glide.id, w, h), body = systemOf(sim.world.bodies, glide.id);
+      view = glideView(glide.from, to, body, t * t * (3 - 2 * t), w, h);
+      if (t === 1) { stayWith(glide.id); glide = null; }
+    } else if (follow) {
+      const { body } = follow;
+      view = { ...view, cx: view.cx + body.x - follow.x, cz: view.cz + body.z - follow.z };
+      follow = { body, x: body.x, z: body.z };
+    }
+  }
 
   const size = () => [win.innerWidth, win.innerHeight];
   el.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -87,6 +130,7 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
     if (!drag || !view) return;
     if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
     drag.moved = true;
+    if (drag.left) settle();
     if (drag.left) view = { ...view, cx: view.cx - (e.clientX - drag.lastX) / view.scale, cz: view.cz - (e.clientY - drag.lastY) / view.scale };
     drag.lastX = e.clientX; drag.lastY = e.clientY;
   });
@@ -94,7 +138,7 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
     // A click that barely moved (either button) selects
     if (drag && !drag.moved && view) {
       const id = pickBody(sim.world.bodies, view, ...size(), e.clientX, e.clientY);
-      if (id !== null) onSelect(id);
+      if (id !== null) { onSelect(id); glideTo(id); }
     }
     drag = null;
   });
@@ -102,6 +146,7 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (!view) return;
+    if (glide) { stayWith(glide.id); glide = null; }   // stop where it is, still keeping up with the body
     const [w, h] = size(), dy = e.deltaY * (e.deltaMode === 1 ? 33 : 1);
     view = zoomAt(view, w, h, e.clientX, e.clientY, Math.exp(-dy * VIEW.MAP_ZOOM_SENS), fitView(sim.world.bodies, w, h).scale / 2, VIEW.MAP_MAX_SCALE);
   }, { passive: false });
@@ -116,6 +161,7 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     view ||= fitView(sim.world.bodies, w, h);
+    move(w, h);
     const bodies = visibleBodies(sim.world.bodies, view);
     const screen = (o) => toScreen(view, w, h, o.x, o.z);
     const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); };
@@ -196,9 +242,9 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
 
   return {
     isOpen: () => isOpen,
-    open(s) { sim = s; view = null; shown = null; drag = null; isOpen = true; el.style.display = 'block'; },
+    open(s) { sim = s; view = null; settle(); shown = null; drag = null; isOpen = true; el.style.display = 'block'; },
     close() { isOpen = false; drag = null; el.style.display = 'none'; },
-    reset() { view = null; },   // back to the whole system
+    reset() { if (view) glideTo(0); },   // back to the whole system (body 0 is the star)
     update(s) { if (!isOpen) return; sim = s; draw(); side(); },
   };
 }

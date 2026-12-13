@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 125 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 127 tests.
 
 ## Layout
 | Path | Role |
@@ -26,7 +26,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/science.js` | Real star values, physics formulas, distance text and the Details window rows. |
 | `ui/details.js` | The Details window. |
 | `ui/list.js` | The system list. |
-| `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
+| `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. A click glides the view to the planet's system (`focusView`, `glideView`) and follows it until dragged. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |
 | `CONTROLS.md` | The decided controls. Locked by `tests/controls.test.js`. |
 | `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator) and `controls.test.js` (real input code driving the real sim). |

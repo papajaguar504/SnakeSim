@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../core/sim.js';
 import { VIEW } from '../core/config.js';
-import { fitView, toScreen, zoomAt, visibleBodies, pickBody, orbitPath, mapSwitch } from '../ui/map.js';
+import { fitView, toScreen, zoomAt, visibleBodies, pickBody, orbitPath, focusView, glideView, mapSwitch } from '../ui/map.js';
 
 const W = 1600, H = 900;
 const bodies = createSim(481).world.bodies;
@@ -76,4 +76,33 @@ test('a closed system list stays closed after the map', () => {
   const t = parts(false);
   t.toggle(); t.toggle();
   assert.deepEqual(t.state(), { open: false, list: false });
+});
+
+test('clicking a planet or its moon gives a close-up with every moon showing, clear of the console', () => {
+  for (const [w, h] of [[W, H], [800, 600]]) {
+    for (const b of bodies.filter((x) => x.kind !== 'star')) {
+      const v = focusView(bodies, b.id, w, h);
+      const root = b.kind === 'moon' ? bodies[b.parent] : b;
+      for (const o of [root, ...bodies.filter((m) => m.kind === 'moon' && m.parent === root.id)]) {
+        assert.ok(visibleBodies(bodies, v).includes(o), `${o.name} hidden`);
+        const [x, y] = toScreen(v, w, h, o.x, o.z);
+        assert.ok(x > 0 && x < w - VIEW.MAP_PANEL_PX && y > 0 && y < h, `${o.name} at ${x}, ${y} of ${w}x${h}`);
+      }
+    }
+  }
+  assert.deepEqual(focusView(bodies, 0, W, H), fitView(bodies, W, H), 'the star shows the whole system');
+});
+
+test('the glide starts and ends where it should, and the body stays on screen all the way, in and out', () => {
+  const far = bodies.filter((b) => b.kind === 'planet').pop();
+  const whole = fitView(bodies, W, H), close = focusView(bodies, far.id, W, H);
+  for (const [from, to] of [[whole, close], [close, whole]]) {
+    const start = glideView(from, to, far, 0, W, H);   // same as 'from' to well under a pixel
+    assert.ok(Math.hypot(start.cx - from.cx, start.cz - from.cz) * from.scale < 1e-3 && Math.abs(start.scale / from.scale - 1) < 1e-9);
+    assert.equal(glideView(from, to, far, 1, W, H), to);
+    for (let e = 0; e <= 1; e += 0.02) {
+      const [x, y] = toScreen(glideView(from, to, far, e, W, H), W, H, far.x, far.z);
+      assert.ok(x >= 0 && x <= W && y >= 0 && y <= H, `off screen at ${e.toFixed(2)}: ${x}, ${y}`);
+    }
+  }
 });
