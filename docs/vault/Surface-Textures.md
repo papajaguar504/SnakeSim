@@ -21,3 +21,6 @@ Built 2026-12-13: the temperate type only (the home planet). Other types are sti
 
 ## Measured (2026-12-13, 1278 x 1270 window, one machine)
 Low orbit looking straight down: about 34 frames a second. Medium orbit: about 51. Before the planet fills the view: about 58.
+
+## Tried and dropped (2026-12-13): draw the large features once, reuse them
+Coarse layers baked at start-up into two cube maps (1024 per face, about 100 MB), only fine layers live. The picture matched from orbit, but low orbit showed square blocks about the size of one stored point (cause not found) and the gain was not clear: about 26 to 31 frames a second looking down, 30 to 36 at the start view, with readings swinging by about 9. The code was not committed; it is in the local `git stash` on the owner's machine.
