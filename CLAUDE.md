@@ -32,5 +32,12 @@ Run `git config core.hooksPath .githooks`. It turns on the pre-commit guard that
 - At the end of each roadmap phase: run `/security-review`, and re-read `docs/vault/Science-Audit.md` against the code.
 - After a push: confirm the `tests` workflow on GitHub passed.
 
+## Keeping token use low
+- Start a new session for each feature. The plan and state live in `docs/vault/`, not in the chat.
+- Tests: `node --test --test-reporter=dot`. Run a single failing file alone to see its errors.
+- Find the place with Code-Notes and search, then read only that part. Never read or search `space/vendor/`.
+- Code review at `low`; use `medium` only when flight, orbit or generator logic in `core/` changed.
+- Browser checks: one batched check per feature, half-size screenshots.
+
 ## Working style
 The owner is a QA engineer: technical, but overwhelmed by long instruction lists. Give one small step at a time. He uses Windows (Command Prompt, not PowerShell). Be direct, no padding, disagree plainly when something is a bad idea.
