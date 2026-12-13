@@ -17,6 +17,8 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | 22 | Star colours and lighting | Star colours follow Harre & Heller 2021 (fixed 2026-12-13), and tint the starlight. Still a departure: all stars light planets equally strongly. |
 | 23 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 
+**Approved 2026-12-13 (Commander): the nebula sky** (Sky.md). Real nebula colours, far brighter than the eye would see and placed for looks; no Milky Way.
+
 **Approved 2026-12-12 (Commander): faster-than-light travel.** It is a game, so the ship needs a "warp" concept to cover distances in game time. Scientific basis: the Alcubierre warp metric (1994), a solution in general relativity that needs exotic negative energy and has never been shown to be possible (from Claude's general knowledge; paper: https://arxiv.org/abs/gr-qc/0009013). First version built 2026-12-12. Warp cannot be stopped from inside (Commander, 2026-12-12), in line with the horizon problem: an observer in the ship cannot create or control a warp bubble on demand (Alcubierre and Lobo, "Warp drive basics", https://arxiv.org/abs/2103.05610). Departures: our ship still starts the bubble itself, and a later technology will let it drop out. Two further game choices in it: planets and stars stay clearly visible from inside the bubble (only the screen edges distort), and the ship passes through anything in the way.
 
 ## C. Smaller simplifications
@@ -42,7 +44,7 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
 | D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |
 | D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Fixed 2026-12-13: only ice moons close to a giant are cracked |
-| D11 | No eclipses or shadows; no Milky Way | Fixed 2026-12-13 (Sky.md, Surface-Textures.md) |
+| D11 | No eclipses or shadows; no Milky Way | Eclipses fixed 2026-12-13. Milky Way built, then removed: the Commander chose a nebula sky (Sky.md) |
 | D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Double stars later; the rest stage 3 |
 | D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |
 | D14 | Desert worlds' look has no checked source | Open, stage 5 |

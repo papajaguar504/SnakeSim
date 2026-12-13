@@ -2,7 +2,6 @@
 Updated: 2026-12-13
 
 ## Now (next up, in order)
-- [M] Nebula sky for each system: red, blue and dark-dust clouds from the system's seed, brighter than life (a departure from the science rule, approved by the Commander 2026-12-13). Three samples shown; waiting for the pick (source: Commander)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
@@ -64,6 +63,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] Subtle nebula sky in place of the Milky Way, 2026-12-13; faction colours come with factions (source: Commander)
 - [S] "Orbit tilt" line in Details for planets, moons and the asteroid, naming what it is measured from, 2026-12-13 (source: Commander)
 - [S] Orbit tilts from research, ranges approved by the Commander, 2026-12-13: Orbit-Tilts.md. Same planets per seed; only the angles changed (source: Commander)
 - [S] Utopia world painted, 2026-12-13: checked in a sample render only, as the home system has none (source: Commander)

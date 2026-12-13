@@ -8,7 +8,7 @@ import { orbitPlane } from '../core/world.js';
 import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
-import { milkyWayTexture } from './galaxy.js';
+import { nebulaSky } from './nebula.js';
 import { isOldIce, shadowCasters } from '../core/science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -27,7 +27,7 @@ export function createView(sim, parent) {
 
   scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x202030, 0.25));   // faint ambient so night sides are not pure black
 
-  scene.background = milkyWayTexture(sim.seed);   // infinitely far: it turns with the camera and never moves
+  scene.background = nebulaSky(renderer, sim.seed);   // infinitely far: it turns with the camera and never moves
 
   // Stars: a distant shell that follows the camera, so they never parallax
   const skyRand = rng(deriveSeed(sim.seed, 'sky'));
