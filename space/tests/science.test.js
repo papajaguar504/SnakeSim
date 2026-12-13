@@ -58,6 +58,11 @@ test('only ice moons close to a giant are cracked; other ice worlds are old and 
   assert.ok(VIEW.SURFACE.kinds.ice.old.paint);
 });
 
+test('star colours run from orange to blue-white with temperature', () => {
+  const bluer = ['M', 'K', 'G', 'F', 'A'].map((t) => (STARS[t].color & 0xff) / (STARS[t].color >> 16));
+  bluer.slice(1).forEach((v, i) => assert.ok(v > bluer[i], 'MKGFA'[i + 1]));
+});
+
 test('distances read in AU when large and in km when small', () => {
   assert.equal(fmtDistance(2500000, 2500000), '1.00 AU');
   assert.equal(fmtDistance(6420, 2500000), '384,173 km');

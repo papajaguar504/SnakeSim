@@ -1,16 +1,18 @@
 // Real physics and real star figures. Pure: no drawing, no DOM.
 // Star values: Mamajek's main-sequence table, version 2022.04.16 (mass, radius and luminosity, Sun = 1).
 // https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
+// color: how the star looks, from Harre & Heller 2021, "Digital color codes of stars", Table 5 (https://arxiv.org/abs/2101.06254),
+// at the row nearest the star's temperature: 3400, 5100, 5800, 6500 and (A5V, not listed) 8000 K.
 // weight: share of M to A dwarfs near the Sun, from https://www.pas.rochester.edu/~emamajek/memo_star_dens.html
 import { TYPES } from './planets.js';
 import { GIANTS } from './spin.js';
 
 export const STARS = Object.freeze({
-  M: { spectral: 'M3V', label: 'red dwarf',         mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xff8a5c },
-  K: { spectral: 'K2V', label: 'orange dwarf',      mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffb36b },
-  G: { spectral: 'G2V', label: 'yellow dwarf',      mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xfff0a8 },
-  F: { spectral: 'F5V', label: 'yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xfff8e0 },
-  A: { spectral: 'A5V', label: 'white star',        mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0xcfe0ff },
+  M: { spectral: 'M3V', label: 'red dwarf',         mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xffa250 },
+  K: { spectral: 'K2V', label: 'orange dwarf',      mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffd6b0 },
+  G: { spectral: 'G2V', label: 'yellow dwarf',      mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xffede6 },
+  F: { spectral: 'F5V', label: 'yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xdddeff },
+  A: { spectral: 'A5V', label: 'white star',        mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0x9ab0ff },
 });
 
 // Standard constants.
