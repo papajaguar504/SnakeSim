@@ -49,7 +49,7 @@ export function milkyWay(seed, g) {
 const ecliptic = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), -Math.sin(lat * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD)];
 const CENTRE = ecliptic(266.84, -5.54), NORTH = ecliptic(180.02, 29.81);
 const ALONG = [   // longitude 90 degrees: north x centre, in the sky's handedness
-  CENTRE[1] * NORTH[2] - CENTRE[2] * NORTH[1], CENTRE[2] * NORTH[0] - CENTRE[0] * NORTH[2], CENTRE[0] * NORTH[1] - CENTRE[1] * NORTH[0],
+  NORTH[1] * CENTRE[2] - NORTH[2] * CENTRE[1], NORTH[2] * CENTRE[0] - NORTH[0] * CENTRE[2], NORTH[0] * CENTRE[1] - NORTH[1] * CENTRE[0],
 ];
 const dot = (a, x, y, z) => a[0] * x + a[1] * y + a[2] * z;
 export function galacticOf(x, y, z) {

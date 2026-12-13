@@ -19,4 +19,7 @@ test('the band is tipped about 60 degrees to the plane of the planets', () => {
   assert.ok(Math.abs(90 - pole.b / RAD - 60.2) < 0.5);
   const centre = galacticOf(Math.cos(5.54 * RAD) * Math.cos(266.84 * RAD), Math.sin(5.54 * RAD), Math.cos(5.54 * RAD) * Math.sin(266.84 * RAD));
   assert.ok(Math.abs(centre.l) < 0.01 && Math.abs(centre.b) < 0.01);
+  // Longitude 90 is in Cygnus: right ascension 318, declination +48, which is ecliptic longitude 346, latitude +60
+  const cygnus = galacticOf(Math.cos(59.6 * RAD) * Math.cos(346 * RAD), -Math.sin(59.6 * RAD), Math.cos(59.6 * RAD) * Math.sin(346 * RAD));
+  assert.ok(Math.abs(cygnus.l / RAD - 90) < 2 && Math.abs(cygnus.b / RAD) < 2, `${cygnus.l / RAD} ${cygnus.b / RAD}`);
 });
