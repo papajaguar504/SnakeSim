@@ -585,3 +585,11 @@ test('Align to needs a target, and manual input breaks it off', () => {
   step(sim, { ...emptyInput(), thrust: 1 });
   assert.equal(sim.autopilot, null);
 });
+
+test('speed is shown in km/s', async () => {
+  const { fmtSpeed } = await import('../core/science.js');
+  assert.equal(fmtSpeed(C.MAX_SPEED, C.UNITS_PER_AU), '200 km/s');
+  assert.equal(fmtSpeed(C.CRUISE_SPEED, C.UNITS_PER_AU), '29,920 km/s');
+  assert.equal(fmtSpeed(0.1, C.UNITS_PER_AU), '6.0 km/s');
+  assert.equal(fmtSpeed(0, C.UNITS_PER_AU), '0 km/s');
+});

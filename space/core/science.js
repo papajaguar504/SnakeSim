@@ -80,6 +80,12 @@ export function fmtDistance(units, unitsPerAu) {
   return au >= 0.01 ? `${au.toFixed(2)} AU` : `${whole(units * AU_KM / unitsPerAu)} km`;
 }
 
+// A speed for the screen, in km/s (one decimal below 10, so slow drifting still shows).
+export function fmtSpeed(unitsPerSecond, unitsPerAu) {
+  const kms = unitsPerSecond * AU_KM / unitsPerAu;
+  return `${kms > 0.05 && kms < 9.95 ? kms.toFixed(1) : whole(kms)} km/s`;
+}
+
 // The rows of the Details window for a body: [label, value] pairs.
 export function bodyDetails(body, world, cfg) {
   const star = STARS[world.system.star.type], z = zones(star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;

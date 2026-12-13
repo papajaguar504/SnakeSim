@@ -1,6 +1,6 @@
 // Text readout. Reads the simulation, never changes it.
 import { speedOf, distFromCenter, targetInfo } from '../core/sim.js';
-import { fmtDistance } from '../core/science.js';
+import { fmtDistance, fmtSpeed } from '../core/science.js';
 
 export function createHud(el) {
   return {
@@ -16,7 +16,7 @@ export function createHud(el) {
       const apName = sim.autopilot ? sim.world.bodies.find((b) => b.id === sim.autopilot.target).name : '';   // the selection can differ from this
       const star = sim.world.system.star, ti = targetInfo(sim), U = sim.cfg.UNITS_PER_AU, far = (v) => fmtDistance(v, U);
       el.innerHTML =
-        `Speed ${speedOf(sim).toFixed(1)}${input.cruise ? '  CRUISE' : ''}<br>` +
+        `Speed ${fmtSpeed(speedOf(sim), U)}${input.cruise ? '  CRUISE' : ''}<br>` +
         `Star: ${star.type}-type, ${sim.world.system.planets.length} planets, ${far(dist)} away<br>` +
         `Nearest: ${nearName} ${far(near)}<br>` +
         `Time x${sim.clock.scale}<br>` +
