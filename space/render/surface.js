@@ -74,7 +74,7 @@ vec3 surfaceColor(vec3 dir, float pixel, float facing) {
   float patches = surfaceLayers(dir, 24.0, 10, uDetailGain, pixel, uSeed + 71u).x;
   float wet = surfaceLayers(dir, 3.1, 5, 0.65, pixel, uSeed + 137u).x + patches * 0.25;
 
-  // Climate by latitude (the poles lie on the orbit's axis): wet tropics, dry belt near 30 degrees, forests, tundra, ice
+  // Climate by latitude (the poles lie on the spin axis): wet tropics, dry belt near 30 degrees, forests, tundra, ice
   float lat = degrees(asin(clamp(abs(dir.y), 0.0, 1.0))) + wet * 14.0 + patches * 5.0;
   float dry = smoothstep(10.0, 22.0, lat) * (1.0 - smoothstep(32.0, 45.0, lat));
   vec3 ground = mix(uGrass, uForest, smoothstep(-0.05, 0.05, wet + patches * 0.7));

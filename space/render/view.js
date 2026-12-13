@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
+import { spinAngle } from '../core/spin.js';
 import { fmtDistance, AU_KM } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
@@ -61,7 +62,8 @@ export function createView(sim, parent) {
   scene.add(new THREE.PointLight(star.color, 2.6, 0, 0));   // decay 0: far planets are lit as well as near ones (a game choice)
 
   // Planets, moons and the asteroid: drawn from the world data, plus a faint line for each orbit
-  const meshes = new Map(), moonLines = [];
+  const meshes = new Map(), moonLines = [], leans = new Map();   // leans: each body's axis tilt
+  const UP = new THREE.Vector3(0, 1, 0), turn = new THREE.Quaternion();
   const objects = new Map([[bodies[0], starMesh]]);   // every selectable body and the object that draws it
   const orbitLine = (def, points, color, opacity) => {
     const pts = [], tmp = { x: 0, y: 0, z: 0 };
@@ -76,6 +78,7 @@ export function createView(sim, parent) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed) : new THREE.MeshLambertMaterial({ color: b.color }));
     scene.add(m);
     meshes.set(b, m);
+    leans.set(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(b.spin.node), 0, Math.sin(b.spin.node)), b.spin.tilt));
     objects.set(b, m);
     if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
     if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
@@ -180,6 +183,8 @@ export function createView(sim, parent) {
     render(sim, alpha, dt, look) {
       const s = sim.ship, p = sim.prev;
       for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
+      // Turn each body on its tilted axis; minus, because the orbits run that way round
+      for (const [b, m] of meshes) m.quaternion.copy(leans.get(b)).multiply(turn.setFromAxisAngle(UP, -spinAngle(b.spin, sim.worldT)));
       for (const [line, parent] of moonLines) line.position.copy(meshes.get(parent).position);
       const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;
       const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;

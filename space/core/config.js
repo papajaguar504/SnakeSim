@@ -5,6 +5,10 @@ export const CONFIG = Object.freeze({
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
   UNITS_PER_AU: 2500000,   // scale B (Commander, 2026-12-12): true proportions; one unit is about 60 km
+  SPIN_LOCK_AU: 0.45,      // planets closer than this (times the cube root of the star's mass) keep one face to the star
+  ROCKY_DAY_HOURS: Object.freeze([10, 40]),   // day lengths of unlocked rocky worlds (Earth 23.9, Mars 24.6)
+  GIANT_DAY_HOURS: Object.freeze([10, 17]),   // and of giants (Jupiter 9.9 to Uranus 17.2)
+  GIANT_TILT_MAX: 30,      // degrees (Jupiter 3, Saturn 27, Neptune 28)
   THRUST: 4.45,            // forward acceleration, units/s^2 (scaled with MAX_SPEED so acceleration time is unchanged)
   REVERSE: 0.5,            // reverse thrust as a share of forward thrust
   STRAFE: 0.8,             // sideways thrust as a share of forward thrust

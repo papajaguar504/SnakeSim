@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 127 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 130 tests.
 
 ## Layout
 | Path | Role |
@@ -14,6 +14,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/config.js` | Every tuning number. `CONFIG` for the sim, `VIEW` for drawing and input. Frozen. |
 | `core/rng.js` | Seeded random numbers: `rng(seed)`, `deriveSeed(master, label)` (one separate stream per subsystem), `randInSphere`. |
 | `core/system.js` | Star system generator (`GENERATOR_VERSION` 2, frozen by a golden test): star, planets, moons, asteroid belt. Plus orbit maths: `orbitPosition`, `planetAt`. |
+| `core/spin.js` | Day length, tilt and tidal locking per body; see Spin-and-Tilt.md. |
 | `core/planets.js` | Planet types, their resources, and how likely each is by star. |
 | `core/world.js` | The bodies in the loaded system (star, planets, moons, asteroid; a body's id is its place in the list), positions on rails from world time, and the home planet. |
 | `core/autopilot.js` | Fly-to, orbit, warp and align: pure maths. Warp is timed by distance, not speed-capped; Fly to never warps; Orbit warps first beyond `AUTO_WARP_MIN`. `sim.js` decides when they run and cancels them. |

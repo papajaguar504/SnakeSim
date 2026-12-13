@@ -15,7 +15,7 @@ Built 2026-12-13: the temperate type only (the home planet). Other types are sti
 
 ## Simplified or chosen by eye
 - Colours, cloud shapes, the storm and equator cloud belts, snow and ice limits, ocean streaks.
-- No axial tilt, seasons or rotation. Clouds lie flat on the surface and do not move.
+- No seasons. Clouds lie flat on the surface and turn with it, with no weather movement.
 - No relief shading (tried, it drew a grid). The blue air is painted on the disc; there is no glow beyond the edge.
 - Fine layers read a 128^3 block of random numbers (2 MB) to keep the frame rate up.
 

@@ -20,7 +20,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 **Approved 2026-12-12 (Commander): faster-than-light travel.** It is a game, so the ship needs a "warp" concept to cover distances in game time. Scientific basis: the Alcubierre warp metric (1994), a solution in general relativity that needs exotic negative energy and has never been shown to be possible (from Claude's general knowledge; paper: https://arxiv.org/abs/gr-qc/0009013). First version built 2026-12-12. Warp cannot be stopped from inside (Commander, 2026-12-12), in line with the horizon problem: an observer in the ship cannot create or control a warp bubble on demand (Alcubierre and Lobo, "Warp drive basics", https://arxiv.org/abs/2103.05610). Departures: our ship still starts the bubble itself, and a later technology will let it drop out. Two further game choices in it: planets and stars stay clearly visible from inside the bubble (only the screen edges distort), and the ship passes through anything in the way.
 
 ## C. Smaller simplifications
-- Orbits are perfect circles with small tilts. Planets do not spin or tilt.
+- Orbits are perfect circles with small tilts. Planets spin and tilt (Spin-and-Tilt.md), but have no seasons or equatorial bulge.
 - Temperature assumes one reflectiveness for every world and no atmosphere.
 - Planet counts, spacing, the odds of gas giants and of each living world, and moon counts are game choices that follow the real trends.
 - Rocky mass uses radius^3.7 (Zeng et al. 2016, from Claude's general knowledge).

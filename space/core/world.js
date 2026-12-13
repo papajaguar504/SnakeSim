@@ -1,5 +1,6 @@
 // What exists in the current star system, as plain data. The renderer draws it; nothing here knows about three.js.
 import { generateSystem, planetAt } from './system.js';
+import { spinOf } from './spin.js';
 
 export function createWorld(seed, cfg) {
   const system = generateSystem(seed, cfg);
@@ -10,6 +11,7 @@ export function createWorld(seed, cfg) {
   for (const p of system.planets) add('planet', p, 0);
   for (let i = 0; i < system.planets.length; i++) for (const m of system.planets[i].moons) add('moon', m, i + 1);
   if (system.asteroid) add('asteroid', system.asteroid, 0);
+  for (const o of bodies) if (o.def) o.spin = spinOf(seed, o.id, o.kind, o.def, system.star.mass, cfg);
 
   // Where a new game starts: a living world if there is one, else a planet with moons, else the first planet.
   const planets = bodies.filter((b) => b.kind === 'planet');
