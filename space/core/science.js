@@ -109,7 +109,9 @@ export function bodyDetails(body, world, cfg) {
   const k = equilibriumTemp(starAu, star.lum);
   const rows = [
     ['Type', body.kind === 'moon' ? `Moon (${TYPES[body.type].label.toLowerCase()})` : TYPES[body.type].label],
-    ['Radius', `${whole(body.radius * kmPerUnit)} km (${num(d.radiusE)} x Earth)`],
+    ['Radius', body.flat >= cfg.FLATTEN_SHOWN
+      ? `${whole(body.radius * kmPerUnit)} km at the equator, ${whole(body.radius * (1 - body.flat) * kmPerUnit)} km at the poles (${num(d.radiusE)} x Earth)`
+      : `${whole(body.radius * kmPerUnit)} km (${num(d.radiusE)} x Earth)`],
     ['Mass', `${d.massE < 0.01 ? d.massE.toExponential(1) : num(d.massE)} x Earth`],
     ['Surface gravity', `${num(d.massE / d.radiusE ** 2)} g`],
     body.kind === 'moon'

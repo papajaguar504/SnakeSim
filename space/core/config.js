@@ -9,6 +9,9 @@ export const CONFIG = Object.freeze({
   ROCKY_DAY_HOURS: Object.freeze([10, 40]),   // day lengths of unlocked rocky worlds (Earth 23.9, Mars 24.6)
   GIANT_DAY_HOURS: Object.freeze([10, 17]),   // and of giants (Jupiter 9.9 to Uranus 17.2)
   GIANT_TILT_MAX: 30,      // degrees (Jupiter 3, Saturn 27, Neptune 28)
+  FLATTEN_PER_Q: 0.74,     // giants: flattening is about this times spin-to-gravity at mean radius (Jupiter 0.78, Saturn 0.70, Uranus 0.79, Neptune 0.67)
+  FLATTEN_MAX: 0.1,        // no giant is squashed more than this (about Saturn's 0.098, the most in the Solar System)
+  FLATTEN_SHOWN: 0.005,    // Details gives separate equator and pole radii from this flattening up
   THRUST: 4.45,            // forward acceleration, units/s^2 (scaled with MAX_SPEED so acceleration time is unchanged)
   REVERSE: 0.5,            // reverse thrust as a share of forward thrust
   STRAFE: 0.8,             // sideways thrust as a share of forward thrust

@@ -8,7 +8,7 @@ The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the 
 ## Science gaps (tag: SCIENCE-GAP)
 Places that still fall short of the science rule. Details in Science-Audit.md.
 - [SCIENCE-GAP] Departures to approve or fix: flight model, no gravity on the ship, faster orbiting, lighting, star colours (Science-Audit.md, section B)
-- [SCIENCE-GAP] Simplifications: circular orbits, no seasons or equatorial bulge, one atmosphere-free temperature, planet counts and type weights are game choices (Science-Audit.md, section C)
+- [SCIENCE-GAP] Simplifications: circular orbits, no seasons, one atmosphere-free temperature, planet counts and type weights are game choices (Science-Audit.md, section C)
 
 ## Next
 - [M] Locked-in travel (normal or cruise speed), heading lock and waypoints, per Waypoints-Spec.md; manual cruise stays (source: Commander, 2026-12-12)
@@ -52,6 +52,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Gas and ice giants flattened by their spin, 2026-12-13 (source: Commander)
 - [S] Spin and axial tilt, tidal locking, shown in Details, 2026-12-13. Gravity on the ship and 3D mountains deferred (source: Commander)
 - [M] Painted surface for the temperate home planet, 2026-12-13. Next: the Commander judges the look and frame rate, then the other planet types (source: Commander)
 - [M] System map, first version: M or the Map button, true scale with zoom, console panel with Details and orders, 2026-12-13. Next: the Commander tries it and says what to change (source: Commander)

@@ -76,6 +76,7 @@ export function createView(sim, parent) {
   for (const b of bodies) {
     if (!b.def) continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed) : new THREE.MeshLambertMaterial({ color: b.color }));
+    m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
     scene.add(m);
     meshes.set(b, m);
     leans.set(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(b.spin.node), 0, Math.sin(b.spin.node)), b.spin.tilt));

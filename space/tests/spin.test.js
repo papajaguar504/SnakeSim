@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim } from '../core/sim.js';
 import { CONFIG as C } from '../core/config.js';
-import { spinAngle, GIANTS } from '../core/spin.js';
+import { spinAngle, flattening, GIANTS } from '../core/spin.js';
 import { orbitPosition } from '../core/system.js';
 import { bodyDetails } from '../core/science.js';
 
@@ -47,4 +47,20 @@ test('one day turns a body exactly once, and Details states day length and tilt'
   const rows = new Map(bodyDetails(home, w, C));
   assert.match(rows.get('Day length'), /hours|locked/);
   assert.match(rows.get('Axial tilt'), /degrees/);
+});
+
+test('giants are squashed by their spin, rocky worlds are not, and nothing is drawn outside its radius', () => {
+  // Jupiter's own numbers: 9.9 h day, 318 Earth masses, 11.0 Earth radii. Measured flattening 0.065.
+  const jupiter = flattening({ type: 'gas', radiusE: 10.97, massE: 317.8 }, { period: 9.93 * 3600 }, C);
+  assert.ok(Math.abs(jupiter - 0.065) < 0.006, `Jupiter ${jupiter}`);
+  let giants = 0;
+  for (const w of worlds()) {
+    for (const b of w.bodies.filter((x) => x.def)) {
+      if (!GIANTS.includes(b.type)) { assert.equal(b.flat, 0); assert.equal(b.radius, b.def.radius); continue; }
+      giants++;
+      assert.ok(b.flat >= 0 && b.flat <= C.FLATTEN_MAX);
+      assert.ok(Math.abs(b.radius ** 3 * (1 - b.flat) - b.def.radius ** 3) < 1e-6 * b.def.radius ** 3, 'equator radius, same volume');
+    }
+  }
+  assert.ok(giants > 0);
 });
