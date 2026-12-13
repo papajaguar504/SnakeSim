@@ -14,7 +14,7 @@ const sim = createSim(SEED);
 newGame(sim);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
-const hud = createHud(document.getElementById('hud'));
+const hud = createHud(document.getElementById('hud'), document.getElementById('warpmsg'));
 const details = createDetails(document.body);
 const menu = createMenu(document.body, (action, id, ring) => {
   if (action === 'cancel') { cancelAutopilot(sim); return; }

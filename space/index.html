@@ -33,12 +33,18 @@
   #pad { position: absolute; right: 10px; bottom: 10px; display: grid; grid-template-columns: 64px 64px 64px; gap: 8px; }
   #pad button { height: 64px; font: 22px monospace; background: #0a2a2a; color: #9fe; border: 1px solid #3aa; border-radius: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #pad button.on { background: #1b6a6a; }
+  #warpmsg { position: absolute; left: 0; right: 0; top: 22%; text-align: center; pointer-events: none; opacity: 0;
+    font: italic bold 34px 'Consolas', monospace; letter-spacing: .35em; text-transform: uppercase; color: #ff3b30;
+    text-shadow: 0 0 6px #ff1a00, 0 0 18px #ff1a00, 0 0 36px #a00; }
+  #warpmsg.show { animation: warpmsg 2.5s ease-out; }
+  @keyframes warpmsg { 0% { opacity: 0; letter-spacing: .9em; } 8% { opacity: 1; } 12% { opacity: .3; } 16% { opacity: 1; letter-spacing: .35em; } 75% { opacity: 1; } 100% { opacity: 0; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
 <div id="warpfx"></div>
 <div id="hud"></div>
+<div id="warpmsg" role="status"></div>
 <button id="listbutton">System list (L)</button>
 <div id="reticle"></div>
 <div id="bracket"><span></span></div>

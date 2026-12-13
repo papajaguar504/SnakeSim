@@ -1,7 +1,7 @@
 // The on-screen readout, run against the real simulation with a stand-in for the page element.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSim, resetShip, setTarget, engageAutopilot, emptyInput } from '../core/sim.js';
+import { createSim, resetShip, newGame, setTarget, engageAutopilot, engageWarp, step, emptyInput } from '../core/sim.js';
 import { createHud } from '../ui/hud.js';
 import { bodyVelocity } from '../core/world.js';
 
@@ -11,7 +11,7 @@ function readout(sim, input = emptyInput()) {
   return el.innerHTML;
 }
 
-test('the readout shows speed relative to the body the ship moves with, named, and against the star', () => {
+test('the readout shows speed relative to the body the ship moves with, named, on one line', () => {
   const sim = createSim(481), home = sim.world.bodies[sim.world.home];
   const match = (extra) => {   // move with the home planet, plus `extra` units/s of our own
     const v = bodyVelocity(sim.world.bodies, home, sim.worldT);
@@ -21,11 +21,11 @@ test('the readout shows speed relative to the body the ship moves with, named, a
   assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), readout(sim));
   match(sim.cfg.MAX_SPEED);
   assert.ok(readout(sim).startsWith(`Speed 200 km/s (${home.name})<br>`), readout(sim));
-  assert.match(readout(sim), /<br>Against the star: [\d,.]+ km\/s<br>/);
+  assert.equal(readout(sim).match(/km\/s/g).length, 1, 'there is only one speed line');
   assert.ok(readout(sim, { ...emptyInput(), cruise: true }).includes('CRUISE'));
   assert.ok(!readout(sim).includes('Time x'), 'there is no time speed-up to show');
   resetShip(sim, { x: 0, y: 0, z: 0 });
-  assert.ok(readout(sim).startsWith('Speed 0 km/s (star)<br>Star:'), 'in open space there is one speed');
+  assert.ok(readout(sim).startsWith('Speed 0 km/s (star)<br>Star:'), 'in open space it is measured against the star');
 });
 
 test('the readout names the target and what the autopilot is doing', () => {
@@ -36,4 +36,38 @@ test('the readout names the target and what the autopilot is doing', () => {
   const text = readout(sim);
   assert.ok(text.includes(`Target: ${home.name}`), text);
   assert.ok(text.includes(`AUTOPILOT: flying to ${home.name}`), text);
+});
+
+test('a message says when the ship enters and leaves warp, and Home does not count as leaving', () => {
+  const sim = createSim(481), banner = { textContent: '', className: '' };
+  const hud = createHud({ innerHTML: '' }, banner);
+  const run = (until) => {
+    for (let i = 0; i < 60 * 300 && sim.warping !== until; i++) step(sim, emptyInput());
+    assert.equal(sim.warping, until);
+    hud.update(sim, emptyInput());
+  };
+  setTarget(sim, sim.world.bodies.filter((b) => b.kind === 'planet').at(-1).id);
+  engageWarp(sim);
+  hud.update(sim, emptyInput());
+  assert.equal(banner.textContent, '', 'lining up and charging are not yet warp');
+  run(true);
+  assert.equal(banner.textContent, 'Entering warp...');
+  run(false);
+  assert.equal(banner.textContent, 'Leaving warp...');
+  assert.equal(banner.className, 'show');
+  setTarget(sim, sim.world.home);
+  engageWarp(sim);
+  run(true);
+  banner.textContent = '';
+  for (let i = 0; i < 60 * 300 && sim.warping; i++) step(sim, emptyInput());
+  step(sim, { ...emptyInput(), thrust: 1 });   // a key held at the drop-out, before the next frame is drawn
+  assert.equal(sim.autopilot, null);
+  hud.update(sim, emptyInput());
+  assert.equal(banner.textContent, 'Leaving warp...');
+  setTarget(sim, sim.world.bodies.filter((b) => b.kind === 'planet').at(-1).id);
+  engageWarp(sim);
+  run(true);
+  newGame(sim);
+  hud.update(sim, emptyInput());
+  assert.equal(banner.className, '');
 });

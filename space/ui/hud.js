@@ -1,10 +1,24 @@
 // Text readout. Reads the simulation, never changes it.
-import { speedOf, starSpeed, currentFrame, distFromCenter, targetInfo } from '../core/sim.js';
+import { speedOf, currentFrame, distFromCenter, targetInfo } from '../core/sim.js';
 import { fmtDistance, fmtSpeed } from '../core/science.js';
 
-export function createHud(el) {
+export function createHud(el, banner) {
+  let jump = null;   // the autopilot order being flown in warp, while it is
+  const flash = (text) => {
+    banner.textContent = text;
+    banner.className = '';
+    void banner.offsetWidth;   // restarts the fade if a message is still showing
+    banner.className = 'show';
+  };
   return {
     update(sim, input) {
+      const now = sim.warping ? sim.autopilot : null;
+      if (now !== jump) {
+        if (now) flash('Entering warp...');
+        else if (sim.autopilot === jump || !sim.autopilot) flash('Leaving warp...');   // the order carries on, or a held key just cancelled it
+        else banner.className = '';   // Home started over
+        jump = now;
+      }
       const s = sim.ship, R = sim.cfg.R, dist = distFromCenter(sim);
       let near = Infinity;
       let nearBody = null;
@@ -18,7 +32,6 @@ export function createHud(el) {
       const star = sim.world.system.star, ti = targetInfo(sim), U = sim.cfg.UNITS_PER_AU, far = (v) => fmtDistance(v, U);
       el.innerHTML =
         `Speed ${fmtSpeed(speedOf(sim), U)} (${frame ? frame.name : 'star'})${input.cruise ? '  CRUISE' : ''}<br>` +
-        (frame ? `Against the star: ${fmtSpeed(starSpeed(sim), U)}<br>` : '') +
         `Star: ${star.type}-type, ${sim.world.system.planets.length} planets, ${far(dist)} away<br>` +
         `Nearest: ${nearBody.name} ${far(near)}<br>` +
         (sim.autopilot && sim.autopilot.mode === 'warp' ? `WARP: ${{ align: 'lining up on', charge: 'charging for', travel: 'travelling to' }[sim.autopilot.phase]} ${apName}${sim.autopilot.then === 'orbit' ? `, then ${sim.autopilot.ring} orbit` : ''}${sim.warping ? '' : ' (move or press X to cancel)'}<br>` : '') +
