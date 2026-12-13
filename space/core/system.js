@@ -6,7 +6,7 @@ import { rng, deriveSeed } from './rng.js';
 import { STARS, zones, equilibriumTemp, gm, SUN_RADIUS_AU, EARTH_RADIUS_AU, EARTH_PER_SUN, YEAR_S } from './science.js';
 import { TYPES, BY_STAR } from './planets.js';
 
-export const GENERATOR_VERSION = 2;
+export const GENERATOR_VERSION = 2;   // orbit tilts changed in place 2026-12-13, before any saves existed
 
 const LETTERS = 'abcdefgh';
 const TAU = Math.PI * 2;
@@ -42,6 +42,16 @@ function sizeAndMass(rand, type) {
   const radiusE = between(...ranges[type]);
   const massE = type === 'ocean' ? 0.7 * radiusE ** 3 : type === 'ice' ? 0.45 * radiusE ** 3 : radiusE ** 3.7;
   return { radiusE, massE };
+}
+
+// roll: 0 to 1. A calm orbit's tilt follows a Rayleigh curve (most near the usual value, none past the upper end).
+function orbitTilt(roll, p, { disturbed, few, z }, cfg) {
+  const RAD = Math.PI / 180;
+  if (disturbed) { const [lo, hi] = cfg.TILT_DISTURBED; return (lo + roll * (hi - lo)) * RAD; }
+  const distantGiant = p.type === 'gas' && p.au >= z.snow;
+  const [usual, max] = few || distantGiant ? cfg.TILT_LOOSE : cfg.TILT_CROWDED;
+  const reach = 1 - Math.exp(-(max * max) / (2 * usual * usual));
+  return usual * Math.sqrt(-2 * Math.log(1 - roll * reach)) * RAD;
 }
 
 // Moons, kept only inside about half the planet's Hill sphere, where an orbit stays stable (Domingos et al. 2006).
@@ -95,7 +105,7 @@ export function generateSystem(seed, cfg) {
     const p = {
       id: planets.length + 1, kind: 'planet', type: planetType, name: `Planet ${planets.length + 1}`,
       au, a: au * U, radiusE, massE, radius: radiusE * EARTH_RADIUS_AU * U, color: TYPES[planetType].color,
-      period: YEAR_S * Math.sqrt(au ** 3 / star.mass), phase: rand() * TAU, incl: (rand() - 0.5) * 0.06, node: rand() * TAU,
+      period: YEAR_S * Math.sqrt(au ** 3 / star.mass), phase: rand() * TAU, incl: rand(), node: rand() * TAU,   // incl: see below
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
@@ -121,6 +131,11 @@ export function generateSystem(seed, cfg) {
     else au = z.snow;   // inner system is full: jump out to where the giants form
   }
 
+  // How far each orbit is tipped out of the system's plane (docs/vault/Orbit-Tilts.md). Which case a planet is in is only
+  // known once all are placed, so the number drawn for it above is turned into an angle here.
+  const disturbed = rng(deriveSeed(seed, 'tilts'))() < cfg.TILT_DISTURBED_SHARE;
+  for (const p of planets) p.incl = orbitTilt(p.incl, p, { disturbed, few: planets.length <= cfg.TILT_FEW_PLANETS, z }, cfg);
+
   let asteroid = null;
   if (belt) {   // the largest body in the belt, about the size of Ceres (470 km)
     const radiusE = 0.074;
@@ -132,7 +147,7 @@ export function generateSystem(seed, cfg) {
 }
 
 // Tip a point over with a planet's axis: by `tilt` about the level line that points toward `node`.
-// A giant's moons carry their planet's lean (world.js), so they circle over its equator, as Saturn's do.
+// Moons carry these (world.js): a giant's circle over its equator, as Saturn's do, and all follow their planet's orbit.
 function leanOver(v, { tilt, node }) {
   const c = Math.cos(tilt), s = Math.sin(tilt), kx = Math.cos(node), kz = Math.sin(node);
   const along = (kx * v.x + kz * v.z) * (1 - c), { x, y, z } = v;
@@ -147,7 +162,8 @@ export function orbitPosition(p, theta, out = { x: 0, y: 0, z: 0 }) {
   const y = -lz * Math.sin(p.incl), z = lz * Math.cos(p.incl);     // tilt about x
   const cn = Math.cos(p.node), sn = Math.sin(p.node);              // turn about y
   out.x = lx * cn + z * sn; out.y = y; out.z = -lx * sn + z * cn;
-  if (p.lean) leanOver(out, p.lean);
+  if (p.lean) leanOver(out, p.lean);   // a moon: over to its giant's equator...
+  if (p.base) leanOver(out, p.base);   // ...and into the plane of its planet's orbit
   return out;
 }
 

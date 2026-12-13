@@ -5,6 +5,12 @@ export const CONFIG = Object.freeze({
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
   UNITS_PER_AU: 2500000,   // scale B (Commander, 2026-12-12): true proportions; one unit is about 60 km
+  // Orbit tilts, degrees: [usual, upper end]. Ranges approved by the Commander; sources in docs/vault/Orbit-Tilts.md
+  TILT_CROWDED: Object.freeze([1.5, 5]),    // ordinary planets
+  TILT_LOOSE: Object.freeze([8, 25]),       // systems with few planets, and gas giants beyond the snow line
+  TILT_FEW_PLANETS: 3,                      // "few": this many or fewer
+  TILT_DISTURBED: Object.freeze([20, 60]),  // lowest and highest in a disturbed system
+  TILT_DISTURBED_SHARE: 0.02,               // share of systems that are disturbed (a game choice: no reliable rate)
   SPIN_LOCK_AU: 0.45,      // planets closer than this (times the cube root of the star's mass) keep one face to the star
   ROCKY_DAY_HOURS: Object.freeze([10, 40]),   // day lengths of unlocked rocky worlds (Earth 23.9, Mars 24.6)
   GIANT_DAY_HOURS: Object.freeze([10, 17]),   // and of giants (Jupiter 9.9 to Uranus 17.2)

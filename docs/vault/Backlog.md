@@ -62,6 +62,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Orbit tilts from research, ranges approved by the Commander, 2026-12-13: Orbit-Tilts.md. Same planets per seed; only the angles changed (source: Commander)
 - [S] Utopia world painted, 2026-12-13: checked in a sample render only, as the home system has none (source: Commander)
 - [M] Surfaces for all planet, moon and asteroid types, 2026-12-13. The Utopia look was approved the same day (see Now); the Commander judges the others (source: Commander)
 - [S] Gas and ice giants flattened by their spin, 2026-12-13 (source: Commander)

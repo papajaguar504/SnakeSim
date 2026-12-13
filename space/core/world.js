@@ -2,6 +2,9 @@
 import { generateSystem, planetAt } from './system.js';
 import { spinOf, flattening, GIANTS } from './spin.js';
 
+// The lean of an orbit's plane, in the form used for leaning things over: axial tilt and day are measured from it.
+export const orbitPlane = (def) => ({ tilt: def.incl, node: -def.node });
+
 export function createWorld(seed, cfg) {
   const system = generateSystem(seed, cfg);
   const at = () => ({ x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
@@ -15,7 +18,10 @@ export function createWorld(seed, cfg) {
     if (!o.def) continue;
     o.spin = spinOf(seed, o.id, o.kind, o.def, system.star.mass, cfg);
     const around = bodies[o.parent];   // planets come before their moons, so a planet's spin is already known
-    if (o.kind === 'moon' && GIANTS.includes(around.type)) o.def.lean = { tilt: around.spin.tilt, node: around.spin.node };
+    if (o.kind === 'moon') {
+      o.def.base = orbitPlane(around.def);
+      if (GIANTS.includes(around.type)) o.def.lean = { tilt: around.spin.tilt, node: around.spin.node };
+    }
     o.flat = flattening(o.def, o.spin, cfg);
     // The same volume, squashed: radius is now the equator's, so orbits, floors and collisions stay outside the planet
     o.radius *= Math.cbrt(1 / (1 - o.flat));

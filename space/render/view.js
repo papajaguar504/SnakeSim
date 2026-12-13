@@ -4,6 +4,7 @@ import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
 import { spinAngle } from '../core/spin.js';
+import { orbitPlane } from '../core/world.js';
 import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
@@ -62,6 +63,7 @@ export function createView(sim, parent) {
   scene.add(new THREE.PointLight(star.color, 2.6, 0, 0));   // decay 0: far planets are lit as well as near ones (a game choice)
 
   // Planets, moons and the asteroid: drawn from the world data, plus a faint line for each orbit
+  const leaning = ({ tilt, node }) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(node), 0, Math.sin(node)), tilt);
   const meshes = new Map(), moonLines = [], leans = new Map();   // leans: each body's axis tilt
   const UP = new THREE.Vector3(0, 1, 0), turn = new THREE.Quaternion();
   const objects = new Map([[bodies[0], starMesh]]);   // every selectable body and the object that draws it
@@ -79,8 +81,8 @@ export function createView(sim, parent) {
     m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
     scene.add(m);
     meshes.set(b, m);
-    const lean = b.def.lean || b.spin;   // a giant's moon stands upright on its tipped orbit
-    leans.set(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(lean.node), 0, Math.sin(lean.node)), lean.tilt));
+    // Upright on its orbit's plane (a moon: its planet's), then its own tilt; a giant's moon stands on its tipped orbit
+    leans.set(b, leaning(b.def.base || orbitPlane(b.def)).multiply(leaning(b.def.lean || b.spin)));
     objects.set(b, m);
     if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
     if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
