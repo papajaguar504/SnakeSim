@@ -10,6 +10,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | # | Departure | Detail |
 |---|---|---|
 | 17 | Faster than light | Warp only (approved, below). Normal flight and cruise are slower than light: 0.07 % (200 km/s, about the Parker Solar Probe's record 192 km/s) and 10 %. Still unreal: cruise speed, and accelerating to these speeds in about a second. |
+| 19 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 | 18 | Flight model | The ship slows when you let go, has a top speed, and in cruise goes where the nose points. In real space it would coast. |
 | 19 | No gravity on the ship | Orbits and station keeping are flown by the autopilot under power. |
 | 20 | Faster orbiting | Planets and moons move in real time. The ship circles 8.8 x faster than real gravity would (never over 200 units/s), so a Low orbit of an Earth-size world takes 10 minutes instead of 88 (Commander). |

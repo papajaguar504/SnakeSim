@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, stopShip } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, stopShip, starSpeed, frameBody } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
 import { orbitRange, orbitSpeed, floorRange } from '../core/autopilot.js';
@@ -531,12 +531,16 @@ test('Align to turns the nose onto the body without moving a ship at rest', () =
   for (const b of sim.world.bodies) {
     resetShip(sim);
     sim.ship.yaw += Math.PI;   // start facing away
-    const at = { x: sim.ship.x, y: sim.ship.y, z: sim.ship.z };
+    const home = sim.world.bodies[sim.world.home];
+    const beside = () => ({ x: sim.ship.x - home.x, y: sim.ship.y - home.y, z: sim.ship.z - home.z });   // at rest = moving with the home planet
+    const at = beside();
     assert.equal(engageAlign(sim, b.id), true);
     for (let t = 0; t < 10; t += C.STEP) step(sim, emptyInput());
     assert.equal(sim.autopilot.arrived, true, `${b.name}: not locked on`);
     assert.ok(targetInfo(sim).bearing < 0.01, `${b.name}: bearing ${targetInfo(sim).bearing}`);
-    assert.deepEqual({ x: sim.ship.x, y: sim.ship.y, z: sim.ship.z }, at, `${b.name}: the ship moved`);
+    const now = beside();
+    assert.ok(Math.hypot(now.x - at.x, now.y - at.y, now.z - at.z) < 0.01, `${b.name}: the ship moved`);
+    assert.ok(speedOf(sim) < 1e-6, `${b.name}: speed ${speedOf(sim)}`);
   }
 });
 
@@ -592,4 +596,54 @@ test('speed is shown in km/s', async () => {
   assert.equal(fmtSpeed(C.CRUISE_SPEED, C.UNITS_PER_AU), '29,920 km/s');
   assert.equal(fmtSpeed(0.1, C.UNITS_PER_AU), '6.0 km/s');
   assert.equal(fmtSpeed(0, C.UNITS_PER_AU), '0 km/s');
+});
+
+// ---- moving with the nearest sphere of influence ----
+const gapTo = (sim, b) => Math.hypot(sim.ship.x - b.x, sim.ship.y - b.y, sim.ship.z - b.z);
+
+test('Earth gets its textbook sphere of influence, about 924,000 km', async () => {
+  const { sphereOfInfluence, AU_KM } = await import('../core/science.js');
+  assert.ok(Math.abs(sphereOfInfluence(AU_KM, 1, 332946) - 924000) < 3000);
+});
+
+test('near a planet or moon the ship moves with it: at rest it keeps its distance, under time warp too', () => {
+  for (const scale of [1, 1000]) {
+    const sim = createSim(481), home = sim.world.bodies[sim.world.home];
+    sim.clock.scale = scale;
+    stopShip(sim);
+    const gap = gapTo(sim, home);
+    for (let t = 0; t < 120; t += C.STEP) step(sim, emptyInput());
+    assert.ok(Math.abs(gapTo(sim, home) - gap) < gap * 0.01, `x${scale}: ${gap} became ${gapTo(sim, home)}`);
+    assert.ok(speedOf(sim) < 0.01, `x${scale}: speed ${speedOf(sim)}`);
+  }
+});
+
+test('near a planet, W tops out at exactly MAX_SPEED relative to it, and X reads zero', () => {
+  const sim = createSim(481);
+  assert.equal(frameBody(sim).id, sim.world.home);
+  sim.ship.yaw += Math.PI / 2;
+  for (let t = 0; t < 10; t += C.STEP) step(sim, { ...emptyInput(), thrust: 1 });
+  assert.ok(Math.abs(speedOf(sim) - C.MAX_SPEED) < 1e-3, `speed ${speedOf(sim)}`);
+  assert.ok(Math.abs(starSpeed(sim) - C.MAX_SPEED) > 0.05, 'the star sees the planet motion as well');
+  stopShip(sim);
+  assert.ok(speedOf(sim) < 1e-9);
+});
+
+test('far from every planet the star is the reference', () => {
+  const sim = fresh(1);
+  assert.equal(frameBody(sim), null);
+  assert.equal(starSpeed(sim), speedOf(sim));
+});
+
+test('crossing out of a sphere of influence never jolts the ship', () => {
+  const sim = createSim(481, NO_COLLIDE);
+  let last = null, seen = new Set();
+  sim.ship.yaw += Math.PI;
+  for (let t = 0; t < 120; t += C.STEP) {
+    step(sim, { ...emptyInput(), cruise: true });
+    const v = [sim.ship.vx, sim.ship.vy, sim.ship.vz];
+    if (last) assert.ok(Math.hypot(v[0] - last[0], v[1] - last[1], v[2] - last[2]) < 10, `jolt at ${t}`);
+    last = v; seen.add(frameBody(sim)?.id ?? null);
+  }
+  assert.ok(seen.has(sim.world.home) && seen.has(null), 'left the planet for open space');
 });

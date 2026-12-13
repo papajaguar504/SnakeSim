@@ -2,6 +2,7 @@
 // Same seed + same inputs + same number of steps = same result.
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
+import { sphereOfInfluence, EARTH_PER_SUN } from './science.js';
 import { autopilotControl, warpControl, alignControl, endRange, floorRange } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -23,6 +24,34 @@ export function createSim(seed, cfg = CONFIG) {
   return sim;
 }
 
+// The body the ship is moving with: the one with the smallest sphere of influence around it (a moon before its planet),
+// or null in open space, where the star is the reference. Simplified: the ship is carried along, gravity does not pull it.
+export function frameBody(sim) {
+  const s = sim.ship, bodies = sim.world.bodies, star = sim.world.system.star.mass;
+  let best = null, bestR = Infinity;
+  for (const b of bodies) {
+    if (!b.def) continue;
+    const parent = bodies[b.parent];
+    const r = sphereOfInfluence(b.def.a, b.def.massE, parent.def ? parent.def.massE : star / EARTH_PER_SUN);
+    if (r < bestR && Math.hypot(s.x - b.x, s.y - b.y, s.z - b.z) < r) { best = b; bestR = r; }
+  }
+  return best;
+}
+
+// That body's velocity as the world runs now (time warp speeds it up), in units per ship-second.
+function frameVelocity(sim, body, scale = sim.clock.scale) {
+  if (!body) return { x: 0, y: 0, z: 0 };
+  const v = bodyVelocity(sim.world.bodies, body, sim.worldT);
+  return { x: v.x * scale, y: v.y * scale, z: v.z * scale };
+}
+
+// Match the ship to whatever it is moving with: at rest relative to it.
+function rest(sim) {
+  const body = frameBody(sim), v = frameVelocity(sim, body);
+  sim.ship.vx = v.x; sim.ship.vy = v.y; sim.ship.vz = v.z;
+  sim.frame = { id: body ? body.id : null, v };
+}
+
 // Put the ship at rest. With no pose it goes to the home spawn: on the star side of the home planet, facing it.
 export function resetShip(sim, pose) {
   if (!pose) {
@@ -34,7 +63,8 @@ export function resetShip(sim, pose) {
   }
   sim.autopilot = null;
   sim.warping = false;
-  Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, vx: 0, vy: 0, vz: 0, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
+  Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
+  rest(sim);
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
 }
 
@@ -67,7 +97,7 @@ export function changeWarp(sim, dir) {
 
 // Warp is a direct shot: once travelling, no order, stop or flying input touches it until it drops out by itself.
 // (A technology to drop out early is to be researched later: docs/vault/Backlog.md.)
-export function stopShip(sim) { if (sim.warping) return; sim.ship.vx = sim.ship.vy = sim.ship.vz = 0; sim.autopilot = null; }
+export function stopShip(sim) { if (sim.warping) return; rest(sim); sim.autopilot = null; }
 
 // Hand the controls back to the pilot. The ship keeps its speed and the target stays selected.
 export function cancelAutopilot(sim) { if (!sim.warping) sim.autopilot = null; }
@@ -181,6 +211,15 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
   s.pitch = clamp(s.pitch + s.pitchVel * dt, -c.MAX_PITCH, c.MAX_PITCH);
   const { fwd, right } = heading(s.yaw, s.pitch);
 
+  // The ship moves with the body whose sphere of influence it is in: carry it as that body's velocity changes. Crossing
+  // into or out of a sphere changes no velocity, only what flying is measured against.
+  const body = frameBody(sim), fv = frameVelocity(sim, body), id = body ? body.id : null;
+  if (sim.frame.id === id) { s.vx += fv.x - sim.frame.v.x; s.vy += fv.y - sim.frame.v.y; s.vz += fv.z - sim.frame.v.z; }
+  sim.frame = { id, v: fv };
+  // Manual flight and cruise work on the velocity relative to that body; autopilot and warp give their own.
+  const own = !warpVel && (holdSpeed || input.cruise || !apVel);
+  if (own) { s.vx -= fv.x; s.vy -= fv.y; s.vz -= fv.z; }
+
   const boost = input.boost ? c.BOOST : 1;
   const speedBefore = Math.hypot(s.vx, s.vy, s.vz);
   if (warpVel) {
@@ -216,6 +255,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
       s.vx *= k; s.vy *= k; s.vz *= k;
     }
   }
+  if (own) { s.vx += fv.x; s.vy += fv.y; s.vz += fv.z; }
   s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
 
   // Edge of space: slide along the boundary instead of leaving
@@ -237,11 +277,22 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
       if (d >= minD) continue;
       const nx = d > 1e-9 ? dx / d : 0, ny = d > 1e-9 ? dy / d : 1, nz = d > 1e-9 ? dz / d : 0;
       s.x = b.x + nx * minD; s.y = b.y + ny * minD; s.z = b.z + nz * minD;
-      const into = s.vx * nx + s.vy * ny + s.vz * nz;
+      const bv = frameVelocity(sim, b);   // speed into a moving body is measured against that body
+      const into = (s.vx - bv.x) * nx + (s.vy - bv.y) * ny + (s.vz - bv.z) * nz;
       if (into < 0) { s.vx -= into * nx; s.vy -= into * ny; s.vz -= into * nz; }
     }
   }
 }
 
-export function speedOf(sim) { return Math.hypot(sim.ship.vx, sim.ship.vy, sim.ship.vz); }
+// Speed relative to whatever the ship is moving with: the number flying is measured in.
+export function speedOf(sim) {
+  const s = sim.ship, v = frameVelocity(sim, frameBody(sim));
+  return Math.hypot(s.vx - v.x, s.vy - v.y, s.vz - v.z);
+}
+
+// Speed against the star, at real time (the sped-up part of time warp is left out).
+export function starSpeed(sim) {
+  const s = sim.ship, body = frameBody(sim), v = frameVelocity(sim, body), real = frameVelocity(sim, body, 1);
+  return Math.hypot(s.vx - v.x + real.x, s.vy - v.y + real.y, s.vz - v.z + real.z);
+}
 export function distFromCenter(sim) { return Math.hypot(sim.ship.x, sim.ship.y, sim.ship.z); }

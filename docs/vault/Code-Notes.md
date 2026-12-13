@@ -38,6 +38,9 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 5. **Flight model.** Yaw and pitch with eased turn rates, thrust along the nose and sideways, exponential drag, a hard top-speed cap that sheds excess speed smoothly, cruise easing velocity toward the nose, sliding along the edge of space.
 6. **Scale.** True proportions at 1 AU = 2,500,000 units (one unit is about 60 km). A logarithmic depth buffer handles the range; far bodies are also drawn as dots, placed relative to the camera so they do not jitter. JS numbers are doubles.
 
+## Reference frame
+`frameBody` in `core/sim.js`: the body with the smallest sphere of influence around the ship, else none (the star). Each step the ship is carried by that body's change of velocity; manual flight and cruise work relative to it. Crossing a boundary changes no velocity. `speedOf` is relative to it, `starSpeed` is against the star at real time.
+
 ## Guardrails against drift
 Advice is not enough, so the rules are checked by machines. All three layers are committed in the repo:
 1. **Tests** (`node --test` in `space/`): `architecture.test.js` (layering, core purity, folder structure, pinned three.js hash, no skipped or removed tests, no external URLs in the HTML), `controls.test.js` (decided controls), the golden generator test in `sim.test.js`.

@@ -4,7 +4,7 @@ import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
 import { fmtDistance, AU_KM } from '../core/science.js';
-import { targetInfo } from '../core/sim.js';
+import { targetInfo, speedOf } from '../core/sim.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -184,7 +184,7 @@ export function createView(sim, parent) {
       const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;
       ship.position.set(x, y, z);
       ship.quaternion.setFromEuler(euler.set(pitch, yaw, 0, 'YXZ'));
-      const speed = Math.hypot(s.vx, s.vy, s.vz);
+      const speed = speedOf(sim);
       const ap = sim.autopilot;
       warpLevel += ((sim.warping ? Math.min(1, speed / 2000) : 0) - warpLevel) * ease(4, dt);
       charge += ((ap && ap.mode === 'warp' && ap.phase !== 'align' ? 1 : 0) - charge) * ease(3, dt);

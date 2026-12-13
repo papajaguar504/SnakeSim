@@ -45,6 +45,10 @@ export function orbitalFloorKm(body, cfg) {
 
 export const ALBEDO = 0.3;   // share of light reflected: Earth's value, assumed for every planet
 
+// Sphere of influence (Laplace): how far out a body's pull matters more for a ship than its parent's perturbation.
+// r = distance to the parent x (mass / parent mass)^(2/5). Earth: about 924,000 km. Used in mission design (patched conics).
+export const sphereOfInfluence = (distance, mass, parentMass) => distance * (mass / parentMass) ** 0.4;
+
 // Zone edges in AU, all scaled by the square root of the star's brightness (a simplification).
 // Habitable zone from Kopparapu et al. 2013 (the Sun's 0.95 to 1.67 AU); snow line about 2.7 AU for the Sun.
 export function zones(star) {
