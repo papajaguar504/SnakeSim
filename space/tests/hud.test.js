@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createSim, setTarget, engageAutopilot, emptyInput } from '../core/sim.js';
 import { createHud } from '../ui/hud.js';
+import { bodyVelocity } from '../core/world.js';
 
 function readout(sim, input = emptyInput()) {
   const el = { innerHTML: '' };
@@ -10,12 +11,20 @@ function readout(sim, input = emptyInput()) {
   return el.innerHTML;
 }
 
-test('the readout shows speed in km/s, and CRUISE while cruising', () => {
-  const sim = createSim(481);
-  assert.match(readout(sim), /Speed 0 km\/s<br>/);
-  sim.ship.vx = sim.cfg.MAX_SPEED;
-  assert.match(readout(sim), /Speed 200 km\/s<br>/);
-  assert.match(readout(sim, { ...emptyInput(), cruise: true }), /Speed 200 km\/s {2}CRUISE/);
+test('the readout shows speed relative to the nearest body, named, in km/s', () => {
+  const sim = createSim(481), home = sim.world.bodies[sim.world.home];
+  const match = (extra) => {   // move with the home planet, plus `extra` units/s of our own
+    const v = bodyVelocity(sim.world.bodies, home, sim.worldT), k = sim.clock.scale;
+    Object.assign(sim.ship, { vx: v.x * k + extra, vy: v.y * k, vz: v.z * k });
+  };
+  match(0);
+  assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), readout(sim));
+  match(sim.cfg.MAX_SPEED);
+  assert.ok(readout(sim).startsWith(`Speed 200 km/s (${home.name})<br>`), readout(sim));
+  assert.ok(readout(sim, { ...emptyInput(), cruise: true }).includes('CRUISE'));
+  sim.clock.scale = 1000;
+  match(0);
+  assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), 'parked reads 0 under time warp too');
 });
 
 test('the readout names the target and what the autopilot is doing', () => {
