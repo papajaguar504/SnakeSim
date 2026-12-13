@@ -8,6 +8,7 @@ import { orbitPlane } from '../core/world.js';
 import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
+import { isOldIce } from '../core/science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
@@ -77,7 +78,7 @@ export function createView(sim, parent) {
   };
   for (const b of bodies) {
     if (!b.def) continue;
-    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed) : new THREE.MeshLambertMaterial({ color: b.color }));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed, isOldIce(b, sim.world, sim.cfg)) : new THREE.MeshLambertMaterial({ color: b.color }));
     m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
     scene.add(m);
     meshes.set(b, m);

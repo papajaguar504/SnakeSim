@@ -15,6 +15,7 @@ Built 2026-12-13 for every planet, moon and asteroid type. Utopia is an invented
 
 | Barren rock and asteroid: craters in all sizes, numbers going as 1 / diameter^2; dark lava plains | Lunar equilibrium crater counts, slope about -2 (e.g. Minton et al. 2019, Icarus; arXiv 1902.07746) |
 | Barren ice: reddish-brown crack network, few craters | NASA on Europa, https://science.nasa.gov/photojournal/ (PIA23166, PIA23872) |
+| Old ice: heavily cratered, not reworked, far from its giant (also ice planets). Cracked ice only within 13 planet radii (a chosen line between Europa 9.6 and Ganymede 15) | NASA on Callisto, https://science.nasa.gov/jupiter/moons/callisto/facts |
 | Lava: dark crust, glowing lakes and cracks, sulfur stains | Juno observations of Io's lava lakes, arXiv 2410.10688 |
 | Toxic: unbroken pale yellow sulfuric acid cloud, faint swirls | NASA on Venus, https://science.nasa.gov/photojournal/venus-from-mariner-10/ |
 | Gas giant: light zones and darker belts along latitude, oval storms | Jupiter's belts and zones (standard astronomy texts) |

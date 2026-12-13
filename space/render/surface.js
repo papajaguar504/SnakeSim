@@ -123,8 +123,8 @@ const FRAGMENT_PAINT = `
 
 export function hasSurface(body) { return body.type in VIEW.SURFACE.kinds; }
 
-export function surfaceMaterial(body, masterSeed) {
-  const S = VIEW.SURFACE, kind = S.kinds[body.type];
+export function surfaceMaterial(body, masterSeed, old = false) {
+  const S = VIEW.SURFACE, kind = old ? S.kinds[body.type].old : S.kinds[body.type];
   // Each type's numbers become constants (P_name) and its colours a list of uniforms (C_name)
   const numbers = Object.entries({ terrainGain: S.terrainGain, detailGain: S.detailGain, haze: 0, ...S.defaults, ...kind.numbers });
   const colors = Object.entries({ air: 0x000000, ...kind.colors });
@@ -144,6 +144,6 @@ export function surfaceMaterial(body, masterSeed) {
       .replace('#include <color_fragment>', '#include <color_fragment>' + FRAGMENT_PAINT)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += surfaceGlow;');
   };
-  material.customProgramCacheKey = () => `surface-${body.type}`;
+  material.customProgramCacheKey = () => `surface-${body.type}${old ? '-old' : ''}`;
   return material;
 }

@@ -17,6 +17,9 @@ export const CONFIG = Object.freeze({
   GIANT_TILT_MAX: 30,      // degrees (Jupiter 3, Saturn 27, Neptune 28)
   FLATTEN_PER_Q: 0.74,     // giants: flattening is about this times spin-to-gravity at mean radius (Jupiter 0.78, Saturn 0.70, Uranus 0.79, Neptune 0.67)
   FLATTEN_MAX: 0.1,        // no giant is squashed more than this (about Saturn's 0.098, the most in the Solar System)
+  // Ice moons of giants closer than this many planet radii are tidally heated and cracked like Europa (9.6 Jupiter radii);
+  // farther ones are old and cratered. Ganymede, at 15, is mostly past it. Exact line is a game choice.
+  ICE_CRACK_RADII: 13,
   FLATTEN_SHOWN: 0.005,    // Details gives separate equator and pole radii from this flattening up
   THRUST: 4.45,            // forward acceleration, units/s^2 (scaled with MAX_SPEED so acceleration time is unchanged)
   REVERSE: 0.5,            // reverse thrust as a share of forward thrust
@@ -102,7 +105,9 @@ export const VIEW = Object.freeze({
       // plains: height of the noise above which lie dark lava plains. craters: share of places that hold a crater.
       barren: { paint: 'barren', numbers: { plains: 0.08, craters: 0.8 }, colors: { high: 0x9a928a, plain: 0x4b4846 } },
       asteroid: { paint: 'barren', numbers: { plains: 0.3, craters: 0.9 }, colors: { high: 0x6e6a66, plain: 0x44413e } },
-      ice: { paint: 'ice', numbers: { craters: 0.15 }, colors: { ice: 0xdde8ee, stain: 0xb9a892, crack: 0x7a4632 } },
+      ice: { paint: 'ice', numbers: { craters: 0.15 }, colors: { ice: 0xdde8ee, stain: 0xb9a892, crack: 0x7a4632 },
+        // old ice: the cratered recipe, no dark plains, dirty ice with bright fresh craters (Callisto)
+        old: { paint: 'barren', numbers: { plains: 1, craters: 0.95 }, colors: { high: 0x7d756b, plain: 0x7d756b } } },
       lava: { paint: 'lava', numbers: { sulfur: 0.5, glow: 1.4 }, colors: {
         crust: 0x1c1512, old: 0x4a3a30, sulfur: 0xb08a2a, magma: 0xff4a0a, white: 0xffc050 } },
       // cap: how near the pole (sine of latitude) the polar ice starts

@@ -1,8 +1,8 @@
 // The science behind the Details window, checked against the Solar System.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm } from '../core/science.js';
-import { CONFIG } from '../core/config.js';
+import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm, isOldIce } from '../core/science.js';
+import { CONFIG, VIEW } from '../core/config.js';
 import { TYPES } from '../core/planets.js';
 import { floorRange, orbitRange, orbitSpeed } from '../core/autopilot.js';
 import { createSim, step, emptyInput } from '../core/sim.js';
@@ -45,6 +45,17 @@ test('Details gives the orbit tilt and what it is measured from', () => {
     }
   }
   assert.equal(seen.size, 4, 'planets, the asteroid and both sorts of moon');
+});
+
+test('only ice moons close to a giant are cracked; other ice worlds are old and cratered', () => {
+  const look = (kind, parentType, radii) => isOldIce({ kind, type: 'ice', parent: 0, def: { a: radii } },
+    { bodies: [{ type: parentType, def: { radius: 1 } }] }, CONFIG);
+  assert.equal(look('moon', 'gas', 9.6), false, 'Europa');
+  assert.equal(look('moon', 'gas', 26.9), true, 'Callisto');
+  assert.equal(look('moon', 'icegiant', 8), false);
+  assert.equal(look('planet', 'star', 1), true);
+  assert.equal(isOldIce({ type: 'barren' }, {}, CONFIG), false);
+  assert.ok(VIEW.SURFACE.kinds.ice.old.paint);
 });
 
 test('distances read in AU when large and in km when small', () => {

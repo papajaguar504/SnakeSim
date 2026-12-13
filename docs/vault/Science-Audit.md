@@ -41,7 +41,7 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D7 | Habitable zone 0.95 to 1.67 AU is the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://pure.psu.edu/en/publications/habitable-zones-around-main-sequence-stars-new-estimates/) | Open, stage 3 |
 | D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
 | D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |
-| D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Open, stage 5 |
+| D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Fixed 2026-12-13: only ice moons close to a giant are cracked |
 | D11 | No eclipses or shadows; no Milky Way | Open, stage 5 |
 | D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Double stars later; the rest stage 3 |
 | D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |

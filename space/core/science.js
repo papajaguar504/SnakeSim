@@ -3,6 +3,7 @@
 // https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
 // weight: share of M to A dwarfs near the Sun, from https://www.pas.rochester.edu/~emamajek/memo_star_dens.html
 import { TYPES } from './planets.js';
+import { GIANTS } from './spin.js';
 
 export const STARS = Object.freeze({
   M: { spectral: 'M3V', label: 'red dwarf',         mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xff8a5c },
@@ -30,6 +31,14 @@ export const ATMOSPHERES = Object.freeze({
   icegiant: { scaleKm: 23.7, gravity: 10.1 },
   gas:      { scaleKm: 59.5, gravity: 11.19 },   // Saturn
 });
+
+// An icy surface is young and cracked only where tides heat it: on a moon close to its giant. Other ice worlds, planets
+// included, keep their craters, as Callisto does (https://science.nasa.gov/jupiter/moons/callisto/facts).
+export function isOldIce(body, world, cfg) {
+  if (body.type !== 'ice') return false;
+  const parent = world.bodies[body.parent];
+  return !(body.kind === 'moon' && GIANTS.includes(parent.type) && body.def.a / parent.def.radius < cfg.ICE_CRACK_RADII);
+}
 
 // The lowest altitude a ship can hold over a planet, moon or asteroid, in km (null for the star, which is not covered yet).
 // With air: FLOOR_SCALE_HEIGHTS scale heights, the air squeezed tighter by stronger gravity (20 x 8.5 = 170 km on Earth,
