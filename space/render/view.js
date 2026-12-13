@@ -4,7 +4,7 @@ import { VIEW } from '../core/config.js';
 import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
 import { spinAngle } from '../core/spin.js';
-import { fmtDistance, AU_KM } from '../core/science.js';
+import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
 
@@ -79,7 +79,8 @@ export function createView(sim, parent) {
     m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
     scene.add(m);
     meshes.set(b, m);
-    leans.set(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(b.spin.node), 0, Math.sin(b.spin.node)), b.spin.tilt));
+    const lean = b.def.lean || b.spin;   // a giant's moon stands upright on its tipped orbit
+    leans.set(b, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.cos(lean.node), 0, Math.sin(lean.node)), lean.tilt));
     objects.set(b, m);
     if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
     if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
@@ -97,6 +98,7 @@ export function createView(sim, parent) {
 
   // The asteroid belt: scattered rocks between its two edges
   const belt = sim.world.system.belt;
+  let turnBelt = () => {};
   if (belt) {
     const rand = rng(deriveSeed(sim.seed, 'belt')), pts = [];
     for (let i = 0; i < VIEW.BELT_ROCKS; i++) {
@@ -107,6 +109,19 @@ export function createView(sim, parent) {
       new THREE.PointsMaterial({ color: 0x8a8070, size: 1.4, sizeAttenuation: false }));
     rocks.frustumCulled = false;
     scene.add(rocks);
+    // Every rock goes round at its own rate (Kepler: the inner ones faster). Very slow: a turn takes years, as real belts do
+    const spots = Array.from({ length: VIEW.BELT_ROCKS }, (_, i) => {
+      const x = pts[i * 3], z = pts[i * 3 + 2], r = Math.hypot(x, z);
+      return { r, a: Math.atan2(z, x), rate: Math.PI * 2 / (periodYears(r / cfg.UNITS_PER_AU, star.mass) * YEAR_S) };
+    });
+    let turned = 0;
+    turnBelt = (t) => {
+      if (Math.abs(t - turned) < 10) return;   // they creep: every 10 seconds is plenty
+      turned = t;
+      const at = rocks.geometry.attributes.position;
+      spots.forEach((s, i) => at.setXYZ(i, Math.cos(s.a + s.rate * t) * s.r, at.getY(i), Math.sin(s.a + s.rate * t) * s.r));
+      at.needsUpdate = true;
+    };
   }
 
   // Ship: a cone pointing along -Z (its forward)
@@ -187,6 +202,7 @@ export function createView(sim, parent) {
       for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
       // Turn each body on its tilted axis; minus, because the orbits run that way round
       for (const [b, m] of meshes) m.quaternion.copy(leans.get(b)).multiply(turn.setFromAxisAngle(UP, -spinAngle(b.spin, sim.worldT)));
+      turnBelt(sim.worldT);
       for (const [line, parent] of moonLines) line.position.copy(meshes.get(parent).position);
       const x = p.x + (s.x - p.x) * alpha, y = p.y + (s.y - p.y) * alpha, z = p.z + (s.z - p.z) * alpha;
       const yaw = p.yaw + (s.yaw - p.yaw) * alpha, pitch = p.pitch + (s.pitch - p.pitch) * alpha;

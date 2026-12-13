@@ -18,7 +18,7 @@ Marks: **[S]** from a source below, **[C]** calculated here from a source, **[K]
 - Habitable zone (liquid water possible) and snow line (beyond it water is ice): **[C]** both scaled by the square root of brightness. This is a simplification.
 - A stars live only about a billion years, so their systems are young. **[K]**
 
-**The game today is far off:** it gives brightness 0.5 to 1.8 across these five. The real spread is about 0.016 to 12.
+The game uses these values since generator v2.
 
 ## 2. Planet types
 Commander (2026-12-12): many distinct types, each with its own resources, all driven by the star type, fixed when the system is generated from its seed. Includes a game-only Utopia world.
@@ -33,7 +33,7 @@ Commander (2026-12-12): many distinct types, each with its own resources, all dr
 | Desert | dry, thin air, like Mars | HZ and just outside | silicates, metals | 0 to 2 (small) |
 | Temperate | Earth-like | HZ | food, water, metals | 0 to 1 |
 | Jungle | warm, wet, thick life | warm side of HZ | food, organic compounds, water | 0 to 1 |
-| Ocean | water world | HZ and just outside | water, food | 0 to 2 |
+| Ocean | water world | HZ | water, food | 0 to 1 |
 | Utopia | game invention: everything | HZ only, very rare | all of them | 1 to 2 |
 | Barren ice | frozen, airless | beyond the snow line | water, gas fuel | 0 to 1 |
 | Ice giant | cold, thick gas and ices | beyond the snow line | gas fuel, chemicals, water | 2 to 5 |

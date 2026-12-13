@@ -5,6 +5,16 @@ Updated: 2026-12-13
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
 - [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
 
+## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
+Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
+1. [x] Quick fixes, 2026-12-13: belt rocks orbit; giant moons follow the planet's tilt; orbit speed capped at 200 km/s (not round the star); old notes corrected
+2. [x] True orbits, 2026-12-13: the autopilot always circles the body's centre, as steep as the angle it arrives from. Left over: on a near-polar orbit the nose swings round quickly at two points, because the ship cannot pitch past straight up
+3. [ ] Generator v3, before any saves exist: gas giant size tied to mass; published habitable zone; no moons on close-in planets; lighter moon systems; stable spacing. Moves the home system and updates the golden test: ask first
+4. [ ] Planet climates: tidally locked worlds get a day and a night side; tilted worlds get ice where it belongs. Research first and show the Commander before painting
+5. [ ] Looks: a second ice world (no Europa cracks without tidal heating); eclipses and shadows (check frame rate); a Milky Way; real star colours; a source for desert worlds
+
+Choices rather than fixes (advice, each still needs a yes): gravity, drag and acceleration wait for the gravity discussion; keep faster orbiting, unfading light and space dust and record them as approved; elliptical orbits, seasons and double stars later.
+
 ## Science gaps (tag: SCIENCE-GAP)
 Places that still fall short of the science rule. Details in Science-Audit.md.
 - [SCIENCE-GAP] Departures to approve or fix: flight model, no gravity on the ship, faster orbiting, lighting, star colours (Science-Audit.md, section B)

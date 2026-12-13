@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 132 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 135 tests.
 
 ## Layout
 | Path | Role |
@@ -17,7 +17,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/spin.js` | Day length, tilt and tidal locking per body; see Spin-and-Tilt.md. |
 | `core/planets.js` | Planet types, their resources, and how likely each is by star. |
 | `core/world.js` | The bodies in the loaded system (star, planets, moons, asteroid; a body's id is its place in the list), positions on rails from world time, and the home planet. |
-| `core/autopilot.js` | Fly-to, orbit, warp and align: pure maths. Warp is timed by distance, not speed-capped; Fly to never warps; Orbit warps first beyond `AUTO_WARP_MIN`. `sim.js` decides when they run and cancels them. |
+| `core/autopilot.js` | Fly-to, orbit, warp and align: pure maths. Warp is timed by distance, not speed-capped; Fly to never warps; Orbit warps first beyond `AUTO_WARP_MIN`. An orbit order keeps its plane (`order.plane`), also when a new ring is chosen round the same body. `sim.js` decides when they run and cancels them. |
 | `core/sim.js` | `createSim`, `step` (flight model), `resetShip`, targeting (`cycleTarget`, `setTarget`, `targetInfo`), time warp (`changeWarp`). |
 | `input/controls.js` | Keyboard, mouse and touch into the sim's input object. No game logic. |
 | `render/view.js` | Everything three.js: scene, camera, free-look, bracket overlay, click picking. Reads the sim, never changes it. |
@@ -36,7 +36,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Ideas that matter
 1. **Fixed timestep.** The sim always advances in 1/60 s slices. Drawing interpolates between the last two poses (`sim.prev`, `body.prev`), so motion is smooth at any refresh rate.
 2. **Two clocks.** Ship time never warps. World time (`worldT`) runs at the time-warp multiplier and only moves planets.
-3. **Everything on rails.** A planet's or moon's position is a pure function of world time. Orbits are circular and slightly tilted; periods are real (Kepler), so use time warp to watch them.
+3. **Everything on rails.** A planet's or moon's position is a pure function of world time. Orbits are circular and slightly tilted (a giant's moons lean with their planet, up to 30 degrees); periods are real (Kepler).
 4. **A system is data.** `generateSystem(seed, cfg)` returns plain data. One system is loaded at a time. A galaxy later is a list of such records.
 5. **Flight model.** Yaw and pitch with eased turn rates, thrust along the nose and sideways, exponential drag, a hard top-speed cap that sheds excess speed smoothly, cruise easing velocity toward the nose, sliding along the edge of space.
 6. **Scale.** True proportions at 1 AU = 2,500,000 units (one unit is about 60 km). A logarithmic depth buffer handles the range; far bodies are also drawn as dots, placed relative to the camera so they do not jitter. JS numbers are doubles.

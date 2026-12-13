@@ -1,4 +1,4 @@
-// Fly-to autopilot: pure maths, no state. Given the ship, the target body and the target's velocity, it returns what a
+// Fly-to autopilot: pure maths; what it has to remember lives on the order passed in. Given the ship, the target body and the target's velocity, it returns what a
 // pilot would do. sim.js decides when it runs and when it cancels. Flow: turn to face the target, cruise while far,
 // then (inside AP_CRUISE_DIST) fly in the TARGET'S frame: velocity = the target's velocity plus a closing speed that
 // shrinks with the distance left. That is why it can park beside a planet that is itself moving at ship speed, and
@@ -24,10 +24,11 @@ export function orbitRange(body, c, ring = 'medium') {
   return ring === 'low' ? floor : Math.max(floor, ringRange);
 }
 
-// Speed around the body on that ring: the real orbital speed sqrt(GM / r), sped up so it can be seen, and capped.
+// Speed around the body on that ring: the real orbital speed sqrt(GM / r), sped up so it can be seen, and capped at the
+// engines' top speed. Not round the star: held to that, its Low orbit would take over six hours.
 export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
   const suns = body.kind === 'star' ? starMass : body.def.massE * EARTH_PER_SUN;
-  return Math.min(c.ORBIT_SPEED_MAX, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
+  return Math.min(body.kind === 'star' ? Infinity : c.MAX_SPEED, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
 }
 
 // How far above the surface the autopilot ends up: on the ring when orbiting, else at the stopping gap.
@@ -70,11 +71,32 @@ export function alignControl(s, body, c) {
   return { done, input: { steerYaw: turn(yawErr), steerPitch: turn(pitchErr) } };
 }
 
+// The way to go round: square to the line from the centre, so the circle is always centred on the body, as a real orbit
+// is. Its plane is set on arrival: level where the ship is, so the tilt of the orbit is how far above or below it came in
+// (from overhead: over the poles). The order keeps the plane (order.plane, its normal) until the order ends.
+function alongOrbit(order, ux, uy, uz) {
+  const ox = -ux, oy = -uy, oz = -uz;   // outward, from the body to the ship
+  let n = order.plane;
+  if (!n) {
+    let tx = uz, tz = -ux;              // level, turning the way the planets turn
+    const tl = Math.hypot(tx, tz);
+    if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
+    n = { x: oy * tz, y: oz * tx - ox * tz, z: -oy * tx };
+  }
+  // Keep the plane through the ship: take out any part of the normal that has crept toward it
+  const d = n.x * ox + n.y * oy + n.z * oz;
+  let x = n.x - d * ox, y = n.y - d * oy, z = n.z - d * oz;
+  const l = Math.hypot(x, y, z) || 1;
+  x /= l; y /= l; z /= l;
+  order.plane = { x, y, z };
+  return { x: y * oz - z * oy, y: z * ox - x * oz, z: x * oy - y * ox };
+}
+
 // bodyVel: the target's velocity in units per ship-second. Returns { arrived, input, vel }.
 // vel is the velocity the ship should settle onto (only in the approach and hold phase).
-export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 'medium', starMass = 1) {
+export function autopilotControl(s, body, bodyVel, c, order, starMass = 1) {
   const dx = body.x - s.x, dy = body.y - s.y, dz = body.z - s.z, d = Math.hypot(dx, dy, dz) || 1e-9;
-  const orbit = mode === 'orbit';
+  const { mode, ring } = order, orbit = mode === 'orbit';
   const r = (d - body.radius) - endRange(body, c, mode, ring);   // distance left to travel (negative = too close)
 
   // Aim: turn at a limited rate toward the target
@@ -91,18 +113,16 @@ export function autopilotControl(s, body, bodyVel, c, mode = 'approach', ring = 
   const ux = dx / d, uy = dy / d, uz = dz / d;
   let vx = bodyVel.x + ux * closing, vy = bodyVel.y + uy * closing, vz = bodyVel.z + uz * closing;
   if (orbit) {
-    // Circle the target: sideways around it (a circle of latitude, turning the way the planets turn), fading in as we arrive
-    let tx = uz, tz = -ux;                      // horizontal, perpendicular to the line to the target (up x outward, mirrored)
-    const tl = Math.hypot(tx, tz);
-    if (tl < 1e-6) { tx = 1; tz = 0; } else { tx /= tl; tz /= tl; }
+    // Circle the target: sideways around its centre, fading in as we arrive
+    const t = alongOrbit(order, ux, uy, uz);
     const speed = orbitSpeed(body, c, ring, starMass), w = clamp(1 - r / c.AP_ORBIT_BLEND, 0, 1) * speed;
-    vx += tx * w; vz += tz * w;
+    vx += t.x * w; vy += t.y * w; vz += t.z * w;
     // The velocity lags the turning circle by 1/AP_EASE seconds, which would carry the ship wide: aim that much inward
     const inward = w * w / (d * c.AP_EASE);
     vx += ux * inward; vy += uy * inward; vz += uz * inward;
     if (w > speed * 0.5) {           // nose along the direction of travel once we are circling
-      const ay = Math.atan2(-tx, -tz), yErr = wrap(ay - s.yaw);
-      input.steerYaw = clamp(yErr * 0.2, -maxTurn, maxTurn); input.steerPitch = clamp(-s.pitch * 0.2, -maxTurn, maxTurn);
+      const yErr = wrap(Math.atan2(-t.x, -t.z) - s.yaw), pErr = clamp(Math.asin(clamp(t.y, -1, 1)), -c.MAX_PITCH, c.MAX_PITCH) - s.pitch;
+      input.steerYaw = clamp(yErr * 0.2, -maxTurn, maxTurn); input.steerPitch = clamp(pErr * 0.2, -maxTurn, maxTurn);
     }
   }
   return { arrived: Math.abs(r) <= c.AP_ARRIVE, input, vel: { x: vx, y: vy, z: vz } };

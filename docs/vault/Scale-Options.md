@@ -18,6 +18,8 @@
 C also breaks around red dwarfs: real planets there are only about 0.006 AU apart (600 units), too close for enlarged planets.
 
 ## Warp times (A or B), at 0.1 AU per second plus about 10 seconds to start and stop
+Old estimate. As built, 1 AU takes about 45 s and longer trips a little more (`WARP_SECONDS` in `core/config.js`).
+
 | Trip | Time |
 |---|---|
 | Across a red dwarf system (0.06 AU) | about 11 s |

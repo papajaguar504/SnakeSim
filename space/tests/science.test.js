@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { STARS, zones, periodYears, equilibriumTemp, bodyDetails, fmtDistance, orbitalFloorKm } from '../core/science.js';
 import { CONFIG } from '../core/config.js';
 import { TYPES } from '../core/planets.js';
-import { floorRange, orbitRange } from '../core/autopilot.js';
+import { floorRange, orbitRange, orbitSpeed } from '../core/autopilot.js';
 import { createSim, step, emptyInput } from '../core/sim.js';
 
 test('a Sun-like star gives Earth a one year orbit, about 255 K, inside the habitable zone', () => {
@@ -13,6 +13,14 @@ test('a Sun-like star gives Earth a one year orbit, about 255 K, inside the habi
   assert.ok(Math.abs(equilibriumTemp(1, 1) - 255) < 2);
   const z = zones(STARS.G);
   assert.ok(z.hzIn < 1 && z.hzOut > 1 && z.snow > 2.5);
+});
+
+test('nothing but the star is circled faster than the ship can fly', () => {
+  for (let seed = 1; seed <= 200; seed++) {
+    const { world } = createSim(seed);
+    for (const b of world.bodies.filter((x) => x.def))
+      for (const ring of ['low', 'medium', 'high']) assert.ok(orbitSpeed(b, CONFIG, ring) <= CONFIG.MAX_SPEED, `${seed} ${b.name} ${ring}`);
+  }
 });
 
 test('every body in a system has details', () => {

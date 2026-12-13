@@ -131,12 +131,23 @@ export function generateSystem(seed, cfg) {
   return { seed, version: GENERATOR_VERSION, star: { ...star, radiusSuns: star.radius, radius: starRadius }, planets, belt, asteroid };
 }
 
+// Tip a point over with a planet's axis: by `tilt` about the level line that points toward `node`.
+// A giant's moons carry their planet's lean (world.js), so they circle over its equator, as Saturn's do.
+function leanOver(v, { tilt, node }) {
+  const c = Math.cos(tilt), s = Math.sin(tilt), kx = Math.cos(node), kz = Math.sin(node);
+  const along = (kx * v.x + kz * v.z) * (1 - c), { x, y, z } = v;
+  v.x = x * c - kz * y * s + kx * along;
+  v.y = y * c + (kz * x - kx * z) * s;
+  v.z = z * c + kx * y * s + kz * along;
+}
+
 // Point on a circular orbit at angle theta, relative to what it orbits (the star, or a moon's planet).
 export function orbitPosition(p, theta, out = { x: 0, y: 0, z: 0 }) {
   const lx = p.a * Math.cos(theta), lz = p.a * Math.sin(theta);   // flat orbit
   const y = -lz * Math.sin(p.incl), z = lz * Math.cos(p.incl);     // tilt about x
   const cn = Math.cos(p.node), sn = Math.sin(p.node);              // turn about y
   out.x = lx * cn + z * sn; out.y = y; out.z = -lx * sn + z * cn;
+  if (p.lean) leanOver(out, p.lean);
   return out;
 }
 

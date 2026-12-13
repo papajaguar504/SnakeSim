@@ -461,6 +461,34 @@ test('orbit around the star stays well outside it', () => {
   assert.ok(r.minR > 1000);
 });
 
+test('an orbit goes round the centre of the body, as steep as the way the ship came in', () => {
+  for (const lat of [0.5, 1.2, Math.PI / 2]) {
+    const sim = createSim(481), b = sim.world.bodies[HOME], r = b.radius + 3000;
+    resetShip(sim, { x: b.x - r * Math.cos(lat), y: b.y + r * Math.sin(lat), z: b.z, yaw: 0, pitch: 0 });
+    setTarget(sim, HOME);
+    engageOrbit(sim, 'medium');
+    for (let t = 0; t < 3000 && !sim.autopilot.arrived; t += C.STEP) step(sim, IDLE, C.STEP);
+    const want = orbitRange(b, C, 'medium'), seconds = 1.2 * 2 * Math.PI * (b.radius + want) / orbitSpeed(b, C, 'medium');
+    const n = { ...sim.autopilot.plane };
+    let low = Infinity, high = -Infinity, off = 0, range = 0;
+    for (let t = 0; t < seconds; t += C.STEP) {
+      step(sim, IDLE, C.STEP);
+      const x = sim.ship.x - b.x, y = sim.ship.y - b.y, z = sim.ship.z - b.z, d = Math.hypot(x, y, z);
+      low = Math.min(low, Math.asin(y / d)); high = Math.max(high, Math.asin(y / d));
+      off = Math.max(off, Math.abs(x * n.x + y * n.y + z * n.z) / d);
+      range = Math.max(range, Math.abs(d - b.radius - want));
+    }
+    assert.ok(off < 0.05, `from ${lat}: left its plane by ${off}`);
+    assert.ok(range < Math.max(40, want * 0.05), `from ${lat}: range off by ${range}`);
+    assert.ok(Math.abs(high - lat) < 0.1 && Math.abs(low + lat) < 0.1, `from ${lat}: latitudes ${low}..${high}`);
+    const kept = { ...sim.autopilot.plane };
+    engageOrbit(sim, 'high');
+    for (let t = 0; t < 5; t += C.STEP) step(sim, IDLE, C.STEP);
+    const now = sim.autopilot.plane;
+    assert.ok(now.x * kept.x + now.y * kept.y + now.z * kept.z > 0.99, `from ${lat}: a new ring changed the plane`);
+  }
+});
+
 test('low, medium and high rings all hold around a planet and a gas giant, without touching them', () => {
   for (const id of [HOME, GIANT]) {
     let faster = Infinity;
@@ -475,7 +503,7 @@ test('low, medium and high rings all hold around a planet and a gas giant, witho
   }
 });
 
-test('ring speeds follow real gravity, sped up by one factor for every body', () => {
+test('ring speeds follow real gravity, sped up by one factor until the top speed', () => {
   const sim = createSim(481), planet = sim.world.bodies[HOME];
   const r = planet.radius + orbitRange(planet, C, 'medium');
   const real = Math.sqrt(gm(planet.def.massE * EARTH_PER_SUN, C.UNITS_PER_AU) / r);

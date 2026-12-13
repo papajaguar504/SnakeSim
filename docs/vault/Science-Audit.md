@@ -10,22 +10,42 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | # | Departure | Detail |
 |---|---|---|
 | 17 | Faster than light | Warp only (approved, below). Normal flight and cruise are slower than light: 0.07 % (200 km/s, about the Parker Solar Probe's record 192 km/s) and 10 %. Still unreal: cruise speed, and accelerating to these speeds in about a second. |
-| 20 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 | 18 | Flight model | The ship slows when you let go, has a top speed, and in cruise goes where the nose points. In real space it would coast. |
 | 19 | No gravity on the ship | Orbits and station keeping are flown by the autopilot under power. |
-| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 5.87 x faster than real gravity would (never over 200 units/s), so a Low orbit of an Earth-size world takes 15 minutes instead of 88 (Commander, 2026-12-13). |
+| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 5.87 x faster than real gravity would (never over the ship's top speed of 200 km/s, except round the star, where a Low orbit reaches about 2,500 km/s), so a Low orbit of an Earth-size world takes 15 minutes instead of 88 (Commander, 2026-12-13). |
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
 | 22 | Star colours and lighting | Star colours are game choices and all stars light planets equally strongly. |
+| 23 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 
 **Approved 2026-12-12 (Commander): faster-than-light travel.** It is a game, so the ship needs a "warp" concept to cover distances in game time. Scientific basis: the Alcubierre warp metric (1994), a solution in general relativity that needs exotic negative energy and has never been shown to be possible (from Claude's general knowledge; paper: https://arxiv.org/abs/gr-qc/0009013). First version built 2026-12-12. Warp cannot be stopped from inside (Commander, 2026-12-12), in line with the horizon problem: an observer in the ship cannot create or control a warp bubble on demand (Alcubierre and Lobo, "Warp drive basics", https://arxiv.org/abs/2103.05610). Departures: our ship still starts the bubble itself, and a later technology will let it drop out. Two further game choices in it: planets and stars stay clearly visible from inside the bubble (only the screen edges distort), and the ship passes through anything in the way.
 
 ## C. Smaller simplifications
-- Orbits are perfect circles with small tilts. Planets spin and tilt (Spin-and-Tilt.md), giants are flattened, but there are no seasons.
+- Orbits are perfect circles with small tilts (a giant's moons lean with the planet, up to 30 degrees). Planets spin and tilt (Spin-and-Tilt.md), giants are flattened, but there are no seasons.
 - Temperature assumes one reflectiveness for every world and no atmosphere.
 - Planet counts, spacing, the odds of gas giants and of each living world, and moon counts are game choices that follow the real trends.
 - Rocky mass uses radius^3.7 (Zeng et al. 2016, from Claude's general knowledge).
 - Every system's zones are scaled by brightness only.
 - The orbit ring names (LEO, GPS, GEO) use Earth's proportions for every body.
+
+## D. Audit of 2026-12-13
+Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. Points 1, 2, 3, 5 and 9 rest partly on Claude's general knowledge.
+
+| # | Finding | State |
+|---|---|---|
+| D1 | 71 % of living worlds keep one face to the star but are painted with latitude climate bands | Open, stage 4 |
+| D2 | 60 % of the rotating living worlds are tilted 54 to 126 degrees (poles get more yearly sun than the equator) but have polar ice | Open, stage 4 |
+| D3 | Giant planets lean up to 30 degrees but their moons orbited nearly flat | Fixed 2026-12-13: they circle over the planet's equator |
+| D4 | The asteroid belt's rocks stood still | Fixed 2026-12-13: each goes round at its Kepler rate |
+| D5 | Orbiting from above or below circled a point that was not the planet's centre | Fixed 2026-12-13: every orbit is centred on the body |
+| D6 | Gas giant mass and size are rolled separately (0.18 to 6.6 g/cm^3; Jupiter 1.33, Saturn 0.69) | Open, stage 3 |
+| D7 | Habitable zone 0.95 to 1.67 AU is the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://pure.psu.edu/en/publications/habitable-zones-around-main-sequence-stars-new-estimates/) | Open, stage 3 |
+| D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
+| D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |
+| D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Open, stage 5 |
+| D11 | No eclipses or shadows; no Milky Way | Open, stage 5 |
+| D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Double stars later; the rest stage 3 |
+| D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |
+| D14 | Desert worlds' look has no checked source | Open, stage 5 |
 
 ## Sources
 - Star values: Mamajek table, https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt

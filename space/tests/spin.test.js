@@ -30,9 +30,13 @@ test('a locked body keeps the same face to what it orbits, all the way round', (
       for (const share of [0, 0.3, 0.77, 5.5]) {
         const t = share * b.def.period, a = -spinAngle(b.spin, t);
         // where local +x points after turning about y by a
-        const face = { x: Math.cos(a), z: -Math.sin(a) };
+        // ...then leaning with the planet, as the drawing does for a giant's moon
+        const { tilt, node } = b.def.lean || { tilt: 0, node: 0 }, k = [Math.cos(node), 0, Math.sin(node)];
+        const f = [Math.cos(a), 0, -Math.sin(a)], dot = k[0] * f[0] + k[2] * f[2];
+        const cross = [-k[2] * f[1], k[2] * f[0] - k[0] * f[2], k[0] * f[1]];
+        const face = f.map((x, i) => x * Math.cos(tilt) + cross[i] * Math.sin(tilt) + k[i] * dot * (1 - Math.cos(tilt)));
         const at = orbitPosition(b.def, b.def.phase + 2 * Math.PI * share);
-        const toward = -(face.x * at.x + face.z * at.z) / Math.hypot(at.x, at.z);
+        const toward = -(face[0] * at.x + face[1] * at.y + face[2] * at.z) / Math.hypot(at.x, at.y, at.z);
         assert.ok(toward > 0.999, `${b.name} at ${share}: ${toward}`);
         seen++;
       }
@@ -63,4 +67,22 @@ test('giants are squashed by their spin, rocky worlds are not, and nothing is dr
     }
   }
   assert.ok(giants > 0);
+});
+
+test("a giant's moons circle over its equator", () => {
+  let seen = 0;
+  for (const w of worlds()) {
+    for (const m of w.bodies.filter((x) => x.kind === 'moon' && GIANTS.includes(w.bodies[x.parent].type))) {
+      const { tilt, node } = w.bodies[m.parent].spin;
+      // the planet's axis: upright, tipped by `tilt` about (cos node, 0, sin node)
+      const axis = [-Math.sin(node) * Math.sin(tilt), Math.cos(tilt), Math.cos(node) * Math.sin(tilt)];
+      for (const th of [0, 1.3, 2.9, 4.4]) {
+        const p = orbitPosition(m.def, th), off = (p.x * axis[0] + p.y * axis[1] + p.z * axis[2]) / m.def.a;
+        assert.ok(Math.abs(off) <= Math.sin(Math.abs(m.def.incl)) + 1e-9, `${m.name}: ${off}`);
+        assert.ok(Math.abs(Math.hypot(p.x, p.y, p.z) / m.def.a - 1) < 1e-9, m.name);
+      }
+      seen++;
+    }
+  }
+  assert.ok(seen > 0);
 });

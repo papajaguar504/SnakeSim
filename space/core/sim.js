@@ -119,7 +119,9 @@ function engage(sim, then, ring, warpOver) {
   if (sim.warping || sim.target === null) return false;
   const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
   // The order keeps its own body: selecting something else afterwards only looks at it (Commander, 2026-12-12).
-  const ap = sim.autopilot = { target: sim.target, mode: then, arrived: false, ring };
+  // A new ring round the same body stays in the plane already being flown
+  const plane = sim.autopilot?.target === sim.target ? sim.autopilot.plane : undefined;
+  const ap = sim.autopilot = { target: sim.target, mode: then, arrived: false, ring, plane };
   if (Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius - endRange(b, c, then, ring) > warpOver) {
     Object.assign(ap, { mode: 'warp', then, phase: 'align', charge: 0, speed: 0 });
   }
@@ -193,7 +195,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
           a.mode = a.then; sim.warping = false;
         }
       } else {
-        const ap = autopilotControl(s, body, vel, c, a.mode, a.ring, sim.world.system.star.mass);
+        const ap = autopilotControl(s, body, vel, c, a, sim.world.system.star.mass);
         a.arrived = ap.arrived;
         input = { ...realInput, ...ap.input };
         apVel = ap.vel;
