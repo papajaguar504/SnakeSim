@@ -125,6 +125,17 @@ export const VIEW = Object.freeze({
     }),
   }),
   SKY_STARS: 1500,
+  // The Milky Way band. Distances in kpc, from Bland-Hawthorn & Gerhard 2016 unless noted (core/galaxy.js)
+  GALAXY: Object.freeze({
+    sunR: 8.2, sunZ: 0.025,                // the Sun from the centre and above the plane
+    discLength: 2.6, discHeight: 0.3,      // the thin disc fades this fast outward and upward
+    bar: Object.freeze([0.70, 0.44, 0.18]), barAngle: 27,   // the central bulge: length, width, height; degrees to our line of sight
+    bulge: 200,                            // its star density against the disc here (rough estimate from its mass)
+    dustHeight: 0.1,                       // dust lies flatter than the stars (general knowledge)
+    dustPerKpc: 0.7,                       // magnitudes near the Sun; gives about the 40 measured toward the centre
+    steps: 40, reach: 18, width: 384,      // how finely it is worked out
+    peak: 70, gamma: 0.7,                  // how bright on screen (0 to 255) and how the faint parts show (by eye)
+  }),
   DUST_COUNT: 700,
   DUST_CELL: 1200,
   CAMERA_FAR: 2e9,

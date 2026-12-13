@@ -5,7 +5,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 142 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 144 tests.
 
 ## Layout
 | Path | Role |
@@ -24,6 +24,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `ui/hud.js` | Text readout. |
 | `vendor/` | three.js r160 and its licence. Do not edit. To upgrade, replace the file with the official build and re-run everything. |
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
+| `core/galaxy.js`, `render/galaxy.js` | The Milky Way: a light-and-dust model along each line of sight, painted on the sky at load; see Sky.md. |
 | `core/science.js` | Real star values, physics formulas, distance text and the Details window rows. |
 | `ui/details.js` | The Details window. |
 | `render/surface.js`, `surface-kinds.js` | Painted surfaces for every type: shared noise, craters and cracks, then one recipe per family; see Surface-Textures.md. |

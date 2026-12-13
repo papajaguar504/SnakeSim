@@ -11,7 +11,7 @@ Work counts are Claude's estimates. One stage at a time, in this order. Findings
 2. [x] True orbits, 2026-12-13: the autopilot always circles the body's centre, as steep as the angle it arrives from. Left over: on a near-polar orbit the nose swings round quickly at two points, because the ship cannot pitch past straight up
 3. [ ] Generator v3, before any saves exist: gas giant size tied to mass; published habitable zone; no moons on close-in planets; lighter moon systems; stable spacing. Moves the home system and updates the golden test: ask first
 4. [ ] Planet climates: tidally locked worlds get a day and a night side; tilted worlds get ice where it belongs. Research first and show the Commander before painting
-5. [ ] Looks: [done: second ice look]; then, in this order (Commander, 2026-12-13): [done: real star colours], [done: eclipses], a Milky Way. Also a source for desert worlds
+5. [ ] Looks: [done: second ice look]; then, in this order (Commander, 2026-12-13): [done: real star colours], [done: eclipses], [done: Milky Way]. Also a source for desert worlds
 
 Choices rather than fixes (advice, each still needs a yes): gravity, drag and acceleration wait for the gravity discussion; keep faster orbiting, unfading light and space dust and record them as approved; elliptical orbits, seasons and double stars later.
 
