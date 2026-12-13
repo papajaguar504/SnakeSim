@@ -19,12 +19,12 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Shift | Boost |
 | Space (hold) | Cruise |
 | X | Stop: at rest relative to the body the ship is moving with (see the Speed row), else relative to the star |
-| Home | Reset to the spawn point |
-| , and . | Time warp down / up (world only, never the ship) |
+| Home | Start over: back in Low orbit of the home planet, as at game start |
+| Game start | The ship is already in Low orbit of the home planet, on its sunlit side. Flying input takes over, as from any autopilot order. |
 | T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
 | G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, cruises at full cruise speed however far it is (it never warps; that is what Warp to is for), slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new order, or Home cancels it. Selecting another body does not (see the Destination row). Boost and looking around do not. |
 | O | SHORTCUT for the right-click menu item "Orbit: Medium". Fly to the target and orbit it (a circle around it at a set range, in its own frame). Warps first if it is far (over 10,000 units), unlike G. Same cancel rules as G. G or O again switches mode. |
-| Warp (any order that warps) | A direct shot. Once travelling, nothing drops the ship out: flying input, X, new orders, Cancel autopilot and choosing another target all leave the flight alone (selecting and Details still work; the menu offers only Details). Dropping out early is a technology to be researched later. Home still resets to the spawn point. |
+| Warp (any order that warps) | A direct shot. Once travelling, nothing drops the ship out: flying input, X, new orders, Cancel autopilot and choosing another target all leave the flight alone (selecting and Details still work; the menu offers only Details). Dropping out early is a technology to be researched later. Home still starts over. |
 | Destination (any autopilot order) | The body being flown to, circled or faced stays the destination until the order ends or a new one is given. Clicking, T, Esc or the list can select other bodies without cancelling it. Its row in the system list has a green fill. |
 | Orbital floor | The closest the ship can get to a planet, moon or asteroid, by autopilot or by hand. Orbit Low sits on it. It depends on the air and gravity (50 km where there is no air). Details shows it. The star has none yet: the ship stops 20 units above it. |
 | Normal top speed 200 km/s, cruise about 30,000 km/s; speed is shown in km/s. Inside a planet's or moon's sphere of influence the ship moves with that body: speed, W, cruise, X and the start are measured against it, and it is named. Outside, against the star. Near a body the speed against the star is shown underneath | Warp is timed, not speed-capped: about 45 s for 1 AU, never over 5 minutes. Research is to make it faster. |

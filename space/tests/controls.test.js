@@ -159,8 +159,8 @@ test('keys: shift boosts, T and Escape queue every press, comma and period warp'
   t.key('Shift'); assert.equal(t.controls.sample().boost, true); t.unkey('Shift');
   t.key('t'); t.key('t'); t.key('Escape');
   assert.deepEqual(t.controls.takeCommands().target, ['cycle', 'cycle', 'clear']);
-  t.key('.'); assert.equal(t.controls.takeCommands().warp, 1);
-  t.key(','); assert.equal(t.controls.takeCommands().warp, -1);
+  t.key('.'); t.key(',');   // time speed-up was removed (Commander, 2026-12-13): these keys do nothing
+  assert.equal('warp' in t.controls.takeCommands(), false);
 });
 
 test('losing focus releases every held key', async () => {

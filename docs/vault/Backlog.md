@@ -17,10 +17,10 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
 - [S] System list: built 2026-12-12 (L or the button); moons, stations and waypoints are to appear in it as they are built (source: Claude, accepted 2026-12-12)
 - [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
-- [S] Time warp near bodies: recheck whether a ship parked at x1000 can still be flung to the far side, now that it moves with the planet (source: Code-Notes.md)
 - [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
 
 ## Later
+- [L] Title screen with settings, New Game and Load Game; a new game then starts in a space station (source: Commander, 2026-12-13)
 - [S] Orbital floor for the star, set by heat (Parker Solar Probe is the real record)
 - [L] Bigger ships, earned through research (source: Commander, 2026-12-12)
 - [M] Research technology: drop out of warp early. Until the player earns it, warp is a direct shot (source: Commander, 2026-12-12)
@@ -53,6 +53,7 @@ New ideas go here until the star system is done.
 
 ## Recently Done
 - [S] Normal top speed 200 km/s (was 100 units/s, about 6,000 km/s) and speed shown in km/s, 2026-12-13 (source: Commander)
+- [S] Time speed-up (, and .) removed; a game starts in Low orbit of the home planet, 2026-12-13 (source: Commander)
 - [M] The ship moves with the body whose sphere of influence it is in; speed is measured against it, with the speed against the star underneath, 2026-12-13 (source: Commander)
 - [S] O and the Orbit items warp first when the target is over 10,000 units away, 2026-12-12 (source: Commander). Fly to and G did too until the Commander made them cruise only, the same day
 - [M] Right-click menu with Fly to, Low, Medium and High orbit rings (speed by distance) and Cancel autopilot, 2026-12-12 (source: Commander)

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, changeWarp, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, stopShip, starSpeed, frameBody } from '../core/sim.js';
+import { createSim, step, emptyInput, heading, speedOf, distFromCenter, resetShip, cycleTarget, setTarget, targetInfo, engageAutopilot, engageOrbit, engageAlign, engageWarp, newGame, stopShip, starSpeed, frameBody } from '../core/sim.js';
 import { generateSystem, planetAt, GENERATOR_VERSION } from '../core/system.js';
 import { bodyVelocity } from '../core/world.js';
 import { orbitRange, orbitSpeed, floorRange } from '../core/autopilot.js';
@@ -197,15 +197,6 @@ test('orbit times follow Kepler: a year at 1 AU around the Sun, longer farther o
   for (let i = 1; i < ps.length; i++) assert.ok(ps[i].period > ps[i - 1].period);
 });
 
-test('world time warp moves the planets but never the ship physics', () => {
-  const run1 = (scale) => { const s = createSim(3, NO_COLLIDE); s.clock.scale = scale; resetShip(s, { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 }); run(s, 3, { thrust: 1 }); return s; };
-  const a = run1(1), b = run1(1000);
-  assert.deepEqual(a.ship, b.ship, 'ship is identical');
-  assert.ok(Math.abs(b.worldT - a.worldT * 1000) < 1e-6, 'world time is warped');
-  const pa = a.world.bodies[1], pb = b.world.bodies[1];
-  assert.ok(Math.hypot(pa.x - pb.x, pa.y - pb.y, pa.z - pb.z) > 1000, 'planet is somewhere else');
-});
-
 test('bodies match their rail position at world time, a moon riding with its planet', () => {
   const sim = createSim(481);
   run(sim, 2);
@@ -214,15 +205,6 @@ test('bodies match their rail position at world time, a moon riding with its pla
   assert.ok(Math.hypot(planet.x - q.x, planet.y - q.y, planet.z - q.z) < 1e-6);
   assert.ok(Math.hypot(moon.x - q.x - m.x, moon.y - q.y - m.y, moon.z - q.z - m.z) < 1e-6);
   assert.ok(Math.hypot(planet.x - planet.prev.x, planet.y - planet.prev.y, planet.z - planet.prev.z) > 0, 'moved during the last step');
-});
-
-test('time warp steps through the levels and stops at the ends', () => {
-  const sim = createSim(1);
-  const seen = [sim.clock.scale];
-  for (let i = 0; i < 6; i++) { changeWarp(sim, 1); seen.push(sim.clock.scale); }
-  assert.deepEqual(seen, [1, 10, 100, 1000, 1000, 1000, 1000]);
-  for (let i = 0; i < 6; i++) changeWarp(sim, -1);
-  assert.equal(sim.clock.scale, 1);
 });
 
 test('the home spawn puts the ship near the home planet, between it and the star, facing it', () => {
@@ -289,7 +271,6 @@ function facing(sim, id, gap) {
 // Fly the ship straight at body `id` and report the closest it ever got.
 function rammingRun(id, inputPatch, seconds) {
   const sim = createSim(481), b = sim.world.bodies[id];
-  sim.clock.scale = 0;   // freeze the planets so the target holds still
   resetShip(sim, facing(sim, id, 3000));
   let closest = Infinity;
   for (let i = 0; i < Math.round(seconds / C.STEP); i++) {
@@ -328,9 +309,8 @@ test('after hitting a body the ship has no speed left pointing into it', () => {
 // ---- fly-to autopilot ----
 const IDLE = emptyInput();
 // Engage fly-to on body `id` and run until it reports arrival (or time runs out).
-function flyTo(id, { pose, seconds = 400, seed = 481, scale = 1 } = {}) {
+function flyTo(id, { pose, seconds = 400, seed = 481 } = {}) {
   const sim = createSim(seed);
-  sim.clock.scale = scale;
   if (pose) resetShip(sim, pose);
   setTarget(sim, id);
   assert.equal(engageAutopilot(sim), true);
@@ -343,8 +323,8 @@ function flyTo(id, { pose, seconds = 400, seed = 481, scale = 1 } = {}) {
 }
 const stopGap = (sim) => Math.max(C.AP_STOP_MIN, targetInfo(sim).body.radius * C.AP_STOP_FRAC);
 const relSpeed = (sim) => {   // ship speed relative to the target body
-  const b = targetInfo(sim).body, v = bodyVelocity(sim.world.bodies, b, sim.worldT), s = sim.ship, k = sim.clock.scale;
-  return Math.hypot(s.vx - v.x * k, s.vy - v.y * k, s.vz - v.z * k);
+  const b = targetInfo(sim).body, v = bodyVelocity(sim.world.bodies, b, sim.worldT), s = sim.ship;
+  return Math.hypot(s.vx - v.x, s.vy - v.y, s.vz - v.z);
 };
 // After arriving, keep running and check it keeps station: stays near the stopping range, still matched, still engaged.
 function holdsStation(sim, seconds = 90) {
@@ -368,14 +348,6 @@ test('fly-to from the spawn arrives near the planet, never touches it, then hold
   const { sim, closest, seconds } = flyTo(HOME);
   assert.ok(sim.autopilot.arrived, `not there after ${seconds}s`);
   assert.ok(closest >= stopGap(sim) - 3 * C.AP_ARRIVE, `closest ${closest}, gap ${stopGap(sim)}`);
-  holdsStation(sim);
-});
-
-test('fly-to can park beside a planet that time warp has moving faster than the ship', () => {
-  const sim0 = createSim(481), b = sim0.world.bodies[HOME];
-  assert.ok(Math.hypot(...Object.values(bodyVelocity(sim0.world.bodies, b, 0))) * 1000 > C.MAX_SPEED, 'the planet outruns normal flight');
-  const { sim } = flyTo(HOME, { scale: 1000 });
-  assert.ok(sim.autopilot.arrived);
   holdsStation(sim);
 });
 
@@ -561,12 +533,11 @@ test('Align to keeps the speed the ship already has, and sends it where the nose
 test('Align to keeps tracking a moving body', () => {
   const sim = createSim(481);
   const moon = sim.world.bodies.find((b) => b.kind === 'moon');
-  sim.clock.scale = 1000;
   engageAlign(sim, moon.id);
   run(sim, 5);
   const before = { x: moon.x, y: moon.y, z: moon.z };
   for (let t = 0; t < 60; t += C.STEP) { step(sim, emptyInput()); assert.ok(targetInfo(sim).bearing < 0.02); }
-  assert.ok(Math.hypot(moon.x - before.x, moon.y - before.y, moon.z - before.z) > 100, 'the moon did not move');
+  assert.ok(Math.hypot(moon.x - before.x, moon.y - before.y, moon.z - before.z) > 1, 'the moon did not move');
 });
 
 test('Align to does nothing while travelling in warp', () => {
@@ -606,16 +577,13 @@ test('Earth gets its textbook sphere of influence, about 924,000 km', async () =
   assert.ok(Math.abs(sphereOfInfluence(AU_KM, 1, 332946) - 924000) < 3000);
 });
 
-test('near a planet or moon the ship moves with it: at rest it keeps its distance, under time warp too', () => {
-  for (const scale of [1, 1000]) {
-    const sim = createSim(481), home = sim.world.bodies[sim.world.home];
-    sim.clock.scale = scale;
-    stopShip(sim);
-    const gap = gapTo(sim, home);
-    for (let t = 0; t < 120; t += C.STEP) step(sim, emptyInput());
-    assert.ok(Math.abs(gapTo(sim, home) - gap) < gap * 0.01, `x${scale}: ${gap} became ${gapTo(sim, home)}`);
-    assert.ok(speedOf(sim) < 0.01, `x${scale}: speed ${speedOf(sim)}`);
-  }
+test('near a planet or moon the ship moves with it: at rest it keeps its distance', () => {
+  const sim = createSim(481), home = sim.world.bodies[sim.world.home];
+  stopShip(sim);
+  const gap = gapTo(sim, home);
+  for (let t = 0; t < 120; t += C.STEP) step(sim, emptyInput());
+  assert.ok(Math.abs(gapTo(sim, home) - gap) < 0.01, `${gap} became ${gapTo(sim, home)}`);
+  assert.ok(speedOf(sim) < 0.01, `speed ${speedOf(sim)}`);
 });
 
 test('near a planet, W tops out at exactly MAX_SPEED relative to it, and X reads zero', () => {
@@ -648,10 +616,9 @@ test('crossing out of a sphere of influence never jolts the ship', () => {
   assert.ok(seen.has(sim.world.home) && seen.has(null), 'left the planet for open space');
 });
 
-test('under time warp a ship at rest beside any planet or moon reads zero, and is carried, not flying', () => {
+test('a ship at rest beside any planet or moon reads zero, and is carried, not flying', () => {
   for (const b of createSim(481).world.bodies.filter((x) => x.def)) {
     const sim = createSim(481, NO_COLLIDE);
-    sim.clock.scale = 1000;
     resetShip(sim, { x: b.x + b.radius * 2, y: b.y, z: b.z });
     const from = { ...sim.ship };
     for (let t = 0; t < 5; t += C.STEP) step(sim, emptyInput());
@@ -676,4 +643,29 @@ test('a new game starts inside the home sphere of influence, whatever the seed',
     const sim = createSim(seed);
     assert.equal(frameBody(sim)?.id, sim.world.home, `seed ${seed}`);
   }
+});
+
+test('a new game starts in low orbit of the home planet and stays there', () => {
+  for (const seed of [1, 49, 74, 481]) {
+    const sim = createSim(seed), home = sim.world.bodies[sim.world.home];
+    newGame(sim);
+    const want = home.radius + orbitRange(home, C, 'low'), speed = orbitSpeed(home, C, 'low', sim.world.system.star.mass);
+    const from = { x: sim.ship.x - home.x, z: sim.ship.z - home.z };
+    assert.ok(Math.abs(gapTo(sim, home) - want) < 0.01 && Math.abs(speedOf(sim) - speed) < speed * 0.01, `seed ${seed}: start`);
+    for (let t = 0; t < 60; t += C.STEP) {
+      step(sim, emptyInput());
+      assert.ok(Math.abs(gapTo(sim, home) - want) < Math.max(1, want * 0.01), `seed ${seed}: left the ring, ${gapTo(sim, home)} of ${want}`);
+    }
+    assert.ok(Math.abs(speedOf(sim) - speed) < speed * 0.1, `seed ${seed}: speed ${speedOf(sim)} of ${speed}`);
+    assert.ok(Math.hypot(sim.ship.x - home.x - from.x, sim.ship.z - home.z - from.z) > speed * 20, `seed ${seed}: did not move round`);
+  }
+});
+
+test('flying input takes over from the starting orbit, and a new game puts the ship back in it', () => {
+  const sim = createSim(481);
+  newGame(sim);
+  step(sim, { ...emptyInput(), thrust: 1 });
+  assert.equal(sim.autopilot, null);
+  newGame(sim);
+  assert.equal(sim.autopilot.mode, 'orbit');
 });

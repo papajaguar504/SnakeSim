@@ -1,6 +1,6 @@
 // Wires the pieces together: input -> fixed-step simulation -> drawing and HUD.
 import { CONFIG } from './core/config.js';
-import { createSim, step, resetShip, stopShip, changeWarp, cycleTarget, setTarget, engageAutopilot, engageOrbit, engageWarp, engageAlign, cancelAutopilot } from './core/sim.js';
+import { createSim, step, newGame, stopShip, cycleTarget, setTarget, engageAutopilot, engageOrbit, engageWarp, engageAlign, cancelAutopilot } from './core/sim.js';
 import { createView } from './render/view.js';
 import { createControls } from './input/controls.js';
 import { createHud } from './ui/hud.js';
@@ -11,6 +11,7 @@ import { bodyDetails } from './core/science.js';
 
 const SEED = 481;   // a Sun-like star with an Earth-like home planet, a moon, a belt and giant planets
 const sim = createSim(SEED);
+newGame(sim);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
 const hud = createHud(document.getElementById('hud'));
@@ -36,12 +37,11 @@ view.renderer.setAnimationLoop((now) => {
   const frame = Math.min((now - last) / 1000, 0.25); last = now;
 
   const cmds = controls.takeCommands();
-  if (cmds.reset) { resetShip(sim); view.snap(); menu.close(); }
+  if (cmds.reset) { newGame(sim); view.snap(); menu.close(); }
   if (cmds.stop) stopShip(sim);
   if (cmds.center) view.centerCamera();
   view.zoom(controls.takeZoom());
   if (cmds.list) list.toggle();
-  if (cmds.warp) changeWarp(sim, cmds.warp);
   for (const c of cmds.target) { if (c === 'cycle') cycleTarget(sim); else setTarget(sim, null); }
   if (cmds.go) engageAutopilot(sim);
   if (cmds.orbit) engageOrbit(sim);

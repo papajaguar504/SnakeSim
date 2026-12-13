@@ -38,14 +38,10 @@ test('no trip takes more than 5 minutes, however far', () => {
   for (const au of [0.001, 0.5, 5, 30, 100, 160]) assert.ok(c.WARP_SPOOL + warpSeconds(au * c.UNITS_PER_AU, c) + 15 <= 300, `${au} AU`);
 });
 
-test('warp reaches a moon of a far gas giant, and works while time warp speeds up the planets', () => {
-  const moon = createSim(481).world.bodies.filter((b) => b.kind === 'moon').pop().id;
-  for (const scale of [1, 1000]) {
-    const sim = start(moon);
-    sim.clock.scale = scale;
-    arrive(sim);
-    checkThere(sim);
-  }
+test('warp reaches a moon of a far gas giant', () => {
+  const sim = start(createSim(481).world.bodies.filter((b) => b.kind === 'moon').pop().id);
+  arrive(sim);
+  checkThere(sim);
 });
 
 test('warp is a direct shot: nothing drops the ship out until it arrives', () => {

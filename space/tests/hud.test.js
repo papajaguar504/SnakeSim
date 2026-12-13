@@ -14,8 +14,8 @@ function readout(sim, input = emptyInput()) {
 test('the readout shows speed relative to the body the ship moves with, named, and against the star', () => {
   const sim = createSim(481), home = sim.world.bodies[sim.world.home];
   const match = (extra) => {   // move with the home planet, plus `extra` units/s of our own
-    const v = bodyVelocity(sim.world.bodies, home, sim.worldT), k = sim.clock.scale;
-    Object.assign(sim.ship, { vx: v.x * k + extra, vy: v.y * k, vz: v.z * k });
+    const v = bodyVelocity(sim.world.bodies, home, sim.worldT);
+    Object.assign(sim.ship, { vx: v.x + extra, vy: v.y, vz: v.z });
   };
   match(0);
   assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), readout(sim));
@@ -23,9 +23,7 @@ test('the readout shows speed relative to the body the ship moves with, named, a
   assert.ok(readout(sim).startsWith(`Speed 200 km/s (${home.name})<br>`), readout(sim));
   assert.match(readout(sim), /<br>Against the star: [\d,.]+ km\/s<br>/);
   assert.ok(readout(sim, { ...emptyInput(), cruise: true }).includes('CRUISE'));
-  sim.clock.scale = 1000;
-  match(0);
-  assert.ok(readout(sim).startsWith(`Speed 0 km/s (${home.name})<br>`), 'parked reads 0 under time warp too');
+  assert.ok(!readout(sim).includes('Time x'), 'there is no time speed-up to show');
   resetShip(sim, { x: 0, y: 0, z: 0 });
   assert.ok(readout(sim).startsWith('Speed 0 km/s (star)<br>Star:'), 'in open space there is one speed');
 });

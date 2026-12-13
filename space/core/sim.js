@@ -3,7 +3,7 @@
 import { CONFIG } from './config.js';
 import { createWorld, advanceBodies, bodyVelocity } from './world.js';
 import { sphereOfInfluence, EARTH_PER_SUN } from './science.js';
-import { autopilotControl, warpControl, alignControl, endRange, floorRange } from './autopilot.js';
+import { autopilotControl, warpControl, alignControl, endRange, floorRange, orbitRange, orbitSpeed } from './autopilot.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -14,9 +14,8 @@ export function createSim(seed, cfg = CONFIG) {
     target: null,                 // id of the selected body (0 = star), or null
     autopilot: null,              // { target, mode, arrived } while flying to a body on its own, else null
     warping: false,               // true while actually travelling in warp
-    worldT: 0,                    // world time in seconds: drives the planets, and runs faster under time warp
+    worldT: 0,                    // world time in seconds: drives the planets
     carried: { x: 0, y: 0, z: 0 }, carriedPrev: { x: 0, y: 0, z: 0 },   // distance moved along with a body
-    clock: { scale: 1 },          // time-warp multiplier for the world only
     world: createWorld(seed, cfg),
     ship: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 },
     prev: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },   // last step's pose, for smooth drawing between steps
@@ -42,11 +41,10 @@ export function frameBody(sim) {
 // The body flying is being measured against right now (as of the last step, stop or reset).
 export const currentFrame = (sim) => (sim.frame.id === null ? null : sim.world.bodies[sim.frame.id]);
 
-// That body's velocity as the world runs now (time warp speeds it up), in units per ship-second.
-function frameVelocity(sim, body, scale = sim.clock.scale) {
+// That body's velocity, in units per second.
+function frameVelocity(sim, body) {
   if (!body) return { x: 0, y: 0, z: 0 };
-  const v = bodyVelocity(sim.world.bodies, body, sim.worldT);
-  return { x: v.x * scale, y: v.y * scale, z: v.z * scale };
+  return bodyVelocity(sim.world.bodies, body, sim.worldT);
 }
 
 // Match the ship to whatever it is moving with: at rest relative to it.
@@ -75,6 +73,18 @@ export function resetShip(sim, pose) {
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
 }
 
+// The start of a game (and the Home key): already circling the home planet in low orbit, on its sunlit side,
+// nose along the direction of travel. A space station is to be the start later (docs/vault/Backlog.md).
+export function newGame(sim) {
+  const c = sim.cfg, p = sim.world.bodies[sim.world.home], h = Math.hypot(p.x, p.z) || 1;
+  const ux = p.x / h, uz = p.z / h, r = p.radius + orbitRange(p, c, 'low');   // (ux, uz): from the star out to the planet
+  const tx = uz, tz = -ux;                                                     // the way the autopilot circles
+  resetShip(sim, { x: p.x - ux * r, y: p.y, z: p.z - uz * r, yaw: Math.atan2(-tx, -tz), pitch: 0 });
+  const v = orbitSpeed(p, c, 'low', sim.world.system.star.mass);
+  sim.ship.vx += tx * v; sim.ship.vz += tz * v;
+  sim.autopilot = { target: p.id, mode: 'orbit', ring: 'low', arrived: true };
+}
+
 // Select the next body in the list (planets, moons, asteroid, then the star), then none, then the first planet again.
 export function cycleTarget(sim) {
   const ids = sim.world.bodies.filter((b) => b.kind !== 'star').map((b) => b.id).concat(0);
@@ -94,12 +104,6 @@ export function targetInfo(sim) {
   const f = heading(s.yaw, s.pitch).fwd;
   const cos = Math.max(-1, Math.min(1, (f.x * dx + f.y * dy + f.z * dz) / d));
   return { body: b, range: Math.max(0, d - b.radius), bearing: Math.acos(cos) };
-}
-
-// Step the world time-warp up (+1) or down (-1) through the configured levels.
-export function changeWarp(sim, dir) {
-  const L = sim.cfg.WARP_LEVELS, i = Math.max(0, L.indexOf(sim.clock.scale));
-  sim.clock.scale = L[Math.max(0, Math.min(L.length - 1, i + dir))];
 }
 
 // Warp is a direct shot: once travelling, no order, stop or flying input touches it until it drops out by itself.
@@ -173,8 +177,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
     if (!body || (!sim.warping && isManual(realInput))) sim.autopilot = null;   // the pilot took over
     else {
-      const bv = bodyVelocity(sim.world.bodies, body, sim.worldT), k = sim.clock.scale;
-      const vel = { x: bv.x * k, y: bv.y * k, z: bv.z * k }, a = sim.autopilot;
+      const vel = bodyVelocity(sim.world.bodies, body, sim.worldT), a = sim.autopilot;
       if (a.mode === 'align') {
         const al = alignControl(s, body, c);
         input = { ...realInput, ...al.input };
@@ -275,7 +278,7 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
     if (out > 0) { s.vx -= out * nx; s.vy -= out * ny; s.vz -= out * nz; }
   }
   sim.t += dt;
-  sim.worldT += dt * sim.clock.scale;
+  sim.worldT += dt;
   advanceBodies(sim.world, sim.worldT);
   const moved = frameVelocity(sim, body);
   if (!warpVel) { s.vx += moved.x - fv.x; s.vy += moved.y - fv.y; s.vz += moved.z - fv.z; }
@@ -305,9 +308,6 @@ export function speedOf(sim) {
   return Math.hypot(s.vx - v.x, s.vy - v.y, s.vz - v.z);
 }
 
-// Speed against the star, at real time (the sped-up part of time warp is left out).
-export function starSpeed(sim) {
-  const s = sim.ship, body = currentFrame(sim), v = frameVelocity(sim, body), real = frameVelocity(sim, body, 1);
-  return Math.hypot(s.vx - v.x + real.x, s.vy - v.y + real.y, s.vz - v.z + real.z);
-}
+// Speed against the star.
+export function starSpeed(sim) { return Math.hypot(sim.ship.vx, sim.ship.vy, sim.ship.vz); }
 export function distFromCenter(sim) { return Math.hypot(sim.ship.x, sim.ship.y, sim.ship.z); }
