@@ -13,7 +13,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | 20 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 | 18 | Flight model | The ship slows when you let go, has a top speed, and in cruise goes where the nose points. In real space it would coast. |
 | 19 | No gravity on the ship | Orbits and station keeping are flown by the autopilot under power. |
-| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 8.8 x faster than real gravity would (never over 200 units/s), so a Low orbit of an Earth-size world takes 10 minutes instead of 88 (Commander). |
+| 20 | Faster orbiting | Planets and moons move in real time. The ship circles 5.87 x faster than real gravity would (never over 200 units/s), so a Low orbit of an Earth-size world takes 15 minutes instead of 88 (Commander, 2026-12-13). |
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
 | 22 | Star colours and lighting | Star colours are game choices and all stars light planets equally strongly. |
 

@@ -1,5 +1,5 @@
 # SnakeSim Backlog
-Updated: 2026-12-12
+Updated: 2026-12-13
 
 ## Now (next up, in order)
 The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
@@ -52,6 +52,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] Orbiting slowed: an Earth-size Low orbit takes 15 minutes (was 10), 2026-12-13 (source: Commander)
 - [S] One speed line in the HUD (the against-the-star line is gone); red "Entering warp..." and "Leaving warp..." messages, 2026-12-13 (source: Commander)
 - [S] Normal top speed 200 km/s (was 100 units/s, about 6,000 km/s) and speed shown in km/s, 2026-12-13 (source: Commander)
 - [S] Time speed-up (, and .) removed; a game starts in Low orbit of the home planet, 2026-12-13 (source: Commander)
