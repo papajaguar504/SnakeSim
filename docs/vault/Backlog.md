@@ -16,7 +16,6 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [S] UI: "Home" button beside System list and Map, back to the home system (source: Commander)
 - [L] GEN: generator v3, stage 1 (planets); see Next
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
@@ -98,6 +97,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [S] UI: "Home" button, back to the home system, 2026-12-13 (source: Commander)
 - [M] GEN: stage 0, any system opens from the web address (?seed=123), 2026-12-13 (source: Claude, accepted)
 - [S] GEN: canon settled, apart from asteroid belts: the split inside each How common level, 2026-12-13 (source: Commander)
 - [M] GEN: how common things are (bent for play) and which worlds each star can have, 2026-12-13 (source: Commander)

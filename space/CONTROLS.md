@@ -25,6 +25,7 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Space (hold) | Cruise |
 | X | Stop: at rest relative to the body the ship is moving with (see the Speed row), else relative to the star |
 | Home | Start over: back in Low orbit of the home planet, as at game start |
+| Home button (top, beside System list) | From another system (`?seed=`), goes to the home system, in Low orbit of its home planet, and takes `?seed=` out of the address. Already in the home system, the same as the Home key. The Home key stays in the system being viewed. |
 | Game start | The ship is already in Low orbit of the home planet, on its sunlit side. Flying input takes over, as from any autopilot order. |
 | T | Cycle target. Esc clears it. (Keyboard shortcut for selecting a body; clicking it does the same.) |
 | G | SHORTCUT for the right-click menu item "Fly to". Fly to the target on autopilot: turns to face it, cruises at full cruise speed however far it is (it never warps; that is what Warp to is for), slows smoothly, stops above the surface, then holds station beside it, matching its motion. Any manual flying input, X, a new order, or Home cancels it. Selecting another body does not (see the Destination row). Boost and looking around do not. |

@@ -38,13 +38,19 @@ document.getElementById('listbutton').addEventListener('click', (e) => { e.curre
 const map = createMap(document.body, { onSelect: (id) => setTarget(sim, id), onOrder: order });
 const toggleMap = mapSwitch({ map, controls, list, menu, details });
 document.getElementById('mapbutton').addEventListener('click', (e) => { e.currentTarget.blur(); toggleMap(sim); });
+const startOver = () => { newGame(sim); view.snap(); menu.close(); };
+// Home button: from another system, reload without ?seed= ; already there, start over like the Home key
+document.getElementById('homebutton').addEventListener('click', (e) => {
+  e.currentTarget.blur();
+  if (sim.seed === CONFIG.HOME_SEED) startOver(); else location.assign(location.pathname);
+});
 
 let acc = 0, last = performance.now();
 view.renderer.setAnimationLoop((now) => {
   const frame = Math.min((now - last) / 1000, 0.25); last = now;
 
   const cmds = controls.takeCommands();
-  if (cmds.reset) { newGame(sim); view.snap(); menu.close(); }
+  if (cmds.reset) startOver();
   if (cmds.stop) stopShip(sim);
   if (cmds.center) { if (map.isOpen()) map.reset(); else view.centerCamera(); }
   view.zoom(controls.takeZoom());
