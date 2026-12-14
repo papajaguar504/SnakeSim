@@ -16,7 +16,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [M] GEN: settle how common everything is, and which worlds each star can have (source: Commander)
+- [S] GEN: settle the rest of the canon: moons, rings, number and spacing of planets, the split inside each How common level (source: Commander)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -93,6 +93,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] GEN: how common things are (bent for play) and which worlds each star can have, 2026-12-13 (source: Commander)
 - [M] GEN: star kinds and groups settled, 2026-12-13: brown dwarfs, white dwarfs, red giants, O and B giants, neutron stars and pulsars, pairs (both kinds), triples; black holes later (source: Commander)
 - [M] GEN: new worlds settled, 2026-12-13: Sub-Neptune (ordinary); Super-puff, Iron, Stripped core, Diamond, Steam, Hycean, Helium, Eyeball (Exotic); Rogue later; no Coreless (source: Commander)
 - [M] Project documents brought up to date for a many-system game; Process.md and Factions.md added; backlog arranged by epic and size; player joins one of the five factions, 2026-12-13 (source: Commander)

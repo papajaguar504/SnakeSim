@@ -18,6 +18,31 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 12. Steam and Hycean are in, as Exotic worlds.
 13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
 
+## Departure from real science (approved by the Commander, 2026-12-13)
+How often things appear is bent for play: common things stay the most common and rare things stay rare, but rare stars and worlds are boosted so the player can actually find them. The Commander: the game would not be exciting without them. 
+## How common (Decided, Commander, 2026-12-13)
+| Level | Includes | How often |
+|---|---|---|
+| Rare | Exotic worlds, O and B giants, neutron stars and pulsars, triples | 1 system in 10, all together |
+| Uncommon | White dwarfs, red giants | about 1 system in 10, both together, counted separately from Rare |
+| Everyday | Ordinary stars, brown dwarfs, pairs, ordinary worlds | all the rest |
+
+Pairs: about 1 system in 4. The split inside each level is Open.
+
+## Which worlds each star can have (Decided, Commander, 2026-12-13)
+Game rules. Sources are still to be found for each before building.
+
+| Star | Worlds | Idea behind it |
+|---|---|---|
+| Ordinary (M, K, G, F, A) | Any, placed by distance from the star: hot close in, ice and giants far out. Eyeball only round M and K. No Diamond | a mild world round a small star sits close enough to lock |
+| Brown dwarf | A few small ones: barren, ice | too dim to warm much |
+| White dwarf | A few survivors: barren, ice, iron, stripped core, sometimes a gas giant | the star's death wrecked the inner system |
+| Red giant | Lava and stripped core close in; thawing ice worlds and giants far out | it swallowed inner planets and warmed outer ones |
+| O and B giants | Usually none; rarely a gas giant far out | short-lived and fierce |
+| Neutron star, pulsar | A few dead ones: barren, iron, diamond (Diamond only here) | survivors, or rebuilt from wreckage |
+
+Pairs and triples: no new world rules; each star follows its own row. A planet sits only where its orbit would stay stable: round both stars means well outside the pair; round one means close to that star.
+
 ## Worlds (list settled 2026-12-13)
 Already built: lava, barren, toxic, desert, temperate, jungle, ocean, utopia (Invented), ice, ice giant, gas giant, asteroid.
 
@@ -41,20 +66,10 @@ Built: M, K, G, F, A single stars, in their real proportions (76, 14, 6, 3, 0.5 
 
 Decided, not built:
 
-| Star or group | How often (exact figures Open) |
-|---|---|
-| Brown dwarf | not yet decided |
-| White dwarf | uncommon |
-| Red giant | uncommon |
-| O and B giants | very rare, with few or no worlds |
-| Neutron star and pulsar (first confirmed exoplanets: PSR B1257+12) | very rare |
-| Pair, planets round both stars | not yet decided |
-| Pair, planets round one star | not yet decided |
-| Triple | rare |
-| Black hole | later, with travel between stars |
+Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-How common each thing is (real proportions or bent for play); which worlds each star can have; moons; rings; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
+The split inside each level of How common; moons; rings; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
