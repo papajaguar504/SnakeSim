@@ -16,6 +16,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
+- [S] UI: "Home" button beside System list and Map, back to the home system (source: Commander)
 - [L] GEN: generator v3, stage 1 (planets); see Next
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
