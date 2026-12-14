@@ -16,6 +16,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
+**Start here next session (Commander, 2026-12-13):** generator v3 stage 2, gas giants: how often they appear (the Decided table in Generation-Rules.md) and mass tied to size (Science-Audit.md, D6). Read the sources first, explain in plain words one small step at a time, ask before changing code. It may move the home system (42283) and the golden test: ask. Check the food-world share afterwards.
 - [L] GEN: generator v3, stage 2 (gas giants: odds, size from mass); see Next
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
