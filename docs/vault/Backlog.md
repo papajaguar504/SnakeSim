@@ -16,7 +16,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [S] GEN: settle the rest of the canon (moons, rings, planet number and spacing done 2026-12-13; gas giant odds open): number and spacing of planets, the split inside each How common level (source: Commander)
+- [S] GEN: settle the rest of the canon (moons, rings, planet number and spacing done 2026-12-13; gas giant odds open): gas giant odds, the split inside each How common level (source: Commander)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
