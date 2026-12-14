@@ -4,6 +4,22 @@ Updated 2026-12-13. Older versions are in git history.
 ## What it is
 A browser-based 3D space game about exploration: real-time flight, star systems built on real space science with sci-fi wonder on top, five factions, and rare worlds to discover, scan and claim. Flavour of EVE Online for scale and Master of Orion 2 for planets and colonies; inspiration only, nothing copied.
 
+## Philosophy
+Talked through 2026-12-13.
+
+**Decided (Commander)**
+- An homage to EVE Online, out of love for it, and not a copy of it. Our own names, art and rules.
+- Quick: open it in a browser, fly, zoom around. In spirit closer to the Trade Wars BBS game than to a large online world.
+- Its own factions (Factions.md). They matter to the Commander and give the game its identity.
+
+**Proposed (Commander, not yet decided)**
+- A rogue-lite shape: each new game generates its own galaxy, so saved games differ and the map is not already familiar, unlike the fixed worlds of EVE Online and World of Warcraft.
+
+**Open**
+- Whether a game ends (won, lost or reset), and whether anything carries over to the next one.
+- How many systems a galaxy holds.
+- Multiplayer: perhaps one day. Nothing is being built for it (Roadmap.md).
+
 ## Where it is going
 The first stage was one star system to fly around; that is playable. The game is now moving beyond it: many generated systems, a player who belongs to a faction, and discovery that changes the game. See Roadmap.md.
 

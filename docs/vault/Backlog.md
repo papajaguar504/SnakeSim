@@ -77,6 +77,10 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Commander to judge in play: eclipses (when one happens), tilted moons, slanted orbits (source: Commander)
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)
 
+- [S] Q18: Does a game end, and does anything carry over to the next galaxy (rogue-lite)? (source: Commander; Brief.md, Philosophy)
+- [S] Q19: How many systems does a galaxy hold? (source: Commander)
+- [S] Q20: Multiplayer, perhaps one day (source: Commander)
+
 ## In Progress
 
 ## Open Questions
