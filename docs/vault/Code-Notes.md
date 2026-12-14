@@ -2,6 +2,8 @@
 
 How the code in `space/` works, as of 2026-12-12. It describes the code, not the design (design lives in Brief.md, Spec.md and Roadmap.md). The old Snake game that this repo was forked from was removed on 2026-12-11 and is still in git history.
 
+**Direction (2026-12-13):** the game is moving beyond one system (Roadmap.md). This file describes the code as it is, which still loads one.
+
 ## Run and test
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.

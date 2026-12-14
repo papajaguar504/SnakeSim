@@ -1,5 +1,5 @@
 # Star system concepts (ideas, not decided)
-Started 2026-12-12. Nothing here is built or agreed in detail.
+Started 2026-12-12; early ideas, some since built. What a generated system may contain is now decided in Generation-Rules.md.
 
 ## Commander's ideas
 - Planets have moons. A moon can be selected and orbited like a planet.

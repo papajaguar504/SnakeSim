@@ -2,6 +2,19 @@
 
 Written 2026-12-11 after a round of research and a read of the prototype (`space/index.html`). This replaces the old turn-based proposal. **Status: proposed by Claude, not yet approved by the Commander.** Items marked DECIDED repeat decisions already made.
 
+## Direction (DECIDED 2026-12-13)
+The game is moving beyond one star system: many generated systems, five factions, and rare worlds to discover and claim.
+
+## Order from here (PROPOSED by Claude, not yet approved)
+1. Settle the generation rules (Generation-Rules.md). Design talk, in progress.
+2. Generator v3 from those rules, with the audit fixes. Before any saves.
+3. Galaxy and travel between systems (Phase E below).
+4. New Game: pick a faction; systems show who holds them.
+5. Anomalies and scanning (Anomaly-Spec.md).
+6. Choose the core loop, then resources, research and favour, so the three choices have effects.
+
+The phases below are the earlier plan, kept for detail. A to C are done.
+
 ## What we are building (DECIDED so far)
 - A real-time, 3D space game flown in a browser (three.js, no build step), in the spirit of EVE Online's sense of scale and navigation, with Master of Orion 2 flavour for planets and colonies.
 - Fluid flight: W/S thrust, A/D turn (or strafe with right mouse), mouse look, hold Space to cruise. Locked in on 2026-12-11.

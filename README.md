@@ -2,9 +2,9 @@
 
 SnakeSim is a public MIT fork of [kevinAlbs/SphericalSnake](https://github.com/kevinAlbs/SphericalSnake) (Kevin Albertson).
 
-Snake game on a sphere. The original Spherical Snake is playable at https://kevinalbs.com/spherical_snake. This fork is SnakeSim.
+The original Spherical Snake is playable at https://kevinalbs.com/spherical_snake.
 
-SnakeSim is now a 3D space game. The playable prototype is in `space/` (three.js, no build step). The original Snake code was removed from the tree and remains in git history.
+SnakeSim is now a 3D space game. The playable prototype is in `space/` (three.js, no build step). It began as one star system to fly around and is growing into a game of many systems, factions and discovery; the plans are in `docs/vault/`. The original Snake code was removed from the tree and remains in git history.
 
 MIT License
 

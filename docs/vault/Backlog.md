@@ -1,9 +1,24 @@
 # SnakeSim Backlog
 Updated: 2026-12-13
 
+Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
+
+## Epics
+| Epic | Goal |
+|---|---|
+| GEN | Generate many systems from canon rules |
+| GAL | Galaxy and travel between systems |
+| FAC | Factions and claiming |
+| ANOM | Discover, scan and claim rare worlds |
+| ECO | Resources, research, favour, colonies |
+| FLY | Flight and navigation |
+| UI | Screens and readouts |
+| SCI | Science fidelity |
+
 ## Now (next up, in order)
-The star system rebuild was built 2026-12-12 (generator v2, scale B). Next: the Commander flies it and says what is wrong or missing.
-- [S] Decide what asteroid belts do in play; today they are scenery plus one large asteroid (source: Commander)
+- [M] GEN: settle which new worlds are in and their names (Generation-Rules.md); A chosen: each its own name, Exotic as the rare family (source: Commander)
+- [M] GEN: settle star kinds and pairs: white and brown dwarfs, binaries and more (source: Commander)
+- [M] GEN: settle how common everything is, and which worlds each star can have (source: Commander)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -22,41 +37,56 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [SCIENCE-GAP] Simplifications: circular orbits, no seasons, one atmosphere-free temperature, planet counts and type weights are game choices (Science-Audit.md, section C)
 
 ## Next
-- [M] Locked-in travel (normal or cruise speed), heading lock and waypoints, per Waypoints-Spec.md; manual cruise stays (source: Commander, 2026-12-12)
-- [M] Warp: built 2026-12-12; at scale B it is timed (1 AU in about 45 s, never over 5 minutes). Later: research makes it faster. Open: steer around bodies instead of passing through them (source: Commander)
-- [S] Details window: type, size, mass, gravity, distance, period, temperature, zone, moons, resources. Still to come: editable planet name once controlled, scanning (source: Commander)
-- [M] Resource web: how the resources combine; keep it simple but lined up with the planet types (source: Commander, 2026-12-12)
-- [S] System list: built 2026-12-12 (L or the button); moons, stations and waypoints are to appear in it as they are built (source: Claude, accepted 2026-12-12)
-- [M] Fly to steers around planets and moons in the way; today it flies a straight line (source: Claude, accepted 2026-12-12)
-- [M] Space stations around planets, sometimes moons, selectable with Fly to and orbit (source: Commander)
+- [L] GEN: generator v3 from the canon rules, with the audit fixes; split once the rules are settled (source: Commander)
+- [S] GEN: add an Exotic family of worlds, each with its own name (source: Commander)
+- [M] ANOM: design the three choices and what each changes; proposed: Exploit, Study, Share (source: Commander)
+- [M] ANOM: "PLANETARY ANOMALY" red alert in the system list; type reads Unknown until scanned (source: Commander)
+- [S] ANOM: orbit limits on anomaly worlds: High, then Medium, then Low (changes controls: record in CONTROLS.md) (source: Commander)
+- [M] ANOM: brown and blue shifting cloud cover that draws back after the first scan (source: Commander)
+- [M] ANOM: Planetary Scan button and 5 to 15 second scan animation (source: Commander)
+- [M] ANOM: a surface for each rare world (source: Commander)
+- [M] ANOM: ancient lore shown on first arrival (source: Commander)
+- [M] FAC: claim a world for your faction (source: Commander)
+- [S] FAC: choose one of the five factions at New Game (source: Commander)
+- [S] SCI: decide what asteroid belts do in play, after their own science audit (source: Commander)
+- [M] FLY: locked-in travel, heading lock and waypoints, per Waypoints-Spec.md; manual cruise stays (source: Commander)
+- [M] FLY: warp steers around bodies; research later makes it faster (source: Commander)
+- [M] FLY: Fly to steers around planets and moons (source: Claude, accepted)
+- [S] UI: Details window: editable planet name once controlled, scanning (source: Commander)
+- [M] ECO: resource web, simple and lined up with planet types (source: Commander)
 
 ## Later
-- [L] Factions: a real part of the game (Commander, 2026-12-13). Sky colours should then show who holds a system, as EVE Online's backgrounds mark its regions (source: Commander)
-- [L] Title screen with settings, New Game and Load Game; a new game then starts in a space station (source: Commander, 2026-12-13)
-- [S] Orbital floor for the star, set by heat (Parker Solar Probe is the real record)
-- [L] Bigger ships, earned through research (source: Commander, 2026-12-12)
-- [M] Research technology: drop out of warp early. Until the player earns it, warp is a direct shot (source: Commander, 2026-12-12)
-New ideas go here until the star system is done.
-- [L] Comets, rogue planets, Lagrange points as battle sites (source: Commander)
-- [L] Landing on planets (source: Commander)
-- [L] Roadmap phases: planet orbit screen, galaxy and star-to-star travel, choose the core gameplay loop, first gameplay loop, saves and hosting (source: Roadmap.md)
-- [S] Planet names, elliptical orbits, spawn and scale check by flying it (source: Roadmap.md)
-- [S] Camera "look at" the selected body; proposed, needs a yes (source: Claude)
-- [M] Player's game guide for the controls, from CONTROLS.md (source: Claude, accepted 2026-12-12)
+- [L] GAL: galaxy and star-to-star travel (source: Roadmap.md)
+- [L] FAC: faction lore, differences and dealings; sky colours show who holds a system (source: Commander)
+- [L] ECO: research, faction favour, colonies (source: Commander)
+- [L] ECO: choose the core gameplay loop, then build the first one (source: Roadmap.md)
+- [L] UI: title screen with settings, New Game and Load Game; a new game starts in a space station; saves (source: Commander)
+- [M] UI: space stations around planets and sometimes moons (source: Commander)
+- [M] UI: rings on giant planets (source: Claude, audit E5)
+- [L] FLY: gravity on the ship, after the gravity discussion (source: Commander)
+- [L] FLY: bigger ships, earned through research (source: Commander)
+- [M] FLY: research lets the ship drop out of warp early (source: Commander)
+- [L] GEN: comets, rogue planets, Lagrange points as battle sites (source: Commander)
+- [L] FLY: landing on planets (source: Commander)
+- [S] SCI: orbital floor for the star, set by heat
+- [S] UI: planet names, elliptical orbits (source: Roadmap.md)
+- [S] UI: camera "look at" the selected body; needs a yes (source: Claude)
+- [M] UI: player's guide to the controls, from CONTROLS.md (source: Claude, accepted)
 
 ## Chores
 - [M] Audit follow-ups: decide on CI (recommend none); throttle the HUD; touch targeting, including long-press for the menu (source: audit)
-- [S] Update Brief.md and Spec.md: they still say turn-based, and Brief.md should point at this backlog (source: Commander)
+- [S] Commander to judge in play: eclipses (when one happens), tilted moons, slanted orbits (source: Commander)
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)
 
 ## In Progress
 
 ## Open Questions
+- [S] Autopilot and cruise speeds, and reaching top speed in about a second (source: Commander)
 - [M] Q5: How deep are colonies (a claim, or a MoO2-style economy)? (source: Brief.md)
 - [M] Q6: Combat style (tactical screen, automatic, pause-and-plan)? (source: Brief.md)
 - [M] Q7: One fixed ship, or ship design? (source: Brief.md)
 - [S] Q8: Is there tech and research? (source: Brief.md)
-- [S] Q9: Aliens: only enemies, or factions with trade and diplomacy? (source: Brief.md)
+- [S] Q9: Are there aliens beyond the five factions, and how do factions deal with each other? (source: Brief.md)
 - [S] Q11: What does winning look like? (source: Brief.md)
 - [S] Q13: Platforms: browser only, or keep phone controls? (source: Brief.md)
 - [S] Q14: A leaderboard of our own later? (source: Brief.md)
@@ -64,6 +94,7 @@ New ideas go here until the star system is done.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] Project documents brought up to date for a many-system game; Process.md and Factions.md added; backlog arranged by epic and size; player joins one of the five factions, 2026-12-13 (source: Commander)
 - [S] Science audit, second pass (planet options and star balance), and the system list: title line removed, columns sort on click, 2026-12-13 (source: Commander)
 - [M] HUD order formalized (system, star, planets, faction, target) and the system list put in columns (type, zone, size in Earths, range), 2026-12-13. Factions named in core/lore.js, invented by design (source: Commander)
 - [M] Subtle nebula sky in place of the Milky Way, 2026-12-13; brightness judged good in play, as is the home star's colour; faction colours come with factions (source: Commander)

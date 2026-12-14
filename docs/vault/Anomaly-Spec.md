@@ -11,6 +11,7 @@ Commander, 2026-12-13. Part of Generation-Rules.md. Not built. **Decided** is ca
 7. The clouds draw back and show the world's own surface. Medium orbit opens.
 8. A second scan offers **three choices**. They must materially affect the game.
 9. After choosing, Low orbit opens and the player can claim the planet for their faction.
+10. The player belongs to one of the five factions (Factions.md).
 
 ## Proposed (Claude, awaiting a yes)
 - Before the first scan the list, map and Details window show the type as "Unknown"; size and zone still show, as they can be measured from afar.
@@ -21,7 +22,6 @@ Commander, 2026-12-13. Part of Generation-Rules.md. Not built. **Decided** is ca
 - The three choices and what each changes. Resources, research and standing do not exist in the game yet.
 - Which worlds count as anomalies (the exotic family; Utopia too?).
 - How often they appear, and whether a system can hold more than one.
-- Which faction is the player's: one of the five, their own, or chosen at New Game.
 - The lore texts.
 - Whether progress is remembered when the player leaves (needs saves).
 
