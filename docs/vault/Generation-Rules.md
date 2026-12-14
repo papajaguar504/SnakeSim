@@ -39,6 +39,15 @@ Pairs: about 1 system in 4. The split inside each level is Open.
 
 Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the player sees them.
 
+## Rings (Decided, Commander, 2026-12-13)
+| World | Rings | Basis |
+|---|---|---|
+| Gas and ice giants beyond the snow line | All have one. Most faint and dark; 1 in 4 a bright ice ring like Saturn's | all four in the Solar System have rings; 1 in 4 is a game choice from a sample of four |
+| Giants inside the snow line | None | game choice: rocky rings are possible in theory (Schlichting & Chang 2011), left out as not worth it |
+| Rocky planets | None | game choice |
+
+Rings lie over the planet's equator, close in where tides stop a moon forming. All moons orbit outside them.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 
@@ -79,13 +88,15 @@ Decided, not built:
 Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-The split inside each level of How common; rings; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
+The split inside each level of How common; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
 - https://en.wikipedia.org/wiki/Super-puff
 - https://en.wikipedia.org/wiki/Iron_planet
 - https://en.wikipedia.org/wiki/Circumbinary_planet
+- https://www.planetary.org/articles/rings-of-the-solar-system (search summary only)
+- https://arxiv.org/abs/1104.3863 (warm giant rings; abstract read)
 - https://arxiv.org/abs/1105.4616 (large moons of rocky planets; abstract read)
 - https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
 - https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
