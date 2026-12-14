@@ -16,7 +16,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [S] GEN: split generator v3 into small stages and get a yes before any code (source: Commander)
+- [M] GEN: stage 0, open any system from the web address, such as ?seed=123 (source: Claude, accepted)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -35,7 +35,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [SCIENCE-GAP] Simplifications: circular orbits, no seasons, one atmosphere-free temperature, planet counts and type weights are game choices (Science-Audit.md, section C)
 
 ## Next
-- [L] GEN: generator v3 from the canon rules, with the audit fixes; split once the rules are settled (source: Commander)
+- [L] GEN: generator v3 from the canon rules, with the audit fixes (source: Commander). Order approved 2026-12-13, one session each, sources read before each: 1 planets (number, spacing, similar sizes, habitable zone); 2 gas giants (odds, size from mass); 3 moons; 4 rings; 5 sub-Neptunes; 6 exotic worlds; 7 brown dwarfs, white dwarfs, red giants and the How common roll; 8 O and B giants, neutron stars; 9 pairs, then triples. Stages that move the home system need a yes for the golden test
 - [S] GEN: add an Exotic family of worlds, each with its own name (source: Commander)
 - [M] ANOM: design what each of the three choices changes: Exploit, Study, Share (names decided 2026-12-13) (source: Commander)
 - [M] ANOM: "PLANETARY ANOMALY" red alert in the system list; type reads Unknown until scanned (source: Commander)
@@ -54,7 +54,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] ECO: resource web, simple and lined up with planet types (source: Commander)
 
 ## Later
-- [L] GAL: galaxy and star-to-star travel (source: Roadmap.md)
+- [L] GAL: galaxy and star-to-star travel by naturally occurring wormholes that can be kept stable and locked; canon in Generation-Rules.md (source: Commander)
 - [L] FAC: faction lore, differences and dealings; sky colours show who holds a system (source: Commander)
 - [L] ECO: research, faction favour, colonies (source: Commander)
 - [L] ECO: choose the core gameplay loop, then build the first one (source: Roadmap.md)

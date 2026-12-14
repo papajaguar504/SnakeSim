@@ -18,6 +18,11 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 12. Steam and Hycean are in, as Exotic worlds.
 13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
 
+## Travel between systems (Decided, Commander, 2026-12-13)
+Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How many each system has, where they sit and how they are locked is Open.
+
+Label: **Theory**. No wormhole has been observed. General relativity allows traversable ones, but they need matter that breaks the usual energy conditions (Morris & Thorne 1988; Visser 1989), and one paper proposes they could have formed naturally in the early universe (Cramer et al. 1995). Keeping one stable and locked is **Invented**. See Science-Audit.md, section F.
+
 ## Departure from real science (approved by the Commander, 2026-12-13)
 How often things appear is bent for play: common things stay the most common and rare things stay rare, but rare stars and worlds are boosted so the player can actually find them. The Commander: the game would not be exciting without them. 
 ## How common (Decided, Commander, 2026-12-13)
@@ -132,6 +137,8 @@ Asteroid belts (own audit first).
 - https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
 - https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
 - https://eos.org/geofizz/oddballs-of-the-exoplanet-realm
+- https://arxiv.org/abs/astro-ph/9409051 (natural wormholes, Cramer et al. 1995; abstract read in part)
+- https://arxiv.org/abs/0809.0907 (traversable wormholes, Visser 1989; abstract read in part)
 - https://academic.oup.com/mnras/article/480/3/3942/5066191 (white dwarfs within 20 pc; search summary only)
 - https://arxiv.org/pdf/1007.0414 (multiplicity of Sun-like stars; search summary only)
 - https://arxiv.org/abs/2312.03639 (census within 20 pc, star to brown dwarf ratio; abstract read)

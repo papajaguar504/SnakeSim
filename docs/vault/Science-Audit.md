@@ -72,6 +72,16 @@ Section B still matches the code. Section D's open items (D1, D2, D6, D7, D9, D1
 
 Sources for E: https://arxiv.org/pdf/1703.10375 (radius gap), https://arxiv.org/pdf/1005.3084 (giants by star mass), https://arxiv.org/pdf/1610.05765 or https://arxiv.org/pdf/1801.08543 (occurrence reviews), https://arxiv.org/pdf/2412.12264 (M dwarf multiples), https://en.wikipedia.org/wiki/List_of_planet_types (exotic candidates).
 
+## F. Wormholes (Commander, 2026-12-13; decided, not built)
+Systems are connected by naturally occurring wormholes that can be kept stable and locked.
+
+- Theory: general relativity has traversable wormhole solutions, but they break the usual energy conditions, so need "exotic" matter (Visser 1989, https://arxiv.org/abs/0809.0907, after Morris, Thorne and Yurtsever).
+- Natural ones: proposed as possibly formed during Big Bang inflation, and searchable by how they would bend starlight (Cramer et al. 1995, https://arxiv.org/abs/astro-ph/9409051).
+- Observed: none. Neither paper reports one.
+- **Approved departure:** that they exist, sit in reach of star systems, and can be held stable and locked. The last is game fiction.
+
+Both abstracts were read only in part. Read the papers before designing how a wormhole looks or behaves.
+
 ## Sources
 - Star values: Mamajek table, https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
 - Star numbers: https://www.pas.rochester.edu/~emamajek/memo_star_dens.html (percentages calculated here from its densities for M to A)
