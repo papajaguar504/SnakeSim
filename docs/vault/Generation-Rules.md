@@ -56,7 +56,13 @@ Rings lie over the planet's equator, close in where tides stop a moon forming. A
 | Planet count | M 5 to 9, K and G 4 to 8, F 3 to 7, A 2 to 6 | more small close-in planets round M stars (Dressing & Charbonneau 2015); the ranges are a game choice |
 | Sub-Neptunes | About half of systems have one close in; few planets of 1.5 to 2 Earth radii | about half of Sun-like stars (review, arXiv:1801.08543); same half for other stars is a simplification; gap: Fulton et al. 2017 |
 
-Gas giant odds are still Open.
+Chance that a system has a gas giant (Decided, Commander, 2026-12-13):
+
+| Star | M | K | G | F | A |
+|---|---|---|---|---|---|
+| Chance | 6% | 10% | 15% | 20% | 30% |
+
+Departure (approved): about double what is observed, so ringed giants can be found. Observed: about 3% (M) to 14% (A), Johnson et al. 2010; the K, G and F values between them are estimates. Generator v2 still uses 8, 20, 35, 50, 65%.
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
@@ -98,7 +104,7 @@ Decided, not built:
 Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-The split inside each level of How common; gas giant odds; asteroid belts (own audit first).
+The split inside each level of How common; asteroid belts (own audit first).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
@@ -107,6 +113,7 @@ The split inside each level of How common; gas giant odds; asteroid belts (own a
 - https://en.wikipedia.org/wiki/Circumbinary_planet
 - https://www.planetary.org/articles/rings-of-the-solar-system (search summary only)
 - https://arxiv.org/abs/1104.3863 (warm giant rings; abstract read)
+- https://arxiv.org/pdf/1005.3084 (giants by star mass; search summary only)
 - https://arxiv.org/pdf/1706.06204 (spacing and sizes; search summary only)
 - https://arxiv.org/pdf/1501.01623 (small planets round M stars; search summary only)
 - https://arxiv.org/pdf/1801.08543 (sub-Neptunes; search summary only)
