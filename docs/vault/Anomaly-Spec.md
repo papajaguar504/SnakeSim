@@ -12,14 +12,11 @@ Commander, 2026-12-13. Part of Generation-Rules.md. Not built. **Decided** is ca
 8. A second scan offers **three choices**. They must materially affect the game.
 9. After choosing, Low orbit opens and the player can claim the planet for their faction.
 10. The player belongs to one of the five factions (Factions.md).
-
-## Proposed (Claude, awaiting a yes)
-- Before the first scan the list, map and Details window show the type as "Unknown"; size and zone still show, as they can be measured from afar.
-- The type name appears when the first scan finishes.
-- The three choices: **Exploit** (resources now; the world is damaged), **Study** (research, such as better warp or scanners), **Share** (standing with a faction, at the cost of keeping it to yourself).
+11. The three choices are **Exploit** (resources now; the world is damaged), **Study** (research, such as better warp or scanners) and **Share** (standing with a faction, at the cost of keeping it to yourself). What each changes in play is Open.
+12. Before the first scan the list, map and Details window show the type as **Unknown**; size and zone still show, as they can be measured from afar. The type name appears when the first scan finishes.
 
 ## Open
-- The three choices and what each changes. Resources, research and standing do not exist in the game yet.
+- What each of the three choices changes. Resources, research and standing do not exist in the game yet.
 - Which worlds count as anomalies (the exotic family; Utopia too?).
 - How often they appear, and whether a system can hold more than one.
 - The lore texts.

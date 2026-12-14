@@ -37,7 +37,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 ## Next
 - [L] GEN: generator v3 from the canon rules, with the audit fixes; split once the rules are settled (source: Commander)
 - [S] GEN: add an Exotic family of worlds, each with its own name (source: Commander)
-- [M] ANOM: design the three choices and what each changes; proposed: Exploit, Study, Share (source: Commander)
+- [M] ANOM: design what each of the three choices changes: Exploit, Study, Share (names decided 2026-12-13) (source: Commander)
 - [M] ANOM: "PLANETARY ANOMALY" red alert in the system list; type reads Unknown until scanned (source: Commander)
 - [S] ANOM: orbit limits on anomaly worlds: High, then Medium, then Low (changes controls: record in CONTROLS.md) (source: Commander)
 - [M] ANOM: brown and blue shifting cloud cover that draws back after the first scan (source: Commander)
