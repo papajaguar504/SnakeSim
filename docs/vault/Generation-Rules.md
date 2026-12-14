@@ -9,6 +9,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 3. Worlds that scientists currently discuss or think possible are included, not only observed ones.
 4. Star variety and star combinations (binaries, white dwarfs, brown dwarfs and so on) are part of generation and are applied logically.
 5. These rules are settled and documented before systems are generated from them.
+6. Rare worlds each have their own type name, hidden until scanned: the discovery steps are canon in Anomaly-Spec.md.
 
 ## Open: worlds to add
 Already built: lava, barren, toxic, desert, temperate, jungle, ocean, utopia (Invented), ice, ice giant, gas giant, asteroid.
