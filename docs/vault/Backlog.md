@@ -16,7 +16,6 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [M] GEN: settle which new worlds are in and their names (Generation-Rules.md); A chosen: each its own name, Exotic as the rare family (source: Commander)
 - [M] GEN: settle star kinds and pairs: white and brown dwarfs, binaries and more (source: Commander)
 - [M] GEN: settle how common everything is, and which worlds each star can have (source: Commander)
 
@@ -94,6 +93,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] GEN: new worlds settled, 2026-12-13: Sub-Neptune (ordinary); Super-puff, Iron, Stripped core, Diamond, Steam, Hycean, Helium, Eyeball (Exotic); Rogue later; no Coreless (source: Commander)
 - [M] Project documents brought up to date for a many-system game; Process.md and Factions.md added; backlog arranged by epic and size; player joins one of the five factions, 2026-12-13 (source: Commander)
 - [S] Science audit, second pass (planet options and star balance), and the system list: title line removed, columns sort on click, 2026-12-13 (source: Commander)
 - [M] HUD order formalized (system, star, planets, faction, target) and the system list put in columns (type, zone, size in Earths, range), 2026-12-13. Factions named in core/lore.js, invented by design (source: Commander)

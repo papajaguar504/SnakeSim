@@ -10,23 +10,31 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 4. Star variety and star combinations (binaries, white dwarfs, brown dwarfs and so on) are part of generation and are applied logically.
 5. These rules are settled and documented before systems are generated from them.
 6. Rare worlds each have their own type name, hidden until scanned: the discovery steps are canon in Anomaly-Spec.md.
+7. Sub-Neptune is in, as an ordinary world (not Exotic).
+8. Super-puff is in, as an Exotic world.
+9. Rogue planets are in, but only once there is travel between stars.
+10. Iron and Stripped core are in, as Exotic worlds.
+11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it is still Open.
+12. Steam and Hycean are in, as Exotic worlds.
+13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
 
-## Open: worlds to add
+## Worlds (list settled 2026-12-13)
 Already built: lava, barren, toxic, desert, temperate, jungle, ocean, utopia (Invented), ice, ice giant, gas giant, asteroid.
 
-| World | What it is | Label |
-|---|---|---|
-| Sub-Neptune | between Earth and Neptune, thick air | Found |
-| Super-puff | giant size, extremely low density (Kepler-51) | Found |
-| Rogue | adrift with no star | Found (general knowledge, not checked) |
-| Iron | mostly metal core, little mantle | Candidate |
-| Stripped core | bare heart of a gas giant that lost its gas | Candidate |
-| Steam | air of water vapour (GJ 9827 d) | Candidate |
-| Hycean | deep ocean under hydrogen air | Candidate, disputed |
-| Diamond | carbon-rich, diamond interior (PSR J1719-1438 b) | Candidate |
-| Helium | air of helium | Theory |
-| Coreless | rock all the way down | Theory |
-| Eyeball | locked to its star, open sea on the day side only | Theory (general knowledge, not checked) |
+Decided, not built:
+
+| World | Family | What it is | Label |
+|---|---|---|---|
+| Sub-Neptune | ordinary | between Earth and Neptune, thick air | Found |
+| Super-puff | Exotic | giant size, extremely low density (Kepler-51) | Found |
+| Iron | Exotic | mostly metal core, little mantle | Candidate |
+| Stripped core | Exotic | bare heart of a gas giant that lost its gas | Candidate |
+| Diamond | Exotic (rarer) | carbon-rich, diamond interior (PSR J1719-1438 b) | Candidate |
+| Steam | Exotic | air of water vapour (GJ 9827 d) | Candidate |
+| Hycean | Exotic | deep ocean under hydrogen air | Candidate, disputed |
+| Helium | Exotic | air of helium | Theory |
+| Eyeball | Exotic | locked to its star, open sea on the day side only | Theory (general knowledge, not checked) |
+| Rogue | later, with travel between stars | adrift with no star | Found (general knowledge, not checked) |
 
 ## Open: stars and combinations
 Built: M, K, G, F, A single stars, in their real proportions (76, 14, 6, 3, 0.5 %).
