@@ -13,7 +13,10 @@ Talked through 2026-12-13.
 - Its own factions (Factions.md). They matter to the Commander and give the game its identity.
 
 **Proposed (Commander, not yet decided)**
-- A rogue-lite shape: each new game generates its own galaxy, so saved games differ and the map is not already familiar, unlike the fixed worlds of EVE Online and World of Warcraft.
+- A persistent galaxy of your own: one is generated, stays as the default and is there every time you come back. A "Generate Galaxy" button replaces it, and the old one is gone. This grew out of a first idea of a rogue-lite, so that the map is not already familiar, unlike the fixed worlds of EVE Online and World of Warcraft.
+- The point of coming back is to continue your own galaxy.
+- Friends come along in it (how is Open).
+- A very large galaxy, for example 20,000 systems, so discovery lasts a very long time.
 
 **Open**
 - Whether a game ends (won, lost or reset), and whether anything carries over to the next one.
