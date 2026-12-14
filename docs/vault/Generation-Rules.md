@@ -63,6 +63,9 @@ Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the pla
 
 Rings lie over the planet's equator, close in where tides stop a moon forming. All moons orbit outside them.
 
+## Habitable zone (Decided, Commander, 2026-12-13; not built yet)
+The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674): moist greenhouse inside, maximum greenhouse outside (0.99 to 1.70 AU for the Sun), moving with the star's temperature and brightness. Replaces 0.95 to 1.67 AU scaled by brightness alone. The paper's fit covers 2600 to 7200 K, so hotter A stars use the 7200 K value (a simplification). Its coefficient table was read; the later erratum (ApJ 770, 82) was not.
+
 ## Number and spacing of planets (Decided, Commander, 2026-12-13)
 | Rule | Detail | Basis |
 |---|---|---|
