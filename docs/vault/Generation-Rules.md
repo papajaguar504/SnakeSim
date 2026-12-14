@@ -29,6 +29,16 @@ How often things appear is bent for play: common things stay the most common and
 
 Pairs: about 1 system in 4. The split inside each level is Open.
 
+## Moons (Decided, Commander, 2026-12-13)
+| World | Moons | Basis |
+|---|---|---|
+| Locked to its star (including Eyeball) | None | tides would likely have removed them (Sasaki & Barnes 2014, for habitable-zone planets round small stars) |
+| Rocky and ocean worlds | A large moon on 1 in 6, otherwise small moons or none | estimate 1 in 12, range 1 in 45 to 1 in 4 (Elser et al. 2011, simulations) |
+| Giants | All moons together weigh about 1/10,000 of the planet | Canup & Ward 2006 |
+| Utopia (Invented) | 1 to 2, as built | game choice |
+
+Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the player sees them.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 
@@ -69,13 +79,16 @@ Decided, not built:
 Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-The split inside each level of How common; moons; rings; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
+The split inside each level of How common; rings; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
 - https://en.wikipedia.org/wiki/Super-puff
 - https://en.wikipedia.org/wiki/Iron_planet
 - https://en.wikipedia.org/wiki/Circumbinary_planet
+- https://arxiv.org/abs/1105.4616 (large moons of rocky planets; abstract read)
+- https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
+- https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
 - https://eos.org/geofizz/oddballs-of-the-exoplanet-realm
 
 These are summaries. Each world's own rules need a primary source when they are written.
