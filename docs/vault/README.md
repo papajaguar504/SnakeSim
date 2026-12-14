@@ -13,6 +13,7 @@ SnakeSim began as one star system to fly around. As of 2026-12-13 it is growing 
 | Process.md | how work is planned and finished |
 | Code-Notes.md | how the code works |
 | Factions.md | the five factions (canon) |
+| factions/ | faction source lore, not yet reconciled |
 | Generation-Rules.md | what a generated system can hold (canon) |
 | Anomaly-Spec.md | how rare worlds are discovered (canon outline) |
 | Planet-Types.md, System-Concepts.md, Scale-Options.md | planet and scale research behind today's system |

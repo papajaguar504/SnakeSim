@@ -99,6 +99,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] FAC: faction source lore copied into factions/ from RetroStellar and Story Writer, not yet reconciled, 2026-12-13 (source: Commander)
 - [M] GEN: generator v3 stage 1, 2026-12-13: published habitable zone, planet counts, Hill-radius spacing, similar sizes, first planet farther out so food can be found. New home system, seed 42283 (source: Commander)
 - [S] UI: "Home" button, back to the home system, 2026-12-13 (source: Commander)
 - [M] GEN: stage 0, any system opens from the web address (?seed=123), 2026-12-13 (source: Claude, accepted)

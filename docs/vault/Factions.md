@@ -9,6 +9,8 @@ Commander. Invented by design; no science claim. Names and colours in code: `spa
 | The United Systems of Man | purple, white, black |
 | The Noringian Hive | green, gold, white |
 
+Source lore, not yet reconciled or Decided: [factions/](factions/README.md).
+
 ## Decided
 - Factions are a real part of the game (2026-12-13).
 - The player joins one of the five at the start (2026-12-13).
