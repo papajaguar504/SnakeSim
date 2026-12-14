@@ -1,11 +1,13 @@
 # SnakeSim: Roadmap
 
-Written 2026-12-11 after a round of research and a read of the prototype (`space/index.html`). This replaces the old turn-based proposal. **Status: proposed by Claude, not yet approved by the Commander.** Items marked DECIDED repeat decisions already made.
+Written 2026-12-11 after a round of research and a read of the prototype (`space/index.html`). This replaces the old turn-based proposal. **Status: the Direction and the order below are approved; the older phase plan further down is Claude's proposal.** Items marked DECIDED repeat decisions already made.
 
 ## Direction (DECIDED 2026-12-13)
 The game is moving beyond one star system: many generated systems, five factions, and rare worlds to discover and claim.
 
-## Order from here (PROPOSED by Claude, not yet approved)
+## Order from here (DECIDED 2026-12-13)
+The Commander's general order. Side issues may come in between, and the order may change from time to time.
+
 1. Settle the generation rules (Generation-Rules.md). Design talk, in progress.
 2. Generator v3 from those rules, with the audit fixes. Before any saves.
 3. Galaxy and travel between systems (Phase E below).
