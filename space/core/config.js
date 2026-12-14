@@ -1,6 +1,7 @@
 // All tuning numbers live here. Units are arbitrary "units", seconds, and radians.
 // CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
 export const CONFIG = Object.freeze({
+  HOME_SEED: 481,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home with a moon, a belt and giants
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system

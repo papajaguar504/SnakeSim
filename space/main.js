@@ -9,9 +9,10 @@ import { createDetails } from './ui/details.js';
 import { createList } from './ui/list.js';
 import { createMap, mapSwitch } from './ui/map.js';
 import { bodyDetails } from './core/science.js';
+import { seedFromQuery } from './core/rng.js';
 
-const SEED = 481;   // a Sun-like star with an Earth-like home planet, a moon, a belt and giant planets
-const sim = createSim(SEED);
+// ?seed=123 in the address opens that system; otherwise the home system
+const sim = createSim(seedFromQuery(location.search, CONFIG.HOME_SEED));
 newGame(sim);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));

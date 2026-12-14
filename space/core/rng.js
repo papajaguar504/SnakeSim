@@ -22,3 +22,11 @@ export function randInSphere(rand, r) {
     if (x * x + y * y + z * z <= 1) return { x: x * r, y: y * r, z: z * r };
   }
 }
+
+// The master seed named in a web address's query, such as "?seed=123". Only whole numbers that fit in 32 bits count,
+// because larger ones would repeat earlier systems. Anything else gives the fallback.
+export function seedFromQuery(query, fallback) {
+  const match = /[?&]seed=(\d+)(?=&|$)/.exec(query);
+  const seed = match ? Number(match[1]) : NaN;
+  return seed <= 0xFFFFFFFF ? seed : fallback;
+}
