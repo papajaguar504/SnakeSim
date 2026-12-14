@@ -48,6 +48,16 @@ Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the pla
 
 Rings lie over the planet's equator, close in where tides stop a moon forming. All moons orbit outside them.
 
+## Number and spacing of planets (Decided, Commander, 2026-12-13)
+| Rule | Detail | Basis |
+|---|---|---|
+| Spacing | Neighbours typically about 20 mutual Hill radii apart, never under 10 | Weiss et al. 2018: 93% of Kepler pairs are at least 10 apart, peak near 20; "never under 10" is a game rule |
+| Family likeness | Neighbouring small planets are similar in size | Weiss et al. 2018 |
+| Planet count | M 5 to 9, K and G 4 to 8, F 3 to 7, A 2 to 6 | more small close-in planets round M stars (Dressing & Charbonneau 2015); the ranges are a game choice |
+| Sub-Neptunes | About half of systems have one close in; few planets of 1.5 to 2 Earth radii | about half of Sun-like stars (review, arXiv:1801.08543); same half for other stars is a simplification; gap: Fulton et al. 2017 |
+
+Gas giant odds are still Open.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 
@@ -88,7 +98,7 @@ Decided, not built:
 Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-The split inside each level of How common; asteroid belts (own audit first); the number and spacing of planets (Science-Audit.md, E1 to E3).
+The split inside each level of How common; gas giant odds; asteroid belts (own audit first).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
@@ -97,6 +107,10 @@ The split inside each level of How common; asteroid belts (own audit first); the
 - https://en.wikipedia.org/wiki/Circumbinary_planet
 - https://www.planetary.org/articles/rings-of-the-solar-system (search summary only)
 - https://arxiv.org/abs/1104.3863 (warm giant rings; abstract read)
+- https://arxiv.org/pdf/1706.06204 (spacing and sizes; search summary only)
+- https://arxiv.org/pdf/1501.01623 (small planets round M stars; search summary only)
+- https://arxiv.org/pdf/1801.08543 (sub-Neptunes; search summary only)
+- https://arxiv.org/pdf/1703.10375 (radius gap; search summary only)
 - https://arxiv.org/abs/1105.4616 (large moons of rocky planets; abstract read)
 - https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
 - https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
