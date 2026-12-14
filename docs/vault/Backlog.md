@@ -54,6 +54,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] ECO: resource web, simple and lined up with planet types (source: Commander)
 
 ## Later
+- [S] ECO: food is a needed resource, so planets that offer it must be findable (source: Commander)
 - [L] GAL: galaxy and star-to-star travel by naturally occurring wormholes that can be kept stable and locked; canon in Generation-Rules.md (source: Commander)
 - [L] FAC: faction lore, differences and dealings; sky colours show who holds a system (source: Commander)
 - [L] ECO: research, faction favour, colonies (source: Commander)

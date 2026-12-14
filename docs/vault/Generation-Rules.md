@@ -69,10 +69,12 @@ The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674):
 ## Number and spacing of planets (Decided, Commander, 2026-12-13)
 | Rule | Detail | Basis |
 |---|---|---|
-| Spacing | Neighbours typically about 20 mutual Hill radii apart, never under 10 | Weiss et al. 2018: 93% of Kepler pairs are at least 10 apart, peak near 20; "never under 10" is a game rule |
+| Spacing | Neighbouring small planets typically about 30 mutual Hill radii apart, never under 10 (giants below) | Weiss et al. 2018: 93% of Kepler pairs are at least 10 apart, peak near 20; 30 is an approved departure; "never under 10" is a game rule |
 | Family likeness | Neighbouring small planets are similar in size | Weiss et al. 2018 |
 | Planet count | M 5 to 9, K and G 4 to 8, F 3 to 7, A 2 to 6 | more small close-in planets round M stars (Dressing & Charbonneau 2015); the ranges are a game choice |
 | Sub-Neptunes | About half of systems have one close in; few planets of 1.5 to 2 Earth radii | about half of Sun-like stars (review, arXiv:1801.08543); same half for other stars is a simplification; gap: Fulton et al. 2017 |
+
+Departure (approved, Commander, 2026-12-13): typical spacing 30, not the observed 20, so more systems have a world in the habitable zone and food can be found. Rough estimate for Sun-like stars: about 1 system in 2 has a planet in the zone, against about 1 in 4 at 20. Not every such planet offers food (desert worlds do not).
 
 Spacing with giants (Decided, Commander, 2026-12-13; not built yet): a pair that includes a gas or ice giant is never under 7 mutual Hill radii apart, usually about 12; the 10 and 20 above are for pairs of small planets. Basis: Jupiter and Saturn are about 8 apart, Saturn and Uranus and Uranus and Neptune about 14 (calculated from their masses and distances). The numbers are a game choice from one system. Weiss et al.'s sample is mostly small planets (7.8% over 4 Earth radii).
 
