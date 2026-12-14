@@ -11,8 +11,8 @@ test('a Sun-like star gives Earth a one year orbit, about 255 K, inside the habi
   assert.ok(Math.abs(periodYears(1, 1) - 1) < 1e-9);
   assert.ok(Math.abs(periodYears(5.2, 1) - 11.86) < 0.05, 'Jupiter');
   assert.ok(Math.abs(equilibriumTemp(1, 1) - 255) < 2);
-  const z = zones(STARS.G);
-  assert.ok(z.hzIn < 1 && z.hzOut > 1 && z.snow > 2.5);
+  const z = zones({ lum: 1, teff: 5780 });   // the Sun itself: the published 0.99 to 1.70 AU
+  assert.ok(Math.abs(z.hzIn - 0.99) < 0.005 && Math.abs(z.hzOut - 1.70) < 0.01 && z.snow > 2.5, `${z.hzIn} ${z.hzOut}`);
 });
 
 test('nothing but the star is circled faster than the ship can fly', () => {
@@ -73,7 +73,7 @@ test('eclipses: total, ringed, partial and none', () => {
 });
 
 test('a planet is shaded by its moons and a moon by its planet', () => {
-  const { world } = createSim(481), home = world.bodies[world.home];
+  const { world } = createSim(42283), home = world.bodies[world.home];
   const moons = shadowCasters(home, world.bodies);
   assert.equal(moons.length, home.def.moons.length);
   assert.deepEqual(shadowCasters(moons[0], world.bodies), [home]);
@@ -97,7 +97,7 @@ test('orbital floors: air and gravity set them, airless worlds get 50 km, the st
 });
 
 test('Details shows the orbital floor, Orbit Low sits on it, and the ship cannot go under it', () => {
-  const sim = createSim(481), c = sim.cfg;
+  const sim = createSim(42283), c = sim.cfg;
   for (const b of sim.world.bodies.filter((x) => x.def)) {
     const floor = floorRange(b, c);
     assert.ok(bodyDetails(b, sim.world, c).some(([label]) => label === 'Orbital floor'), b.name);

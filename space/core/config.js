@@ -1,11 +1,25 @@
 // All tuning numbers live here. Units are arbitrary "units", seconds, and radians.
 // CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
 export const CONFIG = Object.freeze({
-  HOME_SEED: 481,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home with a moon, a belt and giants
+  HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home with a moon, a belt and giants
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
   UNITS_PER_AU: 2500000,   // scale B (Commander, 2026-12-12): true proportions; one unit is about 60 km
+  // Where the first planet sits, AU round a Sun-like star (scaled by the square root of brightness). A game choice,
+  // approved: far enough out that the habitable zone is often filled, close enough that lava worlds still form.
+  FIRST_PLANET_AU: Object.freeze([0.1, 0.5]),
+  HOT_JUPITER_AU: Object.freeze([0.03, 0.09]),   // a migrated giant round a Sun-like star: orbits of about 10 days or less
+  OUTER_LIMIT_AU: 35,      // no planet farther out than this times the star's mass in Suns
+  // Planet spacing, in mutual Hill radii (docs/vault/Generation-Rules.md): the typical gap, the least allowed, and how
+  // widely gaps scatter. Small pairs: 30 is an approved departure from the observed 20 (Weiss et al. 2018).
+  SPACING_SMALL: Object.freeze({ typical: 30, min: 10, spread: 0.4 }),
+  SPACING_GIANT: Object.freeze({ typical: 12, min: 7, spread: 0.3 }),   // any pair with a gas or ice giant
+  SPACING_MAX_HILL: 1.4,   // no gap times the mutual Hill size passes this, so heavy giants are at most 5.7 x farther out
+  // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
+  // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
+  SIZE_STEP: Object.freeze({ typical: 1.14, spread: 0.34 }),
+  BELT_CLEAR: 1.25,        // the middle of the asteroid belt is at least this far past the planet inside it
   // Orbit tilts, degrees: [usual, upper end]. Ranges approved by the Commander; sources in docs/vault/Orbit-Tilts.md
   TILT_CROWDED: Object.freeze([1.5, 5]),    // ordinary planets
   TILT_LOOSE: Object.freeze([8, 25]),       // systems with few planets, and gas giants beyond the snow line
@@ -131,7 +145,7 @@ export const VIEW = Object.freeze({
     strength: 0.44,      // how bright: 80 % of the subtle sample the Commander picked
     cover: 0,            // more than 0 puts cloud over more of the sky
     size: 1024,          // pixels along each face of the sky box
-    picked: Object.freeze({ 481: 7.3 }),   // the home system shows the very sky that was approved
+    picked: Object.freeze({ 42283: 7.3 }),   // the home system shows the very sky that was approved
     // Glowing hydrogen (red) and its hottest parts, doubly ionised oxygen (teal), dust reflecting blue starlight.
     // Factions will later bring their own sets.
     colors: Object.freeze({ hydrogen: 0x8c1221, hot: 0xf26b4d, oxygen: 0x0d8c8c, reflection: 0x1f4dd9 }),

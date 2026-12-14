@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { createSim, step, setTarget, engageWarp, targetInfo, emptyInput, speedOf, engageAutopilot, engageOrbit, stopShip, cancelAutopilot } from '../core/sim.js';
 import { stopRange, orbitRange, warpSeconds } from '../core/autopilot.js';
 
-const HOME = createSim(481).world.home;
-const OUTER = Math.max(...createSim(481).world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id));
-function start(id, seed = 481) {
+const HOME = createSim(42283).world.home;
+const OUTER = Math.max(...createSim(42283).world.bodies.filter((b) => b.kind === 'planet').map((b) => b.id));
+function start(id, seed = 42283) {
   const sim = createSim(seed);
   setTarget(sim, id);
   assert.equal(engageWarp(sim), true);
@@ -39,7 +39,7 @@ test('no trip takes more than 5 minutes, however far', () => {
 });
 
 test('warp reaches a moon of a far gas giant', () => {
-  const sim = start(createSim(481).world.bodies.filter((b) => b.kind === 'moon').pop().id);
+  const sim = start(createSim(42283).world.bodies.filter((b) => b.kind === 'moon').pop().id);
   arrive(sim);
   checkThere(sim);
 });
@@ -84,7 +84,7 @@ test('warp needs a target', () => {
 
 test('every orbit ring warps to a far target, then finishes the order without overshooting', () => {
   for (const [order, ring] of [[engageOrbit, 'low'], [engageOrbit, 'medium'], [engageOrbit, 'high']]) {
-    const sim = createSim(481);
+    const sim = createSim(42283);
     const giant = sim.world.bodies.filter((b) => b.kind === 'planet').reduce((a, b) => (b.radius > a.radius ? b : a));
     setTarget(sim, giant.id);
     order(sim, ring);
@@ -102,7 +102,7 @@ test('every orbit ring warps to a far target, then finishes the order without ov
 });
 
 test('a near target is flown to without warp', () => {
-  const sim = createSim(481);
+  const sim = createSim(42283);
   setTarget(sim, sim.world.home);
   engageAutopilot(sim);
   assert.equal(sim.autopilot.mode, 'approach');
@@ -111,7 +111,7 @@ test('a near target is flown to without warp', () => {
 });
 
 test('Fly to never warps: a far target is flown to at cruise speed', () => {
-  const sim = createSim(481);
+  const sim = createSim(42283);
   setTarget(sim, OUTER);
   assert.equal(engageAutopilot(sim), true);
   let top = 0;

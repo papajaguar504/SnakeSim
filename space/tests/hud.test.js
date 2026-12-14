@@ -12,7 +12,7 @@ function readout(sim, input = emptyInput()) {
 }
 
 test('the readout shows speed relative to the body the ship moves with, named, on one line', () => {
-  const sim = createSim(481), home = sim.world.bodies[sim.world.home];
+  const sim = createSim(42283), home = sim.world.bodies[sim.world.home];
   const match = (extra) => {   // move with the home planet, plus `extra` units/s of our own
     const v = bodyVelocity(sim.world.bodies, home, sim.worldT);
     Object.assign(sim.ship, { vx: v.x + extra, vy: v.y, vz: v.z });
@@ -29,7 +29,7 @@ test('the readout shows speed relative to the body the ship moves with, named, o
 });
 
 test('the readout starts with system, star, planets, faction and target, in that order', () => {
-  const sim = createSim(481), { system } = sim.world;
+  const sim = createSim(42283), { system } = sim.world;
   const lines = readout(sim).split('<br>');
   assert.match(lines[0], /^System: SS-\d{4}$/);
   assert.match(lines[1], new RegExp(`^Star: ${system.star.type}, \\S+ \\S+ \\S+$`));
@@ -39,7 +39,7 @@ test('the readout starts with system, star, planets, faction and target, in that
 });
 
 test('the readout names the target and what the autopilot is doing', () => {
-  const sim = createSim(481), home = sim.world.bodies[sim.world.home];
+  const sim = createSim(42283), home = sim.world.bodies[sim.world.home];
   assert.match(readout(sim), /Target: none/);
   setTarget(sim, home.id);
   engageAutopilot(sim);
@@ -49,7 +49,7 @@ test('the readout names the target and what the autopilot is doing', () => {
 });
 
 test('a message says when the ship enters and leaves warp, and Home does not count as leaving', () => {
-  const sim = createSim(481), banner = { textContent: '', className: '' };
+  const sim = createSim(42283), banner = { textContent: '', className: '' };
   const hud = createHud({ innerHTML: '' }, banner);
   const run = (until) => {
     for (let i = 0; i < 60 * 300 && sim.warping !== until; i++) step(sim, emptyInput());

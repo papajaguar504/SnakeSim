@@ -1,12 +1,14 @@
 // A star system as plain data, generated from a seed. Nothing here knows about drawing.
 // Bump GENERATOR_VERSION whenever the generator changes, so old saves can keep the old result.
-// Version 2 (2026-12-12): real stars and true proportions (scale B). The science and every simplification are in
-// docs/vault/Planet-Types.md and docs/vault/Scale-Options.md. Version 1 was dropped: no saves existed.
+// Version 3 (2026-12-13): planet numbers, spacing, similar sizes and the published habitable zone, from
+// docs/vault/Generation-Rules.md. The rest of the science is in docs/vault/Planet-Types.md and Scale-Options.md.
+// Versions 1 and 2 were dropped: no saves existed.
 import { rng, deriveSeed } from './rng.js';
 import { STARS, zones, equilibriumTemp, gm, SUN_RADIUS_AU, EARTH_RADIUS_AU, EARTH_PER_SUN, YEAR_S } from './science.js';
 import { TYPES, BY_STAR } from './planets.js';
+import { GIANTS } from './spin.js';
 
-export const GENERATOR_VERSION = 2;   // orbit tilts changed in place 2026-12-13, before any saves existed
+export const GENERATOR_VERSION = 3;
 
 const LETTERS = 'abcdefgh';
 const TAU = Math.PI * 2;
@@ -32,14 +34,27 @@ function worldType(rand, au, star, z) {
   return 'ice';
 }
 
+// A number from a bell curve (middle 0, spread 1), made from two numbers between 0 and 1.
+const bell = (u, v) => Math.sqrt(-2 * Math.log(1 - u)) * Math.cos(TAU * v);
+
+const RADII = { lava: [0.4, 1.5], barren: [0.3, 1.2], toxic: [0.8, 1.6], desert: [0.4, 1.2], temperate: [0.8, 1.6],
+  jungle: [0.9, 1.8], ocean: [1, 2.5], utopia: [1, 1.5], ice: [0.3, 1.2] };
+
 // Radius (Earths) and mass (Earths). Rocky mass follows radius^3.7 (Zeng et al. 2016, approximately R = M^0.27).
-function sizeAndMass(rand, type) {
-  const between = (lo, hi) => lo + rand() * (hi - lo);
-  if (type === 'gas') return { radiusE: between(9, 12.5), massE: 60 * Math.pow(15, rand()) };
-  if (type === 'icegiant') { const radiusE = between(3.5, 4.5); return { radiusE, massE: 17 * (radiusE / 3.9) ** 2 }; }
-  const ranges = { lava: [0.4, 1.5], barren: [0.3, 1.2], toxic: [0.8, 1.6], desert: [0.4, 1.2], temperate: [0.8, 1.6],
-    jungle: [0.9, 1.8], ocean: [1, 2.5], utopia: [1, 1.5], ice: [0.3, 1.2] };
-  const radiusE = between(...ranges[type]);
+// A small planet takes after `from`, the radius of the small planet inside it (Weiss et al. 2018). A size past its
+// type's limits is folded back inside them, so planets do not pile up on the limits.
+function sizeAndMass(type, roll, from, cfg) {
+  const between = (lo, hi, u) => lo + u * (hi - lo);
+  if (type === 'gas') return { radiusE: between(9, 12.5, roll.size), massE: 60 * Math.pow(15, roll.mass) };
+  if (type === 'icegiant') { const radiusE = between(3.5, 4.5, roll.size); return { radiusE, massE: 17 * (radiusE / 3.9) ** 2 }; }
+  const [lo, hi] = RADII[type];
+  let radiusE = between(lo, hi, roll.size);
+  if (from) {
+    radiusE = from * cfg.SIZE_STEP.typical * Math.exp(cfg.SIZE_STEP.spread * bell(roll.size, roll.mass));
+    if (radiusE > hi) radiusE = hi * hi / radiusE;
+    if (radiusE < lo) radiusE = lo * lo / radiusE;
+    radiusE = Math.min(hi, Math.max(lo, radiusE));
+  }
   const massE = type === 'ocean' ? 0.7 * radiusE ** 3 : type === 'ice' ? 0.45 * radiusE ** 3 : radiusE ** 3.7;
   return { radiusE, massE };
 }
@@ -72,7 +87,7 @@ function makeMoons(rand, p, star, z, cfg) {
   for (let i = 0; i < count; i++) {
     const a = radii * p.radius;
     if (a > 0.45 * hill) break;
-    let type = p.au > z.snow ? 'ice' : 'barren';
+    let type = p.au >= z.snow ? 'ice' : 'barren';
     if (p.type === 'gas' && i === 0 && rand() < 0.25) type = 'lava';   // tidally heated, like Io
     const radiusE = Math.min(between(...size), p.radiusE * 0.3);
     moons.push({
@@ -85,7 +100,16 @@ function makeMoons(rand, p, star, z, cfg) {
   return moons;
 }
 
+// Widely spaced giants can run out of room before the system has the fewest planets its star should have. Such a system
+// is built again, from the same numbers, with one giant fewer.
 export function generateSystem(seed, cfg) {
+  for (let drop = 0; ; drop++) {
+    const system = build(seed, cfg, drop);
+    if (system.planets.length >= BY_STAR[system.star.type].planets[0] || drop === 4) return system;
+  }
+}
+
+function build(seed, cfg, drop) {
   const rand = rng(deriveSeed(seed, `system/v${GENERATOR_VERSION}`));
   const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
   const type = weighted(rand, Object.fromEntries(Object.entries(STARS).map(([k, s]) => [k, s.weight])));
@@ -98,10 +122,39 @@ export function generateSystem(seed, cfg) {
   const hotJupiter = rand() < 0.01;
 
   const planets = [];
-  let belt = null, slotBelt = false;
-  let au = Math.max((0.08 + rand() * 0.2) * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);
-  const add = (planetType) => {
-    const { radiusE, massE } = sizeAndMass(rand, planetType);
+  let belt = null, slotBelt = false, full = false;
+  const [near, far] = cfg.FIRST_PLANET_AU;
+  let floor = Math.max((near + rand() * (far - near)) * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);   // nothing closer
+  const limit = cfg.OUTER_LIMIT_AU * star.mass;
+  let small = 0;   // radius of the outermost small planet so far
+  const draw = () => ({ type: rand(), size: rand(), mass: rand(), gap: rand(), gap2: rand() });
+  let roll = draw();   // the next planet's numbers
+
+  // Where a planet of this mass would go: some mutual Hill radii past the last one, and never inside `floor`.
+  const place = (massE, giant) => {
+    const last = planets[planets.length - 1];
+    if (!last) return floor;
+    const rule = giant || GIANTS.includes(last.type) ? cfg.SPACING_GIANT : cfg.SPACING_SMALL;
+    const hillSize = Math.cbrt((last.massE + massE) * EARTH_PER_SUN / (3 * star.mass));
+    const drawn = rule.typical * Math.exp(rule.spread * bell(roll.gap, roll.gap2));
+    const half = Math.max(rule.min, Math.min(drawn, cfg.SPACING_MAX_HILL / hillSize)) * hillSize / 2;
+    return Math.max(floor, last.au * (1 + half) / (1 - half));   // half = (a2 - a1) / (a2 + a1)
+  };
+
+  // The type and size depend on the distance, and the distance on the mass: move outward until they agree.
+  // Returns false, adding nothing, if the planet would end up at `stop` or beyond.
+  const add = (typeAt, stop = Infinity) => {
+    let au = floor, planetType, size;
+    for (;;) {
+      planetType = typeAt(au);
+      size = sizeAndMass(planetType, roll, small, cfg);
+      const next = place(size.massE, GIANTS.includes(planetType));
+      if (next <= au) break;
+      au = next;
+    }
+    if (au >= stop) return false;
+    if (planets.length && au >= limit) { full = true; return false; }
+    const { radiusE, massE } = size;
     const p = {
       id: planets.length + 1, kind: 'planet', type: planetType, name: `Planet ${planets.length + 1}`,
       au, a: au * U, radiusE, massE, radius: radiusE * EARTH_RADIUS_AU * U, color: TYPES[planetType].color,
@@ -109,26 +162,46 @@ export function generateSystem(seed, cfg) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    au *= 1.4 + rand() * 0.7;
+    if (!GIANTS.includes(planetType)) small = radiusE;
+    roll = draw();
+    return true;
   };
 
-  if (hotJupiter) { add('gas'); au = Math.max(au * 3, 0.1 * Math.sqrt(star.lum)); }
-  const limit = 35 * star.mass;
-  const pending = [...giants];
+  if (hotJupiter) {   // a giant that has moved in close; the other planets start well outside it
+    const first = floor, [near, far] = cfg.HOT_JUPITER_AU;
+    floor = Math.max((near + rand() * (far - near)) * Math.cbrt(star.mass), 4 * star.radius * SUN_RADIUS_AU);
+    add(() => 'gas');
+    floor = Math.max(first, planets[0].au * 3);
+  }
+  const pending = giants.slice(0, Math.max(0, giants.length - drop));
   const wantMore = () => planets.length < 10 && (planets.length < target || pending.length > 0);
-  while (au < limit && (wantMore() || !slotBelt)) {
+  while (!full && (wantMore() || !slotBelt)) {
+    const last = planets[planets.length - 1];
+    let au = place(last ? last.massE : 0, false);   // about where the next one would go...
+    if (pending.length && (au >= z.snow || planets.length >= target - pending.length)) {   // ...closer in if it is a giant
+      au = Math.max(place(pending[0] === 'gas' ? 60 : 17, true), au >= z.snow ? z.snow : 0);
+    }
+    if (au >= limit) break;
     if (au >= z.snow && !slotBelt) {   // the first slot past the snow line: where an asteroid belt can survive
       slotBelt = true;
       if (pending.length || rand() < 0.8) {   // most systems have a belt (Commander)
-        belt = { inner: au * 0.85 * U, outer: au * 1.2 * U, mid: au * U };
-        au *= 1.8;
+        const mid = Math.max(au, last ? last.au * cfg.BELT_CLEAR : 0);
+        belt = { inner: mid * 0.85 * U, outer: mid * 1.2 * U, mid: mid * U };
+        floor = mid * 1.8;
         continue;
       }
     }
-    if (!wantMore()) { if (au >= z.snow) break; au = z.snow; continue; }   // all planets placed: only the belt is left
-    if (au >= z.snow) add(pending.shift() || (rand() < 0.3 ? 'icegiant' : 'ice'));
-    else if (planets.length < target - pending.length) add(worldType(rand, au, star, z));
-    else au = z.snow;   // inner system is full: jump out to where the giants form
+    if (!wantMore()) { if (au >= z.snow) break; floor = z.snow; continue; }   // all planets placed: only the belt is left
+    if (au >= z.snow) {
+      floor = Math.max(floor, z.snow);   // ice and giants form only out here, however light the one placed is
+      const next = pending.shift() || (rand() < 0.3 ? 'icegiant' : 'ice');
+      add(() => next);
+    }
+    else if (planets.length < target - pending.length) {
+      // A planet that would cross the snow line waits until the belt has had the first slot out there.
+      if (!add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow) && !full) floor = z.snow;
+    }
+    else floor = z.snow;   // inner system is full: jump out to where the giants form
   }
 
   // How far each orbit is tipped out of the system's plane (docs/vault/Orbit-Tilts.md). Which case a planet is in is only

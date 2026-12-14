@@ -3,16 +3,17 @@
 // https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
 // color: how the star looks, from Harre & Heller 2021, "Digital color codes of stars", Table 5 (https://arxiv.org/abs/2101.06254),
 // at the row nearest the star's temperature: 3400, 5100, 5800, 6500 and (A5V, not listed) 8000 K.
+// teff: surface temperature in kelvin, from the same Mamajek table.
 // weight: share of M to A dwarfs near the Sun, from https://www.pas.rochester.edu/~emamajek/memo_star_dens.html
 import { TYPES } from './planets.js';
 import { GIANTS } from './spin.js';
 
 export const STARS = Object.freeze({
-  M: { spectral: 'M3V', label: 'red dwarf',         short: 'small red dwarf', mass: 0.37, radius: 0.36, lum: 0.0162, weight: 77,  color: 0xffa250 },
-  K: { spectral: 'K2V', label: 'orange dwarf',      short: 'cool orange dwarf', mass: 0.82, radius: 0.78, lum: 0.37,   weight: 14,  color: 0xffd6b0 },
-  G: { spectral: 'G2V', label: 'yellow dwarf',      short: 'medium yellow dwarf', mass: 1.00, radius: 1.01, lum: 1.02,   weight: 6,   color: 0xffede6 },
-  F: { spectral: 'F5V', label: 'yellow-white star', short: 'hot yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6,    weight: 3,   color: 0xdddeff },
-  A: { spectral: 'A5V', label: 'white star',        short: 'hot white star', mass: 1.88, radius: 1.79, lum: 12.3,   weight: 0.6, color: 0x9ab0ff },
+  M: { spectral: 'M3V', label: 'red dwarf',         short: 'small red dwarf', mass: 0.37, radius: 0.36, lum: 0.0162, teff: 3430, weight: 77,  color: 0xffa250 },
+  K: { spectral: 'K2V', label: 'orange dwarf',      short: 'cool orange dwarf', mass: 0.82, radius: 0.78, lum: 0.37, teff: 5100, weight: 14,  color: 0xffd6b0 },
+  G: { spectral: 'G2V', label: 'yellow dwarf',      short: 'medium yellow dwarf', mass: 1.00, radius: 1.01, lum: 1.02, teff: 5770, weight: 6,   color: 0xffede6 },
+  F: { spectral: 'F5V', label: 'yellow-white star', short: 'hot yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6, teff: 6550, weight: 3,   color: 0xdddeff },
+  A: { spectral: 'A5V', label: 'white star',        short: 'hot white star', mass: 1.88, radius: 1.79, lum: 12.3, teff: 8100, weight: 0.6, color: 0x9ab0ff },
 });
 
 // Standard constants.
@@ -78,11 +79,16 @@ export const ALBEDO = 0.3;   // share of light reflected: Earth's value, assumed
 // r = distance to the parent x (mass / parent mass)^(2/5). Earth: about 924,000 km. Used in mission design (patched conics).
 export const sphereOfInfluence = (distance, mass, parentMass) => distance * (mass / parentMass) ** 0.4;
 
-// Zone edges in AU, all scaled by the square root of the star's brightness (a simplification).
-// Habitable zone from Kopparapu et al. 2013 (the Sun's 0.95 to 1.67 AU); snow line about 2.7 AU for the Sun.
+// Habitable zone: Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674), the starlight a planet may get, in Earth's
+// share, at the moist greenhouse (inner) and maximum greenhouse (outer) limits, fitted to the star's temperature:
+// S = s + a*x + b*x^2 + c*x^3 + d*x^4 with x = teff - 5780. The fit ends at 7200 K, so hotter stars use that value
+// (a simplification). For the Sun: 0.99 to 1.70 AU. Snow line about 2.7 AU for the Sun, scaled by brightness alone.
+const MOIST = [1.0140, 8.1774e-5, 1.7063e-9, -4.3241e-12, -6.6462e-16];
+const MAXIMUM = [0.3438, 5.8942e-5, 1.6558e-9, -3.0045e-12, -5.2983e-16];
 export function zones(star) {
-  const k = Math.sqrt(star.lum);
-  return { hzIn: 0.95 * k, hzOut: 1.67 * k, snow: 2.7 * k };
+  const x = Math.min(star.teff, 7200) - 5780;
+  const edge = ([s, a, b, c, d]) => Math.sqrt(star.lum / (s + a * x + b * x ** 2 + c * x ** 3 + d * x ** 4));
+  return { hzIn: edge(MOIST), hzOut: edge(MAXIMUM), snow: 2.7 * Math.sqrt(star.lum) };
 }
 
 // Kepler's third law: years = sqrt(AU^3 / star mass).

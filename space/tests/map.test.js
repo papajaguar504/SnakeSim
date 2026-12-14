@@ -6,7 +6,7 @@ import { VIEW } from '../core/config.js';
 import { fitView, toScreen, zoomAt, visibleBodies, pickBody, orbitPath, focusView, glideView, mapSwitch } from '../ui/map.js';
 
 const W = 1600, H = 900;
-const bodies = createSim(481).world.bodies;
+const bodies = createSim(42283).world.bodies;
 const moon = bodies.find((b) => b.kind === 'moon');
 const planet = bodies[moon.parent];
 const near = (b, scale) => ({ cx: b.x, cz: b.z, scale });

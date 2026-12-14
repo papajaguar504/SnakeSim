@@ -24,9 +24,9 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 ## C. Smaller simplifications
 - Orbits are perfect circles. Their tilts follow Orbit-Tilts.md. Planets spin and tilt (Spin-and-Tilt.md), giants are flattened, but there are no seasons.
 - Temperature assumes one reflectiveness for every world and no atmosphere.
-- Planet counts, spacing, the odds of gas giants and of each living world, and moon counts are game choices that follow the real trends.
+- The odds of gas giants and of each living world, moon counts and where the first planet sits are game choices. Planet counts, spacing and size likeness follow Generation-Rules.md, with its approved departures.
 - Rocky mass uses radius^3.7 (Zeng et al. 2016, from Claude's general knowledge).
-- Every system's zones are scaled by brightness only.
+- The snow line is scaled by brightness only; the habitable zone also by the star's temperature.
 - The orbit ring names (LEO, GPS, GEO) use Earth's proportions for every body.
 
 ## D. Audit of 2026-12-13
@@ -40,12 +40,12 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D4 | The asteroid belt's rocks stood still | Fixed 2026-12-13: each goes round at its Kepler rate |
 | D5 | Orbiting from above or below circled a point that was not the planet's centre | Fixed 2026-12-13: every orbit is centred on the body |
 | D6 | Gas giant mass and size are rolled separately (0.18 to 6.6 g/cm^3; Jupiter 1.33, Saturn 0.69) | Open, stage 3 |
-| D7 | Habitable zone 0.95 to 1.67 AU is the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://pure.psu.edu/en/publications/habitable-zones-around-main-sequence-stars-new-estimates/) | Open, stage 3 |
+| D7 | Habitable zone 0.95 to 1.67 AU was the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://arxiv.org/abs/1301.6674) | Fixed 2026-12-13 (generator v3). A stars use the 7200 K end of the fit |
 | D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
 | D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |
 | D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Fixed 2026-12-13: only ice moons close to a giant are cracked |
 | D11 | No eclipses or shadows; no Milky Way | Eclipses fixed 2026-12-13. Milky Way built, then removed: the Commander chose a nebula sky (Sky.md) |
-| D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Double stars later; the rest stage 3 |
+| D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Spacing fixed 2026-12-13 (mutual Hill radii). Double stars later; moons stage 3 |
 | D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |
 | D14 | Desert worlds' look has no checked source | Open, stage 5 |
 
@@ -68,7 +68,7 @@ Asked by the Commander before other systems are generated. Game figures are meas
 
 Candidates for an "Exotic" type: iron world (candidates seen), stripped giant core (candidates), hycean ocean world (hypothetical, disputed), carbon world (theory only).
 
-Section B still matches the code. Section D's open items (D1, D2, D6, D7, D9, D12, D13, D14) are unchanged.
+Section B still matches the code. Section D's open items (D1, D2, D6, D9, D13, D14) are unchanged; D7 was fixed and D12 partly, later the same day.
 
 Sources for E: https://arxiv.org/pdf/1703.10375 (radius gap), https://arxiv.org/pdf/1005.3084 (giants by star mass), https://arxiv.org/pdf/1610.05765 or https://arxiv.org/pdf/1801.08543 (occurrence reviews), https://arxiv.org/pdf/2412.12264 (M dwarf multiples), https://en.wikipedia.org/wiki/List_of_planet_types (exotic candidates).
 

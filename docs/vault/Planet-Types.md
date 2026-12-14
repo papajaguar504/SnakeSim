@@ -1,5 +1,5 @@
 # Planet types (draft for the Commander to mark up)
-2026-12-12. Describes today's generator only; the rules for new systems are in Generation-Rules.md. Built in generator v2 (`space/core/planets.js`, `space/core/system.js`); the Commander can still change any of it. Rule: **everything flows from the star type.**
+2026-12-12. Written for generator v2: planet numbers, spacing, sizes and the habitable zone changed in v3 (2026-12-13). Elsewhere it describes today's generator; the rules for new systems are in Generation-Rules.md. Built in generator v2, now v3 (`space/core/planets.js`, `space/core/system.js`); the Commander can still change any of it. Rule: **everything flows from the star type.**
 
 Marks: **[S]** from a source below, **[C]** calculated here from a source, **[K]** Claude's general knowledge (not checked this session), **[G]** a game choice, open to change.
 

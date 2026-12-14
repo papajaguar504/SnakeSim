@@ -18,9 +18,9 @@ export const TYPES = Object.freeze({
 // Per star: how many planets, the chance of gas giants (rises with star mass: arXiv 1805.00023; the values are game
 // choices), and the weights of the living worlds in the habitable zone (game choices).
 export const BY_STAR = Object.freeze({
-  M: { planets: [4, 8], giants: 0.08, hz: { temperate: 1,   jungle: 0.2, ocean: 2,   desert: 3, utopia: 0 } },
+  M: { planets: [5, 9], giants: 0.08, hz: { temperate: 1,   jungle: 0.2, ocean: 2,   desert: 3, utopia: 0 } },
   K: { planets: [4, 8], giants: 0.2,  hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
-  G: { planets: [5, 9], giants: 0.35, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
-  F: { planets: [3, 8], giants: 0.5,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
+  G: { planets: [4, 8], giants: 0.35, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
+  F: { planets: [3, 7], giants: 0.5,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
   A: { planets: [2, 6], giants: 0.65, hz: { temperate: 0.2, jungle: 0,   ocean: 0.5, desert: 3, utopia: 0 } },
 });

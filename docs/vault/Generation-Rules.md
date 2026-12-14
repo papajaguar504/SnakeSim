@@ -63,8 +63,13 @@ Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the pla
 
 Rings lie over the planet's equator, close in where tides stop a moon forming. All moons orbit outside them.
 
-## Habitable zone (Decided, Commander, 2026-12-13; not built yet)
+## Habitable zone (Decided, Commander, 2026-12-13; built)
 The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674): moist greenhouse inside, maximum greenhouse outside (0.99 to 1.70 AU for the Sun), moving with the star's temperature and brightness. Replaces 0.95 to 1.67 AU scaled by brightness alone. The paper's fit covers 2600 to 7200 K, so hotter A stars use the 7200 K value (a simplification). Its coefficient table was read; the later erratum (ApJ 770, 82) was not.
+
+## Balance (Decided, Commander, 2026-12-13)
+- The rules must allow every planet type to be generated.
+- There must be enough food worlds to sustain a game of exploration.
+- First planet 0.10 to 0.50 AU round a Sun-like star, scaled by the square root of brightness (a game choice, was 0.08 to 0.28). Measured over 20,000 systems with stage 1: a food world in about 41% of all systems (Sun-like 41%, orange 46%, red dwarf 41%, F 21%, A 3%); every planet type turns up.
 
 ## Number and spacing of planets (Decided, Commander, 2026-12-13)
 | Rule | Detail | Basis |
@@ -76,7 +81,7 @@ The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674):
 
 Departure (approved, Commander, 2026-12-13): typical spacing 30, not the observed 20, so more systems have a world in the habitable zone and food can be found. Rough estimate for Sun-like stars: about 1 system in 2 has a planet in the zone, against about 1 in 4 at 20. Not every such planet offers food (desert worlds do not).
 
-Spacing with giants (Decided, Commander, 2026-12-13; not built yet): a pair that includes a gas or ice giant is never under 7 mutual Hill radii apart, usually about 12; the 10 and 20 above are for pairs of small planets. Basis: Jupiter and Saturn are about 8 apart, Saturn and Uranus and Uranus and Neptune about 14 (calculated from their masses and distances). The numbers are a game choice from one system. Weiss et al.'s sample is mostly small planets (7.8% over 4 Earth radii).
+Spacing with giants (Decided, Commander, 2026-12-13; built): a pair that includes a gas or ice giant is never under 7 mutual Hill radii apart, usually about 12; the 10 and 20 above are for pairs of small planets. Basis: Jupiter and Saturn are about 8 apart, Saturn and Uranus and Uranus and Neptune about 14 (calculated from their masses and distances). The numbers are a game choice from one system. Weiss et al.'s sample is mostly small planets (7.8% over 4 Earth radii).
 
 Chance that a system has a gas giant (Decided, Commander, 2026-12-13):
 
@@ -84,7 +89,7 @@ Chance that a system has a gas giant (Decided, Commander, 2026-12-13):
 |---|---|---|---|---|---|
 | Chance | 6% | 10% | 15% | 20% | 30% |
 
-Departure (approved): about double what is observed, so ringed giants can be found. Observed: about 3% (M) to 14% (A), Johnson et al. 2010; the K, G and F values between them are estimates. Generator v2 still uses 8, 20, 35, 50, 65%.
+Departure (approved): about double what is observed, so ringed giants can be found. Observed: about 3% (M) to 14% (A), Johnson et al. 2010; the K, G and F values between them are estimates. The generator still uses 8, 20, 35, 50, 65% (stage 2).
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
