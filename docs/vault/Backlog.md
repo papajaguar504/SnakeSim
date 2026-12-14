@@ -16,7 +16,6 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-- [M] GEN: settle star kinds and pairs: white and brown dwarfs, binaries and more (source: Commander)
 - [M] GEN: settle how common everything is, and which worlds each star can have (source: Commander)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
@@ -66,6 +65,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [L] FLY: bigger ships, earned through research (source: Commander)
 - [M] FLY: research lets the ship drop out of warp early (source: Commander)
 - [L] GEN: comets, rogue planets, Lagrange points as battle sites (source: Commander)
+- [L] GEN: black holes, once there is travel between stars (source: Claude, accepted)
 - [L] FLY: landing on planets (source: Commander)
 - [S] SCI: orbital floor for the star, set by heat
 - [S] UI: planet names, elliptical orbits (source: Roadmap.md)
@@ -93,6 +93,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Q17: Hosting (GitHub Pages or elsewhere)? (source: Brief.md)
 
 ## Recently Done
+- [M] GEN: star kinds and groups settled, 2026-12-13: brown dwarfs, white dwarfs, red giants, O and B giants, neutron stars and pulsars, pairs (both kinds), triples; black holes later (source: Commander)
 - [M] GEN: new worlds settled, 2026-12-13: Sub-Neptune (ordinary); Super-puff, Iron, Stripped core, Diamond, Steam, Hycean, Helium, Eyeball (Exotic); Rogue later; no Coreless (source: Commander)
 - [M] Project documents brought up to date for a many-system game; Process.md and Factions.md added; backlog arranged by epic and size; player joins one of the five factions, 2026-12-13 (source: Commander)
 - [S] Science audit, second pass (planet options and star balance), and the system list: title line removed, columns sort on click, 2026-12-13 (source: Commander)
