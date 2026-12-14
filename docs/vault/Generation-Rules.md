@@ -14,7 +14,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 8. Super-puff is in, as an Exotic world.
 9. Rogue planets are in, but only once there is travel between stars.
 10. Iron and Stripped core are in, as Exotic worlds.
-11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it is still Open.
+11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it: see the table of worlds by star.
 12. Steam and Hycean are in, as Exotic worlds.
 13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
 
@@ -27,7 +27,17 @@ How often things appear is bent for play: common things stay the most common and
 | Uncommon | White dwarfs, red giants | about 1 system in 10, both together, counted separately from Rare |
 | Everyday | Ordinary stars, brown dwarfs, pairs, ordinary worlds | all the rest |
 
-Pairs: about 1 system in 4. The split inside each level is Open.
+Pairs: about 1 system in 4.
+
+Inside Uncommon (Decided, Commander, 2026-12-13): white dwarfs 7 systems in 100, red giants 3 in 100. White dwarfs are common in real space (139 within 20 parsecs, Hollands et al. 2018, search summary only); red giants are boosted so the player finds them (that they are far rarer is general knowledge, not checked).
+
+Inside Rare (Decided, Commander, 2026-12-13), in 100 systems: ordinary star with an Exotic world 6, triple 2, neutron star or pulsar 1, O or B giant 1. Exotic worlds round white dwarfs, red giants or neutron stars count within those stars' shares.
+
+Departure (approved): triples are much rarer than in real space, where about 1 in 10 Sun-like stars is in a group of three or more (Raghavan et al. 2010, search summary only).
+
+Inside Everyday (Decided, Commander, 2026-12-13), in 100 systems: ordinary single star 45, pair 25, brown dwarf 10. Brown dwarfs are below real (about 1 for every 4 stars, Kirkpatrick et al. 2024, abstract read) because their systems are small.
+
+Pairs (Decided, Commander, 2026-12-13), in 100 systems: planets round one star 19, round both stars 6. That most known planets in pairs circle one star is general knowledge, not checked.
 
 ## Moons (Decided, Commander, 2026-12-13)
 | World | Moons | Basis |
@@ -104,7 +114,7 @@ Decided, not built:
 Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
-The split inside each level of How common; asteroid belts (own audit first).
+Asteroid belts (own audit first).
 
 ## Sources
 - https://en.wikipedia.org/wiki/List_of_planet_types
@@ -122,5 +132,8 @@ The split inside each level of How common; asteroid belts (own audit first).
 - https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
 - https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
 - https://eos.org/geofizz/oddballs-of-the-exoplanet-realm
+- https://academic.oup.com/mnras/article/480/3/3942/5066191 (white dwarfs within 20 pc; search summary only)
+- https://arxiv.org/pdf/1007.0414 (multiplicity of Sun-like stars; search summary only)
+- https://arxiv.org/abs/2312.03639 (census within 20 pc, star to brown dwarf ratio; abstract read)
 
 These are summaries. Each world's own rules need a primary source when they are written.
