@@ -225,6 +225,23 @@ test('a planet locked to its star has no moons, and unlocked ones still do', () 
   assert.ok(planets.some(({ p, locked }) => !locked && p.moons.length > 0));
 });
 
+test('solid and ocean worlds: a large moon on 1 in 6 of those heavy enough, else tiny ones or none', () => {
+  const solid = SYSTEMS.flatMap((s) => s.planets.filter((p) => p.au >= C.SPIN_LOCK_AU * Math.cbrt(s.star.mass)
+    && !['gas', 'icegiant', 'utopia'].includes(p.type)));
+  const large = (p) => p.moons.some((m) => m.radiusE > C.SOLID_MOONS.smallRadiusE[1]);
+  const { rocky, icy } = C.SOLID_MOONS.largeMaxRadiusE, max = (p) => (p.type === 'ice' || p.type === 'ocean' ? icy : rocky);
+  const heavy = solid.filter((p) => p.massE > C.SOLID_MOONS.largeMinPlanetMassE && p.radiusE <= max(p));
+  assert.ok(Math.abs(share(heavy, large) - 1 / 6) < 0.03, `${share(heavy, large)} of ${heavy.length}`);
+  for (const p of solid) {
+    if (large(p)) {
+      assert.ok(p.massE > C.SOLID_MOONS.largeMinPlanetMassE && p.radiusE <= max(p) && p.moons.length === 1);
+      assert.ok(p.moons[0].massE > 0.0061, `${p.moons[0].massE}: under half our Moon`);
+    } else assert.ok(p.moons.length <= 2);
+  }
+  const small = share(solid.filter((p) => !large(p)), (p) => p.moons.length > 0);
+  assert.ok(small > 0.12 && small <= 0.23, `${small}`);
+});
+
 test('planets stay on their orbit radius and come back after one period', () => {
   const sys = generateSystem(42283, C);
   for (const p of sys.planets) {
@@ -243,7 +260,7 @@ test('orbit times follow Kepler: a year at 1 AU around the Sun, longer farther o
 test('bodies match their rail position at world time, a moon riding with its planet', () => {
   const sim = createSim(42283);
   run(sim, 2);
-  const planet = sim.world.bodies[sim.world.home], moon = sim.world.bodies.find((b) => b.parent === planet.id);
+  const moon = sim.world.bodies.find((b) => b.kind === 'moon'), planet = sim.world.bodies[moon.parent];
   const q = planetAt(planet.def, sim.worldT), m = planetAt(moon.def, sim.worldT);
   assert.ok(Math.hypot(planet.x - q.x, planet.y - q.y, planet.z - q.z) < 1e-6);
   assert.ok(Math.hypot(moon.x - q.x - m.x, moon.y - q.y - m.y, moon.z - q.z - m.z) < 1e-6);
@@ -313,9 +330,9 @@ test('generator v3 is frozen: known seeds give known systems', () => {
     return `${s.star.type}${s.belt ? ' belt' : ''} ${s.planets.map((p) => `${p.type}:${p.au.toFixed(3)}:${p.moons.length}:${p.radiusE.toPrecision(4)}:${p.massE.toPrecision(4)}`).join(' ')}`;
   };
   assert.equal(GENERATOR_VERSION, 3);
-  assert.equal(sig(42283), 'G belt barren:0.357:0:0.4561:0.05478 barren:0.454:0:0.6236:0.1743 barren:0.528:1:0.6472:0.1999 toxic:0.764:0:0.9101:0.7056 temperate:1.098:1:0.8585:0.5686 gas:4.908:4:11.13:149.0 gas:11.056:5:10.64:455.3 icegiant:25.765:3:3.572:14.26');
+  assert.equal(sig(42283), 'G belt barren:0.357:0:0.4561:0.05478 barren:0.454:0:0.6236:0.1743 barren:0.528:0:0.6472:0.1999 toxic:0.764:0:0.9101:0.7056 temperate:1.098:0:0.8585:0.5686 gas:4.908:4:11.13:149.0 gas:11.056:5:10.64:455.3 icegiant:25.765:3:3.572:14.26');
   assert.equal(sig(1234), 'M belt barren:0.021:0:0.6234:0.1740 barren:0.026:0:0.8637:0.5814 barren:0.053:0:0.8985:0.6731 desert:0.137:0:0.9295:0.7630 ocean:0.200:0:1.436:2.071 barren:0.308:0:0.7870:0.4122 icegiant:1.076:5:3.704:15.34');
-  assert.equal(sig(1), 'G belt barren:0.306:0:0.8275:0.4963 barren:0.423:0:0.7926:0.4231 barren:0.532:0:0.5892:0.1412 barren:0.725:1:0.6209:0.1714 toxic:0.970:0:0.9013:0.6808 desert:2.017:0:1.063:1.256 ice:5.890:0:0.9775:0.4203');
+  assert.equal(sig(1), 'G belt barren:0.306:0:0.8275:0.4963 barren:0.423:0:0.7926:0.4231 barren:0.532:0:0.5892:0.1412 barren:0.725:0:0.6209:0.1714 toxic:0.970:1:0.9013:0.6808 desert:2.017:0:1.063:1.256 ice:5.890:0:0.9775:0.4203');
 });
 
 // A spot 8000 units short of body `id`, on the line from the star, aimed at it.
@@ -338,7 +355,7 @@ function rammingRun(id, inputPatch, seconds) {
   return { sim, closest, body: b };
 }
 const HOME = createSim(42283).world.home;                                      // the Earth-like planet
-const MOON = createSim(42283).world.bodies.find((b) => b.parent === HOME).id;   // its moon
+const MOON = createSim(42283).world.bodies.find((b) => b.kind === 'moon').id;   // the first moon, round a gas giant
 const GIANT = createSim(42283).world.bodies.find((b) => b.type === 'gas').id;
 
 // How close the ship may get: the orbital floor, or the fixed margin for the star.
@@ -410,7 +427,7 @@ test('fly-to from the spawn arrives near the planet, never touches it, then hold
 });
 
 test('fly-to reaches a moon and keeps station while it circles its planet', () => {
-  const { sim, seconds } = flyTo(MOON);
+  const { sim, seconds } = flyTo(MOON, { pose: facing(createSim(42283), MOON, 3000) });
   assert.ok(sim.autopilot.arrived, `not there after ${seconds}s`);
   holdsStation(sim);
 });
@@ -467,7 +484,7 @@ test('fly-to from too close backs off to the stopping range', () => {
 // Run orbit mode on body `id`, then watch a full circle and a bit. Everything is measured in the target's frame.
 function orbitRun(id, { ring = 'medium', watch } = {}) {
   const sim = createSim(42283);
-  if (id !== HOME && id !== MOON) resetShip(sim, facing(sim, id, id === 0 ? 20000 : 3000));   // start nearby: cruise is for local trips
+  if (id !== HOME) resetShip(sim, facing(sim, id, id === 0 ? 20000 : 3000));   // start nearby: cruise is for local trips
   setTarget(sim, id);
   assert.equal(engageOrbit(sim, ring), true);
   let t = 0;

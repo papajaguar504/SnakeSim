@@ -111,3 +111,18 @@ Found while planning galaxy and faction work. None is built; each is in Backlog.
 - Without air: 50 km, the Lunar Reconnaissance Orbiter mapping orbit (https://ntrs.nasa.gov/api/citations/20160008718/downloads/20160008718.pdf).
 - Giants are flattened (Spin-and-Tilt.md), but the floor and collisions treat them as a ball as wide as the equator. Not modelled: radiation belts, rings, mountains. The star has no floor yet (heat would set it).
 - The ship is a 22 m frigate, 20 % of the space station's 109 m (a game choice; the station figure is from Claude's general knowledge).
+
+## G. Moons audit (2026-12-14, Commander's request; generator v3 stage 3)
+No moon outside the Solar System is confirmed (https://arxiv.org/abs/2609.07320, abstract read), so every moon rule rests on the Solar System and on theory. Measured over 20,000 systems with the locked and solid-world rules built.
+
+| Rule | Science | Verdict |
+|---|---|---|
+| Locked planets: none | Stellar tides remove large moons close in (Barnes & O'Brien 2002, abstract read: shown for giants, no useful limit past 0.6 AU); large moons are unlikely in M dwarf habitable zones (https://arxiv.org/abs/2511.03625, abstract read); impacts close to a star leave weak moon-forming disks (https://arxiv.org/abs/2608.04512, abstract read) | Supported. Simplified: very small moons could survive |
+| Large moon on 1 in 6 heavy solid worlds | Elser et al. 2011: 1 in 12, range 1 in 45 to 1 in 4 | Approved boost, inside the range. Newer work leans rarer (review in arXiv:2609.07320, introduction read) |
+| Large moons at any planet size | Nakajima et al. 2022 (https://arxiv.org/abs/2312.15050, abstract and results read): rocky planets over 1.6 radii and icy planets over 1.3 cannot form a large moon | Fixed 2026-12-14: no large moon past those sizes, ocean worlds counted as icy |
+| Tiny moons on 1 in 5 of the rest | No study read. Mars's moons have radii of 11 and 6 km (ESA) | Game choice. Departure: ours are 127 to 380 km, 12 to 35 times wider than Phobos, so they can be seen |
+| Giants: many moons | Jupiter, Saturn and Uranus; Canup & Ward 2006 simulations give a median of 4 large ones | Supported: ours average 4.1 (gas) and 3.5 (ice giant) |
+| Giants: moons weigh 1/10,000 of the planet | Canup & Ward 2006 (read): 1.1 to 2.5 in 10,000 for Jupiter, Saturn, Uranus | **Not built (stage 3, last part).** Median now 1.9 in 10,000, but about 40 % are over 2.5 and the most is 18 |
+| Orbits inside 0.45 Hill radii | Domingos et al. 2006 | Supported |
+
+Result, measured before the size limit: 7.7 % of solid planets have a moon (1.8 % a large one); 34 % of systems have at least one solid planet with a moon, 10 % a large one. In the Solar System 2 of 4 rocky planets have moons, both unlocked.

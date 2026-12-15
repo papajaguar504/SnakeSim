@@ -78,17 +78,10 @@ function orbitTilt(roll, p, { disturbed, few, z }, cfg) {
   return usual * Math.sqrt(-2 * Math.log(1 - roll * reach)) * RAD;
 }
 
-// Moons, kept only inside about half the planet's Hill sphere, where an orbit stays stable (Domingos et al. 2006).
-function makeMoons(rand, p, star, z, cfg) {
-  const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
+// `count` moons outward from `first` planet radii, each `ratio` times farther than the last. Kept only inside about half
+// the planet's Hill sphere, where an orbit stays stable (Domingos et al. 2006).
+function placeMoons(rand, p, star, z, cfg, { count, first, ratio, size }) {
   const between = (lo, hi) => lo + rand() * (hi - lo);
-  let count = 0, first = [10, 20], ratio = [1.5, 1.9], size = [0.02, 0.06];
-  if (p.type === 'gas') { count = int(3, 6); first = [7.5, 10]; ratio = [1.5, 1.8]; size = [0.12, 0.41]; }
-  else if (p.type === 'icegiant') { count = int(2, 5); first = [7.5, 11]; ratio = [1.4, 1.9]; size = [0.04, 0.2]; }
-  else if (p.type === 'utopia') { count = int(1, 2); first = [20, 30]; size = [0.15, 0.3]; }
-  else if (['temperate', 'jungle', 'ocean'].includes(p.type)) { count = rand() < 0.35 ? 1 : 0; first = [25, 60]; size = [0.15, 0.3]; }
-  else if (p.type === 'desert') count = rand() < 0.3 ? int(1, 2) : 0;
-  else if (p.type === 'barren' || p.type === 'ice') count = rand() < 0.2 ? 1 : 0;
   const hill = p.a * Math.cbrt(p.massE * EARTH_PER_SUN / (3 * star.mass));
   const planetGm = gm(p.massE * EARTH_PER_SUN, cfg.UNITS_PER_AU);
   const moons = [];
@@ -107,6 +100,31 @@ function makeMoons(rand, p, star, z, cfg) {
     radii *= between(...ratio);
   }
   return moons;
+}
+
+// Drawn from the system's own numbers as each planet is built. For giants and Utopia this is what they get. For solid and
+// ocean worlds it is replaced afterwards (solidMoons): it still runs so that the numbers placing the planets are unchanged.
+function makeMoons(rand, p, star, z, cfg) {
+  const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
+  let count = 0, first = [10, 20], ratio = [1.5, 1.9], size = [0.02, 0.06];
+  if (p.type === 'gas') { count = int(3, 6); first = [7.5, 10]; ratio = [1.5, 1.8]; size = [0.12, 0.41]; }
+  else if (p.type === 'icegiant') { count = int(2, 5); first = [7.5, 11]; ratio = [1.4, 1.9]; size = [0.04, 0.2]; }
+  else if (p.type === 'utopia') { count = int(1, 2); first = [20, 30]; size = [0.15, 0.3]; }
+  else if (['temperate', 'jungle', 'ocean'].includes(p.type)) { count = rand() < 0.35 ? 1 : 0; first = [25, 60]; size = [0.15, 0.3]; }
+  else if (p.type === 'desert') count = rand() < 0.3 ? int(1, 2) : 0;
+  else if (p.type === 'barren' || p.type === 'ice') count = rand() < 0.2 ? 1 : 0;
+  return placeMoons(rand, p, star, z, cfg, { count, first, ratio, size });
+}
+
+// The moons of a solid or ocean world: one large one, or a tiny one or two, or none.
+function solidMoons(rand, p, star, z, cfg) {
+  const m = cfg.SOLID_MOONS;
+  const icy = p.type === 'ice' || p.type === 'ocean';
+  if (p.massE > m.largeMinPlanetMassE && p.radiusE <= m.largeMaxRadiusE[icy ? 'icy' : 'rocky'] && rand() < m.largeShare) {
+    return placeMoons(rand, p, star, z, cfg, { count: 1, first: m.largeOrbit, ratio: m.smallStep, size: m.largeRadiusE });
+  }
+  const count = rand() < m.smallShare ? (rand() < 0.5 ? 1 : 2) : 0;
+  return placeMoons(rand, p, star, z, cfg, { count, first: m.smallOrbit, ratio: m.smallStep, size: m.smallRadiusE });
 }
 
 // Widely spaced giants can run out of room before the system has the fewest planets its star should have. Such a system
@@ -218,9 +236,12 @@ function build(seed, cfg, drop) {
   const disturbed = rng(deriveSeed(seed, 'tilts'))() < cfg.TILT_DISTURBED_SHARE;
   for (const p of planets) p.incl = orbitTilt(p.incl, p, { disturbed, few: planets.length <= cfg.TILT_FEW_PLANETS, z }, cfg);
 
-  // A planet locked to its star has no moons: the tides would likely have removed them (Generation-Rules.md, Moons). Done
-  // after all the planets are built, so the numbers that place them are the same as before.
-  for (const p of planets) if (locksToStar(p.au, star.mass, cfg)) p.moons = [];
+  // Moons (Generation-Rules.md), settled after all the planets are built so the numbers that place them are unaffected.
+  // A planet locked to its star has none: the tides would likely have removed them.
+  for (const p of planets) {
+    if (locksToStar(p.au, star.mass, cfg)) p.moons = [];
+    else if (!GIANTS.includes(p.type) && p.type !== 'utopia') p.moons = solidMoons(rng(deriveSeed(seed, `moons/v${GENERATOR_VERSION} ${p.id}`)), p, star, z, cfg);
+  }
 
   let asteroid = null;
   if (belt) {   // the largest body in the belt, about the size of Ceres (470 km)

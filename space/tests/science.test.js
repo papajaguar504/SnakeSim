@@ -73,10 +73,10 @@ test('eclipses: total, ringed, partial and none', () => {
 });
 
 test('a planet is shaded by its moons and a moon by its planet', () => {
-  const { world } = createSim(42283), home = world.bodies[world.home];
-  const moons = shadowCasters(home, world.bodies);
-  assert.equal(moons.length, home.def.moons.length);
-  assert.deepEqual(shadowCasters(moons[0], world.bodies), [home]);
+  const { world } = createSim(42283), planet = world.bodies.find((b) => b.kind === 'planet' && b.def.moons.length);
+  const moons = shadowCasters(planet, world.bodies);
+  assert.equal(moons.length, planet.def.moons.length);
+  assert.deepEqual(shadowCasters(moons[0], world.bodies), [planet]);
   assert.deepEqual(shadowCasters(world.bodies[0], world.bodies), []);
   for (const b of world.bodies) assert.ok(shadowCasters(b, world.bodies).length <= 6, b.name);
 });

@@ -1,7 +1,7 @@
 // All tuning numbers live here. Units are arbitrary "units", seconds, and radians.
 // CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
 export const CONFIG = Object.freeze({
-  HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home with a moon, a belt and giants
+  HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home, a belt and giants
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
@@ -24,6 +24,15 @@ export const CONFIG = Object.freeze({
   // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
   // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
   SIZE_STEP: Object.freeze({ typical: 1.14, spread: 0.34 }),
+  // Moons of unlocked solid and ocean worlds (docs/vault/Generation-Rules.md, Moons). A large moon on 1 in 6 (Elser et al.
+  // 2011 estimate 1 in 12; doubled, approved) of planets over half Earth's mass, large meaning over half our Moon's mass.
+  // A collision cannot leave a large moon round a planet past largeMaxRadiusE: rocky 1.6, icy 1.3, ocean counted as icy
+  // (Nakajima et al. 2022, https://arxiv.org/abs/2312.15050).
+  // Of the rest, smallShare have one or two tiny ones (a game choice). Sizes in Earth radii, orbits in planet radii.
+  SOLID_MOONS: Object.freeze({
+    largeShare: 1 / 6, largeMinPlanetMassE: 0.5, largeMaxRadiusE: Object.freeze({ rocky: 1.6, icy: 1.3 }), largeRadiusE: Object.freeze([0.24, 0.27]), largeOrbit: Object.freeze([25, 60]),
+    smallShare: 0.2, smallRadiusE: Object.freeze([0.02, 0.06]), smallOrbit: Object.freeze([10, 20]), smallStep: Object.freeze([1.5, 1.9]),
+  }),
   BELT_CLEAR: 1.25,        // the middle of the asteroid belt is at least this far past the planet inside it
   // Orbit tilts, degrees: [usual, upper end]. Ranges approved by the Commander; sources in docs/vault/Orbit-Tilts.md
   TILT_CROWDED: Object.freeze([1.5, 5]),    // ordinary planets
