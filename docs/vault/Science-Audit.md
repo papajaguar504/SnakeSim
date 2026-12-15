@@ -60,7 +60,7 @@ Asked by the Commander before other systems are generated. Game figures are meas
 |---|---|---|
 | E1 | No sub-Neptunes. Only 1.4 % of planets are 2 to 3.5 Earth radii and none 4.5 to 9, though 2 to 3 Earths is one of the two main groups of close-in small planets (radius gap at 1.5 to 2) | Open, stage 3 |
 | E2 | M stars get fewer planets than G stars (6.0 against 7.0). Surveys find about 3.5 times more small close-in planets round M than round F, G and K (Mulders 2015, read second hand) | Open, stage 3 |
-| E3 | Giant planets far too common: chance per system M 8, K 20, G 35, F 50, A 65 %. Johnson 2010: about 3 % (M) to 14 % (A) | Open, stage 3 |
+| E3 | Giant planets far too common: chance per system M 8, K 20, G 35, F 50, A 65 %. Johnson 2010: about 3 % (M) to 14 % (A) | Kept 2026-12-14 as an approved departure. Johnson counts only giants within 2.5 AU, so "far too common" overstated it (Generation-Rules.md) |
 | E4 | Missing kinds of star: white dwarfs, brown dwarfs, red giants, O and B, and double or multiple stars (about 27 % of M dwarfs, roughly half of Sun-like stars) | Open, decide with the galaxy phase |
 | E5 | No rings, though all four giants of the Solar System have them (general knowledge) | Open |
 | E6 | A giant close to its star is painted like Jupiter | Open, stage 5 |
@@ -95,7 +95,7 @@ Found while planning galaxy and faction work. None is built; each is in Backlog.
 | G4 | A 1.4-Sun neutron star with today's low-orbit floor and speed-up would give about 50,000 km/s (calculated with a 12 km radius). Needs a per-star floor and speed cap |
 | G5 | The habitable zone fit covers 2600 to 7200 K. White dwarfs, brown dwarfs and others need sourced zones, temperatures and snow lines before generator stage 7 |
 | G6 | What the ship does at rings is undecided. Low and tilted orbits can cross them |
-| G7 | Stage 2 lowers giant odds, and exotics come only from gas giants and Utopia. Systems with exotics measured 13.9 % of seeds 1 to 20,000; estimated to fall to roughly 8 or 9 % |
+| G7 | Stage 2 lowers giant odds, and exotics come only from gas giants and Utopia. Systems with exotics measured 13.9 % of seeds 1 to 20,000; estimated to fall to roughly 8 or 9 %. **Closed 2026-12-14:** the odds stay as built |
 | G8 | No rules for how non-player factions claim or expand, or whether they do |
 | G9 | World time starts at 0 each game. A persistent galaxy must save it |
 | G10 | "Stage" means two things: the science fix plan (1 to 5) and generator v3 (1 to 9). Clearer names are needed |

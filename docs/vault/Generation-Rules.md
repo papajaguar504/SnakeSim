@@ -105,13 +105,16 @@ Departure (approved, Commander, 2026-12-13): typical spacing 30, not the observe
 
 Spacing with giants (Decided, Commander, 2026-12-13; built): a pair that includes a gas or ice giant is never under 7 mutual Hill radii apart, usually about 12; the 10 and 20 above are for pairs of small planets. Basis: Jupiter and Saturn are about 8 apart, Saturn and Uranus and Uranus and Neptune about 14 (calculated from their masses and distances). The numbers are a game choice from one system. Weiss et al.'s sample is mostly small planets (7.8% over 4 Earth radii).
 
-Chance that a system has a gas giant (Decided, Commander, 2026-12-13):
+Chance that a system has a gas giant (Decided, Commander, 2026-12-14; replaces the 2026-12-13 table of 6, 10, 15, 20, 30%):
 
 | Star | M | K | G | F | A |
 |---|---|---|---|---|---|
-| Chance | 6% | 10% | 15% | 20% | 30% |
+| Chance | 8% | 20% | 35% | 50% | 65% |
 
-Departure (approved): about double what is observed, so ringed giants can be found. Observed: about 3% (M) to 14% (A), Johnson et al. 2010; the K, G and F values between them are estimates. The generator still uses 8, 20, 35, 50, 65% (stage 2).
+These are the generator's odds, unchanged. Departure (approved, Commander, 2026-12-14): a game-design choice, to keep systems interesting with plenty of giants and exotics. How far above real is only partly known:
+- Johnson et al. 2010 (3% round M to 14% round A stars) counts only giants within 2.5 AU, so it is not a figure for all giants. The old note here called 6 to 30% "double the observed" from it, which was wrong.
+- Fulton et al. 2021: 14.1 giants per 100 stars at 2 to 8 AU and 8.9 at 8 to 32 AU, mostly round stars near the Sun's mass (read in part).
+- From that, Claude's estimate is that 15 to 25% of Sun-like stars have a giant, so G at 35% is roughly 1.5 to 2 times real. No all-distance figure was read for the other star types.
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
@@ -162,7 +165,8 @@ Asteroid belts (own audit first).
 - https://en.wikipedia.org/wiki/Circumbinary_planet
 - https://www.planetary.org/articles/rings-of-the-solar-system (search summary only)
 - https://arxiv.org/abs/1104.3863 (warm giant rings; abstract read)
-- https://arxiv.org/pdf/1005.3084 (giants by star mass; search summary only)
+- https://arxiv.org/pdf/1005.3084 (giants by star mass, within 2.5 AU; abstract and method read)
+- https://arxiv.org/abs/2105.11584 (giants by distance from the star, Fulton et al. 2021; read in part)
 - https://arxiv.org/pdf/1706.06204 (spacing and sizes; search summary only)
 - https://arxiv.org/pdf/1501.01623 (small planets round M stars; search summary only)
 - https://arxiv.org/pdf/1801.08543 (sub-Neptunes; search summary only)
