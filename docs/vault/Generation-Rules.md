@@ -31,7 +31,12 @@ Systems are connected by naturally occurring wormholes. A wormhole can be kept s
 - **System List:** each appears as an already known, targetable place. Its description names the linked system, for example "(Jump to SS-1000)".
 - **Jump:** wormholes, and only wormholes, get an extra "Jump to (system)" option where they appear in that list (space/CONTROLS.md).
 
-Open: whether "Jump to" warps to the wormhole first or works only once there.
+- **What Jump does:** warps the ship to the wormhole, then plays a dramatic transition that covers the loading of the next system. It lasts until that system is generated, and never less than 5 seconds. Then the player is in the new system and can fly anywhere.
+
+Open: where in the new system the ship arrives.
+
+### System names (Decided, Commander, 2026-12-14; not built)
+Names come from a list the Commander supplies, not from a generator. No name is used twice.
 
 Galaxy size is **not decided**: the Commander is considering about 8,000 systems (roughly EVE's size; the comparison is from general knowledge) in place of the 20,000 given as an example in Brief.md.
 

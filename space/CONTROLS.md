@@ -40,7 +40,7 @@ Not in the game and not covered by the tests.
 
 | Input | Behaviour |
 |---|---|
-| Wormhole in the System list (Commander, 2026-12-14) | Each wormhole is listed as an already known place that can be targeted, and names the linked system, for example "(Jump to SS-1000)". Wormholes, and only wormholes, also get a "Jump to (system)" option there. Open: whether it warps to the wormhole first or works only once there. |
+| Wormhole in the System list (Commander, 2026-12-14) | Each wormhole is listed as an already known place that can be targeted, and names the linked system, for example "(Jump to SS-1000)". Wormholes, and only wormholes, also get a "Jump to (system)" option there. "Jump to" warps to the wormhole, then a transition (at least 5 s, longer if the next system is still loading) ends with the ship in that system, free to fly. |
 
 ## Game guide notes
 This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.
