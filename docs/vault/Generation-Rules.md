@@ -41,7 +41,7 @@ Open: where in the new system the ship arrives.
 
 Open: which designation source; who writes the faction lists; whether a system gets the same name back each time a faction retakes it; whether names must differ between factions' lists.
 
-Galaxy size is **not decided**: the Commander is considering about 8,000 systems (roughly EVE's size; the comparison is from general knowledge) in place of the 20,000 given as an example in Brief.md.
+Galaxy size (**Decided**, Commander, 2026-12-15): 8,000 systems at most (roughly EVE's size; the comparison is from general knowledge), in place of the 20,000 once given as an example in Brief.md. All percentages in these rules stay as they are; they are per system. Measurements still use seeds 1 to 20,000 for a steadier sample; that is a test sample, not the galaxy size. **Every world type must appear at least once in the final 8,000** (Commander, 2026-12-15): at 8,000 systems the rare kinds have only a few dozen examples each (Utopia about 11, the rarest exotics about 32 each), so a plain draw could leave one out. How the guarantee works is **Open** (Backlog, GAL).
 
 Label: **Theory**. No wormhole has been observed. General relativity allows traversable ones, but they need matter that breaks the usual energy conditions (Morris & Thorne 1988; Visser 1989), and one paper proposes they could have formed naturally in the early universe (Cramer et al. 1995). Keeping one stable and locked is **Invented**. See Science-Audit.md, section F.
 

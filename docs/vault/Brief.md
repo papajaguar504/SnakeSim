@@ -16,7 +16,7 @@ Talked through 2026-12-13.
 - A persistent galaxy of your own: one is generated, stays as the default and is there every time you come back. A "Generate Galaxy" button replaces it, and the old one is gone. This grew out of a first idea of a rogue-lite, so that the map is not already familiar, unlike the fixed worlds of EVE Online and World of Warcraft.
 - The point of coming back is to continue your own galaxy.
 - Friends come along in it. For later (Commander, 2026-12-13): nothing is to be designed for it now.
-- A very large galaxy, for example 20,000 systems, so discovery lasts a very long time.
+- A very large galaxy of 8,000 systems (Commander, 2026-12-15; about the size of EVE Online, from general knowledge), so discovery lasts a very long time.
 
 **Open**
 - Whether a game ends (won, lost or reset), and whether anything carries over to the next one.

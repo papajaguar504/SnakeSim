@@ -96,6 +96,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [L] GAL: some systems connect to several others, done when the galaxy connections are generated (source: Commander)
 - [S] GAL: reference for linking systems: cluster, connect every system with a spanning tree, add bridges between clusters and a few shortcuts, never more than 6 links on a system (source: Google, via chat)
 - [M] GAL: faction-held systems named from the holder's list, none used twice (source: Commander)
+- [M] GAL: guarantee every world type exists in the final 8,000 systems (decided 2026-12-15, how it works is open). Needs: the full list of types, with expected counts at 8,000 (Utopia about 11, each of the rarest exotics about 32); a rule that tops up any type that comes out at zero, such as forcing the rare type into a set system, without moving the percentages or breaking the frozen generator; a test that checks the final galaxy. Depends on the galaxy layer and on every exotic kind being built (stage 6 to 8) (source: Commander)
 - [L] GAL: five faction name lists of about 8,000 each, about 40,000 names (source: Commander)
 - [S] GAL: designation for unclaimed systems from a naming source that is actually used, replacing "SS". The current SS-0000 to SS-9999 hash repeats (seeds 1 to 8,000 give 5,835 distinct names) (source: Commander)
 - [M] UI: jump transition that covers loading the next system, at least 5 seconds (source: Commander)
@@ -124,7 +125,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)
 
 - [S] Q18: Does a game end, and does anything carry over to the next galaxy (rogue-lite)? (source: Commander; Brief.md, Philosophy)
-- [S] Q19: How many systems does a galaxy hold? Considering about 8,000 (roughly EVE's size) in place of 20,000; not decided (source: Commander)
+- [x] [S] Q19: How many systems does a galaxy hold? Decided 2026-12-15: 8,000 at most (roughly EVE's size), same percentages (source: Commander)
 - [S] Q20: Multiplayer, perhaps one day (source: Commander)
 
 ## In Progress
