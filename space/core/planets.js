@@ -29,4 +29,7 @@ export const BY_STAR = Object.freeze({
   G: { planets: [4, 8], giants: 0.35, subneptune: 0.2, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
   F: { planets: [3, 7], giants: 0.5, subneptune: 0.2,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
   A: { planets: [2, 6], giants: 0.65, subneptune: 0.2, hz: { temperate: 0.2, jungle: 0,   ocean: 0.5, desert: 3, utopia: 0 } },
+  // Evolved stars (stage 7; all game choices, Generation-Rules.md): white dwarf 1 to 3 survivors, a gas giant in 1 of 4; red giant 2 to 4, far-out thawing worlds.
+  WD: { planets: [1, 3], giants: 0.25, subneptune: 0, hz: { temperate: 0, jungle: 0, ocean: 0, desert: 0, utopia: 0 } },
+  RG: { planets: [2, 4], giants: 0.5, subneptune: 0, hz: { temperate: 3, jungle: 0, ocean: 2, desert: 1, utopia: 0 } },
 });

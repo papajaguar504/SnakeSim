@@ -34,6 +34,15 @@ export const CONFIG = Object.freeze({
   // Exotic worlds (Generation-Rules.md, Exotic worlds; odds decided 2026-12-15; own stream `exotic/v3`): `share` of systems
   // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). All five kinds are generated
   // (Helium was dropped 2026-12-15); a Hycean rolled round a star other than M or K gives none.
+  // Evolved stars (stage 7, Generation-Rules.md; approved 2026-12-15; own stream `starkind/v3`): shares of all systems (7 and 3 in
+  // 100, Commander 2026-12-13). Placement, all game choices: a white dwarf's planets sit at least minAu out (engulfed inside, Vanderburg
+  // et al. 2020), kinds by `inner` weights, ice or the gas giant beyond its snow line. A red giant's planets: under closeAu only the
+  // `close` kinds (survivors, Commander 2026-12-15), up to hotAu barren, then its habitable zone (STARS.RG) and ice beyond.
+  EVOLVED: Object.freeze({
+    whiteDwarfShare: 0.07, redGiantShare: 0.03,
+    whiteDwarf: Object.freeze({ minAu: 1, inner: Object.freeze({ barren: 3, ice: 2, iron: 1, strippedcore: 1 }) }),
+    redGiant: Object.freeze({ closeAu: 1, barrenAu: 2, close: Object.freeze({ lava: 1, strippedcore: 1 }), surfaceFactor: 3 }),
+  }),
   EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6 }) }),
   // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
   // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;

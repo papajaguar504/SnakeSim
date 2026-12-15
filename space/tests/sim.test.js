@@ -169,7 +169,8 @@ test('each star gets its number of planets, neighbouring small planets are alike
 });
 
 test('how common each star is follows the real counts: red dwarfs by far the most, white stars rare', () => {
-  const of = (t) => share(SYSTEMS, (s) => s.star.type === t);
+  const plain = SYSTEMS.filter((s) => !['WD', 'RG'].includes(s.star.type));   // white dwarfs and red giants are rolled apart (evolved.test.js)
+  const of = (t) => share(plain, (s) => s.star.type === t);
   assert.ok(of('M') > 0.72 && of('M') < 0.81, `M ${of('M')}`);
   assert.ok(of('K') > of('G') && of('G') > of('F') && of('F') > of('A'));
 });
@@ -180,7 +181,7 @@ test('planet types follow the star: ice beyond the snow line, living worlds only
     const z = zones(STARS[sys.star.type]);
     for (const [i, p] of sys.planets.entries()) {
       if (living.includes(p.type)) assert.ok(p.au >= z.hzIn && p.au <= z.hzOut, `seed ${sys.seed}: ${p.type} at ${p.au}`);
-      if (p.type === 'ice' || p.type === 'icegiant') assert.ok(p.au >= z.snow, `seed ${sys.seed}: ${p.type} inside the snow line`);
+      if ((p.type === 'ice' && sys.star.type !== 'WD') || p.type === 'icegiant') assert.ok(p.au >= z.snow, `seed ${sys.seed}: ${p.type} inside the snow line`);
       if (p.type === 'gas' && !(i === 0 && p.au < 0.3 * z.snow)) assert.ok(p.au >= z.snow, `seed ${sys.seed}: gas giant inside the snow line`);
       if (p.type === 'lava') assert.ok(equilibriumTemp(p.au, sys.star.lum) > 700, `seed ${sys.seed}: cool lava world`);
       if (p.type === 'utopia') assert.ok(['K', 'G', 'F'].includes(sys.star.type));
@@ -354,6 +355,8 @@ test('a gas giant\'s size follows its mass, as Jupiter and Saturn do', () => {
 
 // GOLDEN: pins what generator version 3 produces (moons: size, mass and orbit radius; rings). If this fails you changed the generator. Once saves exist that
 // breaks them: bump GENERATOR_VERSION and keep the old generator, do not just update these numbers.
+// Seed 1234 became a white dwarf when stage 7 added evolved stars (Commander's yes 2026-12-15): seed 10 stands in for it (an M star with a
+// sub-Neptune); seed 30 is a white dwarf and 1238 a red giant.
 test('generator v3 is frozen: known seeds give known systems', () => {
   const sig = (seed) => {
     const s = generateSystem(seed, C);
@@ -361,7 +364,9 @@ test('generator v3 is frozen: known seeds give known systems', () => {
   };
   assert.equal(GENERATOR_VERSION, 3);
   assert.equal(sig(42283), 'G belt barren:0.357:0[]:0.4561:0.05478 barren:0.454:0[]:0.6236:0.1743 barren:0.528:0[]:0.6472:0.1999 toxic:0.764:0[]:0.9101:0.7056 temperate:1.098:0[]:0.8585:0.5686 gas:4.908:4[0.2761,0.009467,10563.4;0.1626,0.001934,17808.6;0.1675,0.002114,30340.3;0.2630,0.008190,47362.2]:11.13:149.0:faint gas:11.056:5[0.4056,0.03002,9757.07;0.1681,0.002136,16732.7;0.1369,0.001154,25499.9;0.2356,0.005885,41789.6;0.3594,0.02089,68501.7]:10.64:455.3:faint icegiant:25.765:3[0.05453,0.00007297,4094.66;0.1710,0.002249,6993.97;0.07637,0.0002004,10295.2]:3.572:14.26:faint');
-  assert.equal(sig(1234), 'M belt subneptune:0.021:0[]:2.213:5.509 barren:0.046:0[]:0.4035:0.03480 barren:0.058:0[]:0.4619:0.05738 barren:0.065:0[]:0.3270:0.01600 barren:0.074:0[]:0.3380:0.01807 barren:0.086:0[]:0.5225:0.09058 barren:0.104:0[]:0.6818:0.2424');
+  assert.equal(sig(10), 'M belt subneptune:0.036:0[]:2.053:4.849 barren:0.059:0[]:1.114:1.493 temperate:0.153:0[]:0.8758:0.6121 barren:0.276:0[]:0.8601:0.5726 ice:0.705:0[]:0.9684:0.4087 ice:0.883:0[]:1.194:0.7654 icegiant:1.905:4[0.1868,0.002931,3682.77;0.1337,0.001077,6470.89;0.08531,0.0002794,11012.5;0.1135,0.0006585,15493.6]:4.296:20.63:faint icegiant:3.435:3[0.1421,0.001291,3449.46;0.1561,0.001710,5843.27;0.1015,0.0004710,10764.3]:3.674:15.09:faint ice:5.537:0[]:0.6124:0.1033');
+  assert.equal(sig(30), 'WD ice:1.000:0[]:0.6870:0.1459 ice:5.000:1[0.05396,0.00007069,1316.24]:1.095:0.5914');
+  assert.equal(sig(1238), 'RG belt lava:0.922:0[]:1.095:1.399 gas:16.200:4[0.3354,0.01699,8970.38;0.3233,0.01521,13573.0;0.2234,0.005016,22414.7;0.1967,0.003426,37012.3]:11.16:174.5:faint');
   assert.equal(sig(1), 'G belt barren:0.306:0[]:0.8275:0.4963 barren:0.423:0[]:0.7926:0.4231 barren:0.532:0[]:0.5892:0.1412 barren:0.725:0[]:0.6209:0.1714 toxic:0.970:1[0.2494,0.01397,4412.88]:0.9013:0.6808 desert:2.017:0[]:1.063:1.256 ice:5.890:0[]:0.9775:0.4203');
 });
 

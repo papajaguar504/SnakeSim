@@ -21,7 +21,15 @@ function weighted(rand, weights) {
 }
 
 // What kind of world forms at this distance (AU).
-function worldType(rand, au, star, z) {
+function worldType(rand, au, star, z, cfg) {
+  if (star.type === 'WD') return au >= z.snow ? 'ice' : weighted(rand, cfg.EVOLVED.whiteDwarf.inner);
+  if (star.type === 'RG') {
+    const r = cfg.EVOLVED.redGiant;
+    if (au < r.closeAu) return weighted(rand, r.close);
+    if (au < r.barrenAu) return 'barren';
+    if (au > z.hzOut) return 'ice';
+    return weighted(rand, BY_STAR.RG.hz);
+  }
   if (equilibriumTemp(au, star.lum) > 700) return 'lava';
   if (au < 0.7 * z.hzIn) return au > 0.5 * z.hzIn && rand() < 0.3 ? 'toxic' : 'barren';
   if (au < z.hzIn) return rand() < 0.6 ? 'toxic' : 'barren';
@@ -197,14 +205,19 @@ export function generateSystem(seed, cfg) {
 function build(seed, cfg, drop) {
   const rand = rng(deriveSeed(seed, `system/v${GENERATOR_VERSION}`));
   const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
-  const type = weighted(rand, Object.fromEntries(Object.entries(STARS).map(([k, s]) => [k, s.weight])));
+  const ordinary = weighted(rand, Object.fromEntries(Object.entries(STARS).filter(([, s]) => s.weight > 0).map(([k, s]) => [k, s.weight])));
+  // Evolved stars (stage 7): their own roll, so every number drawn above and below is the same as for an ordinary star.
+  const kindRoll = rng(deriveSeed(seed, `starkind/v${GENERATOR_VERSION}`))();
+  const type = kindRoll < cfg.EVOLVED.whiteDwarfShare ? 'WD' : kindRoll < cfg.EVOLVED.whiteDwarfShare + cfg.EVOLVED.redGiantShare ? 'RG' : ordinary;
+  const evolved = type === 'WD' || type === 'RG';
   const star = { type, ...STARS[type] };
   const z = zones(star), rules = BY_STAR[type], U = cfg.UNITS_PER_AU;
   const starRadius = star.radius * SUN_RADIUS_AU * U;
 
   const target = int(...rules.planets);
   const giants = rand() < rules.giants ? [...Array(int(1, 2)).fill('gas'), ...Array(int(0, 2)).fill('icegiant')] : [];
-  const hotJupiter = rand() < 0.01;
+  if (evolved) giants.length = Math.min(giants.length, 1);   // an evolved star keeps at most one gas giant (the survivors, Generation-Rules.md)
+  const hotJupiter = rand() < 0.01 && !evolved;
   // A sub-Neptune (Generation-Rules.md): its own roll, so a system without one starts as before. It is the innermost
   // planet. Heavy, it pushes the next planet far out: placed after the first or second planet it crowded the habitable zone
   // out (food worlds fell from 40.9 % to 36.5 % and 33.1 %), and placed last it had no room (M stars 1 % instead of 40 %).
@@ -213,17 +226,22 @@ function build(seed, cfg, drop) {
   // inside the snow line: the Super-puff after the first planet, Iron after `CONFIG.IRON.after` planets (Generation-Rules.md).
   const exoRand = rng(deriveSeed(seed, `exotic/v${GENERATOR_VERSION}`));
   const exoRolled = exoRand() < cfg.EXOTIC.share ? weighted(exoRand, cfg.EXOTIC.weights) : null;
-  let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune;
-  let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub ? exoRolled : null;   // never in a system with a sub-Neptune
-  const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter;   // placed first and very close in, like a hot Jupiter; never with one
-  const steam = exoRolled === 'steam' && !sub && !hotJupiter;   // placed first, at its own distance; never with a sub-Neptune or a hot Jupiter
-  const hycean = exoRolled === 'hycean' && cfg.HYCEAN.stars.includes(type) && !sub && !hotJupiter;   // only round M and K (Commander); placed first, by temperature
+  let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune && !evolved;
+  let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub && !evolved ? exoRolled : null;   // never in a system with a sub-Neptune; evolved stars take their kinds from CONFIG.EVOLVED
+  const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter && !evolved;   // placed first and very close in, like a hot Jupiter; never with one
+  const steam = exoRolled === 'steam' && !sub && !hotJupiter && !evolved;   // placed first, at its own distance; never with a sub-Neptune or a hot Jupiter
+  const hycean = exoRolled === 'hycean' && cfg.HYCEAN.stars.includes(type) && !evolved && !sub && !hotJupiter;   // only round M and K (Commander); placed first, by temperature
   const exoAfter = { superpuff: 1, iron: cfg.IRON.after };   // planets placed before it
 
   const planets = [];
   let belt = null, slotBelt = false, full = false;
   const [near, far] = cfg.FIRST_PLANET_AU;
   let floor = Math.max((near + rand() * (far - near)) * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);   // nothing closer
+  if (type === 'WD') floor = Math.max(floor, cfg.EVOLVED.whiteDwarf.minAu);   // nothing survives the giant phase closer in
+  if (type === 'RG') {   // the first planet sits between the star's surface and the close limit
+    const surface = cfg.EVOLVED.redGiant.surfaceFactor * star.radius * SUN_RADIUS_AU;
+    floor = surface + rand() * Math.max(0, cfg.EVOLVED.redGiant.closeAu - surface);
+  }
   const limit = cfg.OUTER_LIMIT_AU * star.mass;
   let small = 0;   // radius of the outermost small planet so far
   const draw = () => ({ type: rand(), size: rand(), mass: rand(), gap: rand(), gap2: rand() });
@@ -311,14 +329,14 @@ function build(seed, cfg, drop) {
     if (!wantMore()) { if (au >= z.snow) break; floor = z.snow; continue; }   // all planets placed: only the belt is left
     if (au >= z.snow) {
       floor = Math.max(floor, z.snow);   // ice and giants form only out here, however light the one placed is
-      const next = pending.shift() || (rand() < 0.3 ? 'icegiant' : 'ice');
+      const next = pending.shift() || (rand() < 0.3 && type !== 'WD' ? 'icegiant' : 'ice');
       add(() => next);
     }
     else if (planets.length < target - pending.length) {
       // A planet that would cross the snow line waits until the belt has had the first slot out there.
       const wantSub = sub;   // the first inner place
       const wantExo = exo && planets.length >= exoAfter[exo];
-      const added = wantSub ? add(() => 'subneptune', z.snow) : wantExo ? add(() => exo, z.snow) : add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow);
+      const added = wantSub ? add(() => 'subneptune', z.snow) : wantExo ? add(() => exo, z.snow) : add((at) => worldType(() => roll.type, at, star, z, cfg), slotBelt ? Infinity : z.snow);
       if (added && wantSub) sub = false;
       if (added && wantExo) exo = null;
       if (!added && !full) floor = z.snow;

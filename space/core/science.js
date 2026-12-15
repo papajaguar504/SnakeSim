@@ -14,6 +14,17 @@ export const STARS = Object.freeze({
   G: { spectral: 'G2V', label: 'yellow dwarf',      short: 'medium yellow dwarf', mass: 1.00, radius: 1.01, lum: 1.02, teff: 5770, weight: 6,   color: 0xffede6 },
   F: { spectral: 'F5V', label: 'yellow-white star', short: 'hot yellow-white star', mass: 1.33, radius: 1.47, lum: 3.6, teff: 6550, weight: 3,   color: 0xdddeff },
   A: { spectral: 'A5V', label: 'white star',        short: 'hot white star', mass: 1.88, radius: 1.79, lum: 12.3, teff: 8100, weight: 0.6, color: 0x9ab0ff },
+  // Evolved stars (stage 7, Generation-Rules.md "Stage 7 proposal", approved by the Commander 2026-12-15). weight 0: never drawn
+  // as an ordinary star; CONFIG.EVOLVED rolls them. Every number here is a game choice or general knowledge NOT checked against
+  // a source, except where noted. White dwarf: 0.6 Msun and 0.0125 Rsun are typical values (general knowledge); 7000 K lies in
+  // the 4000 to 10000 K range of the rule (Agol 2011 limit: under 10000 K); brightness from L = R^2 (T/5772)^4. Its zone:
+  // Agol 2011 (arXiv:1103.2791) habitable zone 0.005 to 0.02 AU; the snow line is a game choice (5 AU). Red giant: 1 Msun
+  // (Lopez et al. 2005, arXiv:astro-ph/0503520, 1 Msun case); 20 Rsun and 4500 K are general knowledge, not checked; its habitable
+  // zone is Lopez's 2 to 9 AU, with ice beyond. color: the nearest row of Harre & Heller 2021 used above (F for 7000 K, K for 4500 K).
+  WD: { spectral: 'DA', label: 'white dwarf', short: 'white dwarf', name: 'White dwarf', phase: 'dead star, no fusion', mass: 0.6, radius: 0.0125, lum: 0.00034, teff: 7000, weight: 0, color: 0xdddeff,
+    zones: Object.freeze({ hzIn: 0.005, hzOut: 0.02, snow: 5 }) },
+  RG: { spectral: 'K3III', label: 'red giant', short: 'red giant', name: 'Red giant', phase: 'giant branch', mass: 1.0, radius: 20, lum: 148, teff: 4500, weight: 0, color: 0xffd6b0,
+    zones: Object.freeze({ hzIn: 2, hzOut: 9, snow: 9 }) },
 });
 
 // Standard constants.
@@ -94,6 +105,7 @@ export const sphereOfInfluence = (distance, mass, parentMass) => distance * (mas
 const MOIST = [1.0140, 8.1774e-5, 1.7063e-9, -4.3241e-12, -6.6462e-16];
 const MAXIMUM = [0.3438, 5.8942e-5, 1.6558e-9, -3.0045e-12, -5.2983e-16];
 export function zones(star) {
+  if (star.zones) return star.zones;   // an evolved star: fixed zones (see STARS)
   const x = Math.min(star.teff, 7200) - 5780;
   const edge = ([s, a, b, c, d]) => Math.sqrt(star.lum / (s + a * x + b * x ** 2 + c * x ** 3 + d * x ** 4));
   return { hzIn: edge(MOIST), hzOut: edge(MAXIMUM), snow: 2.7 * Math.sqrt(star.lum) };
@@ -141,7 +153,7 @@ export function bodyDetails(body, world, cfg) {
   const star = STARS[world.system.star.type], z = zones(star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;
   if (body.kind === 'star') {
     return [
-      ['Type', `${star.spectral} ${star.label} (main sequence)`],
+      ['Type', `${star.spectral} ${star.label} (${star.phase || 'main sequence'})`],
       ['Radius', `${whole(body.radius * kmPerUnit)} km (${star.radius} x the Sun)`],
       ['Mass', `${star.mass} x the Sun`],
       ['Brightness', `${star.lum} x the Sun`],
