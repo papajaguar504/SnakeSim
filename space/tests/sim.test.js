@@ -284,6 +284,21 @@ test('target info: range is to the surface, bearing is ~0 facing it and ~180 wit
   assert.equal(targetInfo(sim).range, 0, 'range never goes negative');
 });
 
+test('a gas giant\'s size follows its mass, as Jupiter and Saturn do', () => {
+  const gas = SYSTEMS.flatMap((s) => s.planets).filter((p) => p.type === 'gas');
+  const { spread } = C.GIANT_SIZE;
+  const near = (massE, radiusE) => {
+    const like = gas.filter((p) => Math.abs(p.massE / massE - 1) < 0.02);
+    assert.ok(like.length > 0, `no giant near ${massE} Earth masses`);
+    for (const p of like) assert.ok(Math.abs(p.radiusE / radiusE - 1) < spread + 0.04, `${p.massE} Earth masses, ${p.radiusE} radii`);
+  };
+  near(95.2, 9.14); near(317.8, 10.97);   // Saturn and Jupiter
+  for (const p of gas) {
+    const density = 5.51 * p.massE / p.radiusE ** 3;
+    assert.ok(density > 0.4 && density < 5, `${density} g/cm^3`);
+  }
+});
+
 // GOLDEN: pins what generator version 3 produces. If this fails you changed the generator. Once saves exist that
 // breaks them: bump GENERATOR_VERSION and keep the old generator, do not just update these numbers.
 test('generator v3 is frozen: known seeds give known systems', () => {

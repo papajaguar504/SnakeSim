@@ -39,7 +39,7 @@ Commander (2026-12-12): many distinct types, each with its own resources, all dr
 | Ice giant | cold, thick gas and ices | beyond the snow line | gas fuel, chemicals, water | 2 to 5 |
 | Gas giant | hydrogen and helium | near or beyond the snow line; rarely migrated close in ("hot", no moons) | gas fuel, exotics | 3 to 6 |
 
-- Sizes: rocky types about 0.4 to 2 Earths, ocean up to 3, ice giants about 4, gas giants 9 to 14. **[K]**
+- Sizes: rocky types about 0.4 to 2 Earths, ocean up to 3, ice giants about 4, gas giants about 7 to 12, following their mass (Generation-Rules.md). **[K]**
 - Where lava, desert, toxic and ice worlds sit follows temperature. **[K]** Jungle and Utopia are game types. **[G]**
 - Moons of giants are ice-rich, with inner ones rockier; Uranus's are about half rock and half ice. **[S]** Large moons of rocky planets mostly come from giant impacts, and are not the normal case. **[S]** Small captured rocks are not counted. **[K]**
 - A moon gets a type too: barren rock, barren ice, or lava (like Jupiter's Io). **[K]**

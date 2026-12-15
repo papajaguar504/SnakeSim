@@ -40,12 +40,21 @@ const bell = (u, v) => Math.sqrt(-2 * Math.log(1 - u)) * Math.cos(TAU * v);
 const RADII = { lava: [0.4, 1.5], barren: [0.3, 1.2], toxic: [0.8, 1.6], desert: [0.4, 1.2], temperate: [0.8, 1.6],
   jungle: [0.9, 1.8], ocean: [1, 2.5], utopia: [1, 1.5], ice: [0.3, 1.2] };
 
+// A gas giant's usual radius (Earths) for its mass (Earths): two power laws that meet at the bend.
+function giantRadius(massE, { jupiterMassE, jupiterRadiusE, bendMassE, below, above }) {
+  const atBend = jupiterRadiusE * (bendMassE / jupiterMassE) ** above;
+  return atBend * (massE / bendMassE) ** (massE < bendMassE ? below : above);
+}
+
 // Radius (Earths) and mass (Earths). Rocky mass follows radius^3.7 (Zeng et al. 2016, approximately R = M^0.27).
 // A small planet takes after `from`, the radius of the small planet inside it (Weiss et al. 2018). A size past its
 // type's limits is folded back inside them, so planets do not pile up on the limits.
 function sizeAndMass(type, roll, from, cfg) {
   const between = (lo, hi, u) => lo + u * (hi - lo);
-  if (type === 'gas') return { radiusE: between(9, 12.5, roll.size), massE: 60 * Math.pow(15, roll.mass) };
+  if (type === 'gas') {
+    const { massE: [lo, hi], spread } = cfg.GIANT_SIZE, massE = lo * Math.pow(hi / lo, roll.mass);
+    return { radiusE: giantRadius(massE, cfg.GIANT_SIZE) * between(1 - spread, 1 + spread, roll.size), massE };
+  }
   if (type === 'icegiant') { const radiusE = between(3.5, 4.5, roll.size); return { radiusE, massE: 17 * (radiusE / 3.9) ** 2 }; }
   const [lo, hi] = RADII[type];
   let radiusE = between(lo, hi, roll.size);
@@ -179,7 +188,7 @@ function build(seed, cfg, drop) {
     const last = planets[planets.length - 1];
     let au = place(last ? last.massE : 0, false);   // about where the next one would go...
     if (pending.length && (au >= z.snow || planets.length >= target - pending.length)) {   // ...closer in if it is a giant
-      au = Math.max(place(pending[0] === 'gas' ? 60 : 17, true), au >= z.snow ? z.snow : 0);
+      au = Math.max(place(pending[0] === 'gas' ? cfg.GIANT_SIZE.massE[0] : 17, true), au >= z.snow ? z.snow : 0);
     }
     if (au >= limit) break;
     if (au >= z.snow && !slotBelt) {   // the first slot past the snow line: where an asteroid belt can survive

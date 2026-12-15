@@ -116,6 +116,8 @@ These are the generator's odds, unchanged. Departure (approved, Commander, 2026-
 - Fulton et al. 2021: 14.1 giants per 100 stars at 2 to 8 AU and 8.9 at 8 to 32 AU, mostly round stars near the Sun's mass (read in part).
 - From that, Claude's estimate is that 15 to 25% of Sun-like stars have a giant, so G at 35% is roughly 1.5 to 2 times real. No all-distance figure was read for the other star types.
 
+Giant size (Decided, Commander, 2026-12-14; built): a gas giant's radius follows its mass, growing as mass^0.59 up to 132 Earths and as mass^-0.04 past it (Chen & Kipping 2017, https://arxiv.org/abs/1603.08614), pinned to Jupiter (317.8 Earths, 10.97 radii), varied 5% either way (a game choice; the paper's scatter is about 15% below 132 Earths and 7% above). Gives Saturn's mass 9.4 radii (real 9.1). Simplified: inflation of hot giants is left out.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 

@@ -39,7 +39,7 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D3 | Giant planets lean up to 30 degrees but their moons orbited nearly flat | Fixed 2026-12-13: they circle over the planet's equator |
 | D4 | The asteroid belt's rocks stood still | Fixed 2026-12-13: each goes round at its Kepler rate |
 | D5 | Orbiting from above or below circled a point that was not the planet's centre | Fixed 2026-12-13: every orbit is centred on the body |
-| D6 | Gas giant mass and size are rolled separately (0.18 to 6.6 g/cm^3; Jupiter 1.33, Saturn 0.69) | Open, stage 3 |
+| D6 | Gas giant mass and size are rolled separately (0.18 to 6.6 g/cm^3; Jupiter 1.33, Saturn 0.69) | Fixed 2026-12-14: size follows mass (Chen & Kipping 2017, pinned to Jupiter, +/-5 %). Simplified: heat from a near star, which puffs giants up, is left out |
 | D7 | Habitable zone 0.95 to 1.67 AU was the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://arxiv.org/abs/1301.6674) | Fixed 2026-12-13 (generator v3). A stars use the 7200 K end of the fit |
 | D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
 | D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |

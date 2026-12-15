@@ -16,8 +16,8 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-**Start here next session (Commander, 2026-12-13):** generator v3 stage 2, gas giants: mass tied to size (Science-Audit.md, D6). How often they appear is settled (2026-12-14: the odds stay as built). Read the sources first, explain in plain words one small step at a time, ask before changing code. It may move the home system (42283) and the golden test: ask. Check the food-world share afterwards.
-- [L] GEN: generator v3, stage 2 (gas giants: size from mass; odds settled 2026-12-14); see Next
+**Start here next session:** generator v3 stage 3, moons (Generation-Rules.md, Moons). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+- [L] GEN: generator v3, stage 3 (moons); see Next
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -103,7 +103,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] FLY: per-star orbital floor and speed cap, needed before neutron stars; G4. Goes with the star's floor under Later (source: Claude)
 - [M] GEN: sourced habitable zones, temperatures and snow lines for white dwarfs, brown dwarfs and others, before generator stage 7; G5 (source: Claude)
 - [S] FLY: what the ship does at rings; G6 (source: Claude)
-- [S] GEN: rerun the exotics counts after generator stage 2, as a check only: the giant odds are unchanged, so G7 is closed (source: Claude)
+- [x] GEN: exotics recounted after generator stage 2, 2026-12-14: 13.9 % of seeds 1 to 20,000, unchanged; food worlds 40.9 %, unchanged (source: Claude)
 - [S] SCI: clearer names than "stage" for the science fix plan and generator v3 (proposal owed); G10 (source: Claude)
 
 ## Chores

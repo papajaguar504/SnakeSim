@@ -16,6 +16,11 @@ export const CONFIG = Object.freeze({
   SPACING_SMALL: Object.freeze({ typical: 30, min: 10, spread: 0.4 }),
   SPACING_GIANT: Object.freeze({ typical: 12, min: 7, spread: 0.3 }),   // any pair with a gas or ice giant
   SPACING_MAX_HILL: 1.4,   // no gap times the mutual Hill size passes this, so heavy giants are at most 5.7 x farther out
+  // A gas giant's radius follows its mass (Earths): up to bendMassE it grows as mass^below, past it as mass^above
+  // (Chen & Kipping 2017, https://arxiv.org/abs/1603.08614), pinned to Jupiter. Heat from a near star, which puffs
+  // giants up, is left out. massE: lightest and heaviest, spread evenly by ratio (a game choice). spread: radius varies this much either way
+  // (a game choice; the paper's scatter is about 15 % below the bend and 7 % above it).
+  GIANT_SIZE: Object.freeze({ massE: Object.freeze([60, 900]), jupiterMassE: 317.8, jupiterRadiusE: 10.97, bendMassE: 132, below: 0.59, above: -0.04, spread: 0.05 }),
   // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
   // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
   SIZE_STEP: Object.freeze({ typical: 1.14, spread: 0.34 }),
