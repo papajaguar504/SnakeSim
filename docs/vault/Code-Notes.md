@@ -8,7 +8,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
 - Any generated system: add `?seed=` and a whole number from 0 to 4294967295, such as `space/?seed=123`. The Home button goes back. Without a usable one the game opens the home system (`HOME_SEED` in `core/config.js`).
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 149 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 158 tests.
 
 ## Layout
 | Path | Role |
@@ -16,7 +16,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/` | The simulation. Pure: no three.js, no DOM, same seed + same inputs = same result. |
 | `core/config.js` | Every tuning number. `CONFIG` for the sim, `VIEW` for drawing and input. Frozen. |
 | `core/rng.js` | Seeded random numbers: `rng(seed)`, `deriveSeed(master, label)` (one separate stream per subsystem), `randInSphere`, `seedFromQuery` (the seed named in the web address). |
-| `core/system.js` | Star system generator (`GENERATOR_VERSION` 3, frozen by a golden test; numbers, spacing, sizes and the habitable zone follow Generation-Rules.md): star, planets, moons, asteroid belt. Plus orbit maths: `orbitPosition`, `planetAt`. `subNeptuneMass` (stage 5, not used by the generator yet; numbers in `CONFIG.SUBNEPTUNE`). |
+| `core/system.js` | Star system generator (`GENERATOR_VERSION` 3, frozen by a golden test; numbers, spacing, sizes and the habitable zone follow Generation-Rules.md): star, planets, moons, asteroid belt. Plus orbit maths: `orbitPosition`, `planetAt`. Sub-Neptunes (stage 5): `subNeptuneMass` and `CONFIG.SUBNEPTUNE`; the generator rolls one from its own stream (`subneptune/v3`, odds `BY_STAR[..].subneptune`) and places it as the innermost planet. |
 | `core/spin.js` | Day length, tilt and tidal locking per body; see Spin-and-Tilt.md. |
 | `core/planets.js` | Planet types, their resources, and how likely each is by star. |
 | `core/world.js` | The bodies in the loaded system (star, planets, moons, asteroid; a body's id is its place in the list), positions on rails from world time, and the home planet. |
@@ -37,7 +37,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. A click glides the view to the planet's system (`focusView`, `glideView`) and follows it until dragged. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |
 | `CONTROLS.md` | The decided controls. Locked by `tests/controls.test.js`. |
-| `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator), `controls.test.js` (real input code driving the real sim) and `subneptune.test.js` (the sub-Neptune size rule). |
+| `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator), `controls.test.js` (real input code driving the real sim) and `subneptune.test.js` (the sub-Neptune size rule and generation). |
 
 ## Ideas that matter
 1. **Fixed timestep.** The sim always advances in 1/60 s slices. Drawing interpolates between the last two poses (`sim.prev`, `body.prev`), so motion is smooth at any refresh rate.

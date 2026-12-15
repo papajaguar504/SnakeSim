@@ -47,7 +47,6 @@ function giantRadius(massE, { jupiterMassE, jupiterRadiusE, bendMassE, below, ab
 }
 
 // The mass (Earths) of a sub-Neptune of this radius (Earths): the fitted line of Chen & Kipping 2017, turned round.
-// Not used by the generator yet (stage 5, piece 1).
 export function subNeptuneMass(radiusE, { radiusConstant, massIndex }) {
   return (radiusE / radiusConstant) ** (1 / massIndex);
 }
@@ -62,6 +61,11 @@ function sizeAndMass(type, roll, from, cfg) {
     return { radiusE: giantRadius(massE, cfg.GIANT_SIZE) * between(1 - spread, 1 + spread, roll.size), massE };
   }
   if (type === 'icegiant') { const radiusE = between(3.5, 4.5, roll.size); return { radiusE, massE: 17 * (radiusE / 3.9) ** 2 }; }
+  if (type === 'subneptune') {   // the usual radius is the middle one: half of them are smaller (Fulton et al. 2017)
+    const { radiusE: [lo, hi], usualRadiusE } = cfg.SUBNEPTUNE;
+    const radiusE = lo + (hi - lo) * roll.size ** (Math.log((usualRadiusE - lo) / (hi - lo)) / Math.log(0.5));
+    return { radiusE, massE: subNeptuneMass(radiusE, cfg.SUBNEPTUNE) };
+  }
   const [lo, hi] = RADII[type];
   let radiusE = between(lo, hi, roll.size);
   if (from) {
@@ -167,6 +171,10 @@ function build(seed, cfg, drop) {
   const target = int(...rules.planets);
   const giants = rand() < rules.giants ? [...Array(int(1, 2)).fill('gas'), ...Array(int(0, 2)).fill('icegiant')] : [];
   const hotJupiter = rand() < 0.01;
+  // A sub-Neptune (Generation-Rules.md): its own roll, so a system without one starts as before. It is the innermost
+  // planet. Heavy, it pushes the next planet far out: placed after the first or second planet it crowded the habitable zone
+  // out (food worlds fell from 40.9 % to 36.5 % and 33.1 %), and placed last it had no room (M stars 1 % instead of 40 %).
+  let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune;
 
   const planets = [];
   let belt = null, slotBelt = false, full = false;
@@ -209,7 +217,7 @@ function build(seed, cfg, drop) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    if (!GIANTS.includes(planetType)) small = radiusE;
+    if (!GIANTS.includes(planetType) && planetType !== 'subneptune') small = radiusE;   // a sub-Neptune is not the small planets' family
     roll = draw();
     return true;
   };
@@ -246,7 +254,10 @@ function build(seed, cfg, drop) {
     }
     else if (planets.length < target - pending.length) {
       // A planet that would cross the snow line waits until the belt has had the first slot out there.
-      if (!add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow) && !full) floor = z.snow;
+      const wantSub = sub;   // the first inner place
+      const added = wantSub ? add(() => 'subneptune', z.snow) : add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow);
+      if (added && wantSub) sub = false;
+      if (!added && !full) floor = z.snow;
     }
     else floor = z.snow;   // inner system is full: jump out to where the giants form
   }

@@ -16,13 +16,13 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-**Start here next session:** generator v3 stage 5, sub-Neptunes (Generation-Rules.md). Read the sources first, explain in plain words one small step at a time, ask before changing code.
-- [L] GEN: generator v3, stage 5 (sub-Neptunes), split 2026-12-15. Stages 3 (moons) and 4 (rings) done 2026-12-14
+**Start here next session:** generator v3 stage 6, exotic worlds (Generation-Rules.md). Stage 5 (sub-Neptunes) is built; the Commander should look at the sub-Neptune surface in a browser (seed 1234 has one). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+- [x] [L] GEN: generator v3, stage 5 (sub-Neptunes), split 2026-12-15, done 2026-12-15. Stages 3 (moons) and 4 (rings) done 2026-12-14
   - [x] [S] 5a: size and mass rule in `CONFIG.SUBNEPTUNE` and `subNeptuneMass`, with tests; not generated, golden test unchanged
   - [x] [S] 5b: decided 2026-12-15: G, K, F 1 in 5, M 2 in 5, A as F, at most one per system; moons by the existing solid-world rule (Generation-Rules.md)
-  - [ ] [S] 5c: the `subneptune` type in `TYPES`, its look (needs a paint; ice giant is nearest) and Details text. Needs the sim test "every type appears in 2000 systems" and the surface test's type list to be handled, so do it with 5d or ask first
-  - [ ] [M] 5d: generate it: the roll, placement inside the snow line, the radius gap. Moves the home system: ask before updating the golden test
-  - [ ] [S] 5e: recount exotics (13.9 %) and food worlds (40.9 %), update docs
+  - [x] [S] 5c: the `subneptune` type in `TYPES`, with the ice giant paint (paler, hazier) and the ice giant's air values, 2026-12-15
+  - [x] [M] 5d: generated 2026-12-15: own roll stream, innermost planet inside the snow line, size and mass from the rule. The home system did not move; the golden line for seed 1234 and the sim test's type check were updated with the Commander's yes
+  - [x] [S] 5e: recount 2026-12-15, seeds 1 to 20,000: exotics 13.8 % (was 13.9), food worlds 42.0 % (was 40.9). Sub-Neptunes: M 40.2 %, K 19.6 %, G 22.1 %, F 22.7 %, A 15.7 % of 115 (decided 40 and 20)
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -107,6 +107,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [M] FLY: per-star orbital floor and speed cap, needed before neutron stars; G4. Goes with the star's floor under Later (source: Claude)
 - [M] GEN: sourced habitable zones, temperatures and snow lines for white dwarfs, brown dwarfs and others, before generator stage 7; G5 (source: Claude)
 - [S] FLY: what the ship does at rings; G6 (source: Claude)
+- [S] GEN: sub-Neptune look and spin: check the paint in a browser; spin is treated as a rocky world's, not a giant's; the air uses the ice giant's values (source: Claude)
 - [x] GEN: exotics recounted after generator stage 2, 2026-12-14: 13.9 % of seeds 1 to 20,000, unchanged; food worlds 40.9 %, unchanged (source: Claude)
 - [S] SCI: clearer names than "stage" for the science fix plan and generator v3 (proposal owed); G10 (source: Claude)
 

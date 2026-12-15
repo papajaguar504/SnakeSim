@@ -175,6 +175,9 @@ export const VIEW = Object.freeze({
         bright: 0xe6d490, shade: 0xb0934e, stain: 0x9a7440, air: 0xe8d8a0 } },
       gas: { paint: 'gas', numbers: { haze: 0.02 }, colors: {
         zone: 0xe3d3b8, belt: 0x9c7152, accent: 0xc98f5e, pole: 0x6d6660, storm: 0xb05a3c, air: 0xd8c8b0 } },
+      // A world with thick air and no source for its make-up: the ice giant paint, paler and hazier (an artist's choice).
+      subneptune: { paint: 'icegiant', numbers: { haze: 0.1 }, colors: {
+        base: 0xa7c8d4, deep: 0x6d9bb0, pole: 0x8fb4c4, streak: 0xf0f6f8, air: 0xb8d8e6 } },
       icegiant: { paint: 'icegiant', numbers: { haze: 0.07 }, colors: {
         base: 0x8fd0d8, deep: 0x4f97b8, pole: 0x6fb0c0, streak: 0xeaf6f8, air: 0xa0d8e8 } },
     }),

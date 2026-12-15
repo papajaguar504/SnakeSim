@@ -10,17 +10,18 @@ export const TYPES = Object.freeze({
   ocean:    { label: 'Ocean world',    short: 'Ocean', color: 0x2456b8, resources: ['water', 'food'] },
   utopia:   { label: 'Utopia world',   short: 'Utopia', color: 0x58e0c0, resources: ['metals', 'rare metals', 'silicates', 'water', 'food', 'organic compounds', 'chemicals', 'gas fuel', 'exotics'] },
   ice:      { label: 'Barren ice',     short: 'Ice', color: 0xcfe4ee, resources: ['water', 'gas fuel'] },
-  icegiant: { label: 'Ice giant',      short: 'Ice giant', color: 0x7fc7d9, resources: ['gas fuel', 'chemicals', 'water'] },
+  subneptune: { label: 'Sub-Neptune', short: 'Sub-Neptune', color: 0x9cc3d6, resources: ['gas fuel', 'chemicals', 'water'] },
+  icegiant: { label: 'Ice giant',     short: 'Ice giant', color: 0x7fc7d9, resources: ['gas fuel', 'chemicals', 'water'] },
   gas:      { label: 'Gas giant',      short: 'Gas giant', color: 0xd9b38c, resources: ['gas fuel', 'exotics'] },
   asteroid: { label: 'Asteroid',       short: 'Asteroid', color: 0x9a9a9a, resources: ['metals', 'rare metals'] },
 });
 
 // Per star: how many planets, the chance of gas giants (rises with star mass: arXiv 1805.00023; the values are game
-// choices), and the weights of the living worlds in the habitable zone (game choices).
+// choices), the chance of a sub-Neptune (Generation-Rules.md; A as F), and the weights of the living worlds in the habitable zone (game choices).
 export const BY_STAR = Object.freeze({
-  M: { planets: [5, 9], giants: 0.08, hz: { temperate: 1,   jungle: 0.2, ocean: 2,   desert: 3, utopia: 0 } },
-  K: { planets: [4, 8], giants: 0.2,  hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
-  G: { planets: [4, 8], giants: 0.35, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
-  F: { planets: [3, 7], giants: 0.5,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
-  A: { planets: [2, 6], giants: 0.65, hz: { temperate: 0.2, jungle: 0,   ocean: 0.5, desert: 3, utopia: 0 } },
+  M: { planets: [5, 9], giants: 0.08, subneptune: 0.4, hz: { temperate: 1,   jungle: 0.2, ocean: 2,   desert: 3, utopia: 0 } },
+  K: { planets: [4, 8], giants: 0.2, subneptune: 0.2,  hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
+  G: { planets: [4, 8], giants: 0.35, subneptune: 0.2, hz: { temperate: 4,   jungle: 2,   ocean: 2,   desert: 2, utopia: 0.15 } },
+  F: { planets: [3, 7], giants: 0.5, subneptune: 0.2,  hz: { temperate: 2,   jungle: 1,   ocean: 2,   desert: 3, utopia: 0.03 } },
+  A: { planets: [2, 6], giants: 0.65, subneptune: 0.2, hz: { temperate: 0.2, jungle: 0,   ocean: 0.5, desert: 3, utopia: 0 } },
 });
