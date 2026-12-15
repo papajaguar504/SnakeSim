@@ -86,7 +86,9 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] GAL: where wormholes go in a system with no planets; audit G2 (source: Claude)
 - [S] GAL: save world time, which starts at 0 each game; audit G9 (source: Claude)
 - [M] FAC: whether and how non-player factions claim or expand; audit G8 (source: Claude)
-- [S] FAC: settle the claim unit: planets (Anomaly-Spec.md) or systems (Factions.md); audit G1 (source: Claude)
+- [L] FAC: ways to claim a planet: first contact, military conquest, negotiation, colony operations, theft, possibly more; canon in Factions.md (source: Commander)
+- [M] FAC: system ownership from claimed planets and moons (source: Commander)
+- [M] FAC: claim a system by its star: a short period of stellar research and patrolling; "stellar observation" for systems with no planets, part of the research tree (source: Commander)
 
 ### Other audit gaps (added 2026-12-14; Science-Audit.md, section G)
 - [S] UI: check planet orbit lines and belt rocks for jitter. They hold large coordinates in 32-bit. Inferred from the code, not reproduced (source: Claude)
