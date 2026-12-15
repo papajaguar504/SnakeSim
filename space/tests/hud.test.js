@@ -81,3 +81,10 @@ test('a message says when the ship enters and leaves warp, and Home does not cou
   hud.update(sim, emptyInput());
   assert.equal(banner.className, '');
 });
+
+test('the HUD works in a system with no planet (a blue giant, seed 67)', () => {
+  const sim = createSim(67), el = { innerHTML: '' };
+  assert.equal(sim.world.system.planets.length, 0);
+  createHud(el, { textContent: '', className: '' }).update(sim, emptyInput());
+  assert.ok(el.innerHTML.includes('Planets: 0') && el.innerHTML.includes('Nearest: none'), el.innerHTML);
+});

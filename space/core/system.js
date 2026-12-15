@@ -22,6 +22,7 @@ function weighted(rand, weights) {
 
 // What kind of world forms at this distance (AU).
 function worldType(rand, au, star, z, cfg) {
+  if (star.type === 'NS') return weighted(rand, cfg.EVOLVED.neutronStar.kinds);
   if (star.type === 'WD') return au >= z.snow ? 'ice' : weighted(rand, cfg.EVOLVED.whiteDwarf.inner);
   if (star.type === 'RG') {
     const r = cfg.EVOLVED.redGiant;
@@ -108,6 +109,7 @@ function sizeAndMass(type, roll, from, cfg) {
     const { radiusE: [rLo, rHi], massE: [mLo, mHi] } = cfg.SUPERPUFF;
     return { radiusE: between(rLo, rHi, roll.size), massE: between(mLo, mHi, roll.mass) };
   }
+  if (type === 'diamond') { const [lo, hi] = cfg.DIAMOND.radiusE, radiusE = between(lo, hi, roll.size); return { radiusE, massE: radiusE ** 3.7 }; }
   const [lo, hi] = RADII[type];
   let radiusE = between(lo, hi, roll.size);
   if (from) {
@@ -208,8 +210,9 @@ function build(seed, cfg, drop) {
   const ordinary = weighted(rand, Object.fromEntries(Object.entries(STARS).filter(([, s]) => s.weight > 0).map(([k, s]) => [k, s.weight])));
   // Evolved stars (stage 7): their own roll, so every number drawn above and below is the same as for an ordinary star.
   const kindRoll = rng(deriveSeed(seed, `starkind/v${GENERATOR_VERSION}`))();
-  const type = kindRoll < cfg.EVOLVED.whiteDwarfShare ? 'WD' : kindRoll < cfg.EVOLVED.whiteDwarfShare + cfg.EVOLVED.redGiantShare ? 'RG' : ordinary;
-  const evolved = type === 'WD' || type === 'RG';
+  const E = cfg.EVOLVED, cut1 = E.whiteDwarfShare, cut2 = cut1 + E.redGiantShare, cut3 = cut2 + E.neutronStarShare, cut4 = cut3 + E.blueGiantShare;
+  const type = kindRoll < cut1 ? 'WD' : kindRoll < cut2 ? 'RG' : kindRoll < cut3 ? 'NS' : kindRoll < cut4 ? 'OB' : ordinary;
+  const evolved = type === 'WD' || type === 'RG' || type === 'NS' || type === 'OB';
   const star = { type, ...STARS[type] };
   const z = zones(star), rules = BY_STAR[type], U = cfg.UNITS_PER_AU;
   const starRadius = star.radius * SUN_RADIUS_AU * U;
@@ -242,7 +245,8 @@ function build(seed, cfg, drop) {
     const surface = cfg.EVOLVED.redGiant.surfaceFactor * star.radius * SUN_RADIUS_AU;
     floor = surface + rand() * Math.max(0, cfg.EVOLVED.redGiant.closeAu - surface);
   }
-  const limit = cfg.OUTER_LIMIT_AU * star.mass;
+  if (type === 'NS') floor = Math.max(cfg.EVOLVED.neutronStar.firstAu[0] + rand() * (cfg.EVOLVED.neutronStar.firstAu[1] - cfg.EVOLVED.neutronStar.firstAu[0]), 4 * star.radius * SUN_RADIUS_AU);
+  const limit = type === 'OB' ? cfg.EVOLVED.blueGiant.farAu * 2 : cfg.OUTER_LIMIT_AU * star.mass;
   let small = 0;   // radius of the outermost small planet so far
   const draw = () => ({ type: rand(), size: rand(), mass: rand(), gap: rand(), gap2: rand() });
   let roll = draw();   // the next planet's numbers
@@ -310,7 +314,11 @@ function build(seed, cfg, drop) {
   }
   const pending = giants.slice(0, Math.max(0, giants.length - drop));
   const wantMore = () => planets.length < 10 && (planets.length < target || pending.length > 0);
-  while (!full && (wantMore() || !slotBelt)) {
+  if (type === 'OB' && rand() < cfg.EVOLVED.blueGiant.giantShare) {   // a blue giant usually has no planet: at most one gas giant, far out
+    floor = z.snow + rand() * (cfg.EVOLVED.blueGiant.farAu - z.snow);
+    add(() => 'gas');
+  }
+  while (type !== 'OB' && !full && (wantMore() || !slotBelt)) {
     const last = planets[planets.length - 1];
     let au = place(last ? last.massE : 0, false);   // about where the next one would go...
     if (pending.length && (au >= z.snow || planets.length >= target - pending.length)) {   // ...closer in if it is a giant

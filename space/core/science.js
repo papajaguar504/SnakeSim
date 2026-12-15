@@ -25,6 +25,14 @@ export const STARS = Object.freeze({
     zones: Object.freeze({ hzIn: 0.005, hzOut: 0.02, snow: 5 }) },
   RG: { spectral: 'K3III', label: 'red giant', short: 'red giant', name: 'Red giant', phase: 'giant branch', mass: 1.0, radius: 20, lum: 148, teff: 4500, weight: 0, color: 0xffd6b0,
     zones: Object.freeze({ hzIn: 2, hzOut: 9, snow: 9 }) },
+  // Stage 8 (Generation-Rules.md "Stage 8"). Neutron star shown as a pulsar: 1.4 Msun and 12 km (1.7e-5 Rsun) are general knowledge, not
+  // checked; it gives almost no light (0.00001 Suns, a game choice) and has no habitable zone; the snow line is 5 AU as for a white dwarf.
+  // Blue giant (B2 III; O stars not told apart): mass 8 Msun lies inside the 6 to 10 of b Centauri (Janson et al. 2021); radius 7 Rsun,
+  // 20000 K and 7000 Suns are general knowledge, not checked; zones are the Sun's edges scaled by sqrt(brightness) (Claude's arithmetic).
+  NS: { spectral: 'PSR', label: 'pulsar', short: 'pulsar (neutron star)', name: 'Pulsar', phase: 'neutron star, spinning 6 ms', mass: 1.4, radius: 0.0000172, lum: 0.00001, teff: 0, weight: 0, color: 0xbfd4ff,
+    zones: Object.freeze({ hzIn: 0, hzOut: 0, snow: 5 }) },
+  OB: { spectral: 'B2III', label: 'blue giant', short: 'blue giant (B star)', name: 'Blue giant', phase: 'giant, short-lived', mass: 8, radius: 7, lum: 7000, teff: 20000, weight: 0, color: 0x9ab0ff,
+    zones: Object.freeze({ hzIn: 80, hzOut: 140, snow: 226 }) },
 });
 
 // Standard constants.
@@ -157,7 +165,7 @@ export function bodyDetails(body, world, cfg) {
       ['Radius', `${whole(body.radius * kmPerUnit)} km (${star.radius} x the Sun)`],
       ['Mass', `${star.mass} x the Sun`],
       ['Brightness', `${star.lum} x the Sun`],
-      ['Habitable zone', `${num(z.hzIn)} to ${num(z.hzOut)} AU`],
+      ['Habitable zone', z.hzOut > 0 ? `${num(z.hzIn)} to ${num(z.hzOut)} AU` : 'none'],
       ['Snow line', `${num(z.snow)} AU`],
       ['Planets', String(world.system.planets.length)],
     ];

@@ -127,7 +127,7 @@ const share = (list, test) => list.filter(test).length / list.length;
 
 test('every seed gives a sane system: planets spaced outward, clear of the star, inside the space', () => {
   for (const sys of SYSTEMS) {
-    assert.ok(sys.planets.length >= 1 && sys.planets.length <= 10, `seed ${sys.seed}: ${sys.planets.length} planets`);
+    assert.ok(sys.planets.length >= (sys.star.type === 'OB' ? 0 : 1) && sys.planets.length <= 10, `seed ${sys.seed}: ${sys.planets.length} planets`);
     let last = 0;
     for (const p of sys.planets) {
       assert.ok(p.a > last, `seed ${sys.seed}: orbits out of order`);
@@ -192,7 +192,7 @@ test('planet types follow the star: ice beyond the snow line, living worlds only
 test('a giant that moved in orbits in days, and the belt is the first thing past the snow line', () => {
   for (const sys of SYSTEMS) {
     const z = zones(STARS[sys.star.type]), [first] = sys.planets;
-    if (first.type === 'gas' && first.au < z.snow) assert.ok(first.period / 86400 < 11, `seed ${sys.seed}: ${first.period / 86400} days`);
+    if (first && first.type === 'gas' && first.au < z.snow) assert.ok(first.period / 86400 < 11, `seed ${sys.seed}: ${first.period / 86400} days`);
     if (sys.belt) for (const p of sys.planets) assert.ok(p.au < z.snow || p.a > sys.belt.outer, `seed ${sys.seed}: ${p.type} between the snow line and the belt`);
   }
 });
@@ -779,6 +779,7 @@ test('Align to never speeds the ship up when a sphere of influence sweeps over i
 test('a new game starts inside the home sphere of influence, whatever the seed', () => {
   for (let seed = 1; seed <= 300; seed++) {
     const sim = createSim(seed);
+    if (sim.world.home === 0) continue;   // a blue giant with no planet: see the test below
     assert.equal(frameBody(sim)?.id, sim.world.home, `seed ${seed}`);
   }
 });

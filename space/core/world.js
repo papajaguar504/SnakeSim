@@ -30,9 +30,9 @@ export function createWorld(seed, cfg) {
   // Where a new game starts: a living world if there is one, else a planet with moons, else the first planet.
   const planets = bodies.filter((b) => b.kind === 'planet');
   const home = ['utopia', 'temperate', 'jungle', 'ocean'].map((t) => planets.find((b) => b.type === t)).find(Boolean)
-    || planets.find((b) => b.def.moons.length) || planets[0];
+    || planets.find((b) => b.def.moons.length) || planets[0] || bodies[0];   // a system with no planet: the star
 
-  const world = { system, bodies, home: home.id };
+  const world = { system, bodies, home: home.id };   // home is the star (id 0) only in a system with no planet
   placeBodies(world, 0);
   return world;
 }

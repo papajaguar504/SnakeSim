@@ -62,7 +62,7 @@ test('Iron worlds: innermost, inside the snow line, never with a sub-Neptune or 
   const I = C.IRON; let found = 0;
   for (let seed = 1; seed <= 3000; seed++) {
     const sys = generateSystem(seed, C), irons = sys.planets.filter((p) => p.type === 'iron');
-    if (['WD', 'RG'].includes(sys.star.type)) continue;   // evolved stars have their own rules (evolved.test.js)
+    if (['WD', 'RG', 'NS', 'OB'].includes(sys.star.type)) continue;   // evolved stars have their own rules (evolved.test.js)
     assert.ok(irons.length <= 1, `seed ${seed}: more than one`);
     if (!irons.length) continue;
     found++;
@@ -83,7 +83,7 @@ test('Stripped cores: first planet, very close in, locked, no moons, 10 to 40 Ea
   const S = C.STRIPPED; let found = 0;
   for (let seed = 1; seed <= 3000; seed++) {
     const sys = generateSystem(seed, C), cores = sys.planets.filter((p) => p.type === 'strippedcore');
-    if (['WD', 'RG'].includes(sys.star.type)) continue;   // evolved stars have their own rules (evolved.test.js)
+    if (['WD', 'RG', 'NS', 'OB'].includes(sys.star.type)) continue;   // evolved stars have their own rules (evolved.test.js)
     assert.ok(cores.length <= 1, `seed ${seed}: more than one`);
     if (!cores.length) continue;
     found++;

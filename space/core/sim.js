@@ -58,6 +58,10 @@ function rest(sim) {
 export function resetShip(sim, pose) {
   if (!pose) {
     const p = sim.world.bodies[sim.world.home], d = Math.hypot(p.x, p.y, p.z) || 1, c = sim.cfg;
+    if (!p.def) {   // a system with no planet (a blue giant, usually): at rest in open space, facing the star
+      const gap = Math.max(c.SPAWN_MIN, p.radius * c.SPAWN_RADII);
+      return resetShip(sim, { x: p.x + gap, y: p.y, z: p.z, yaw: Math.PI / 2, pitch: 0 });
+    }
     const ux = p.x / d, uy = p.y / d, uz = p.z / d;
     // Start inside the home planet's sphere of influence, so the ship is moving with it
     const soi = sphereOfInfluence(p.def.a, p.def.massE, sim.world.system.star.mass / EARTH_PER_SUN);
@@ -77,6 +81,7 @@ export function resetShip(sim, pose) {
 // nose along the direction of travel. A space station is to be the start later (docs/vault/Backlog.md).
 export function newGame(sim) {
   const c = sim.cfg, p = sim.world.bodies[sim.world.home], h = Math.hypot(p.x, p.z) || 1;
+  if (!p.def) return resetShip(sim);   // no planet to circle: see resetShip
   const ux = p.x / h, uz = p.z / h, r = p.radius + orbitRange(p, c, 'low');   // (ux, uz): from the star out to the planet
   const tx = uz, tz = -ux;                                                     // the way the autopilot circles
   resetShip(sim, { x: p.x - ux * r, y: p.y, z: p.z - uz * r, yaw: Math.atan2(-tx, -tz), pitch: 0 });

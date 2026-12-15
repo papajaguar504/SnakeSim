@@ -3,10 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
 import { generateSystem } from '../core/system.js';
+import { createSim, newGame, step, emptyInput, speedOf } from '../core/sim.js';
 import { STARS, zones } from '../core/science.js';
 import { BY_STAR } from '../core/planets.js';
 
-const SYSTEMS = Array.from({ length: 5000 }, (_, i) => generateSystem(i + 1, C));
+const SYSTEMS = Array.from({ length: 8000 }, (_, i) => generateSystem(i + 1, C));
 const of = (t) => SYSTEMS.filter((s) => s.star.type === t);
 
 test('white dwarfs are about 7 in 100 systems and red giants 3 in 100', () => {
@@ -62,4 +63,49 @@ test('evolved systems never get a sub-Neptune, a hot Jupiter or another exotic w
       assert.ok(!['subneptune', 'superpuff', 'steam', 'hycean'].includes(p.type), `seed ${sys.seed}: ${p.type}`);
     }
   }
+});
+
+test('pulsars and blue giants are about 1 in 100 systems each', () => {
+  assert.ok(Math.abs(of('NS').length / SYSTEMS.length - 0.01) < 0.005, `NS ${of('NS').length}`);
+  assert.ok(Math.abs(of('OB').length / SYSTEMS.length - 0.01) < 0.005, `OB ${of('OB').length}`);
+});
+
+test('pulsars: 1 to 3 dead worlds (Barren, Iron, Diamond), the first 0.15 to 0.25 AU out, no moons rule broken; Diamond only here', () => {
+  const seen = new Set(), [lo, hi] = C.EVOLVED.neutronStar.firstAu;
+  for (const sys of SYSTEMS) {
+    if (sys.star.type !== 'NS') { assert.ok(!sys.planets.some((p) => p.type === 'diamond'), `seed ${sys.seed}: Diamond round ${sys.star.type}`); continue; }
+    const inner = sys.planets.filter((p) => p.au < STARS.NS.zones.snow);
+    assert.ok(inner.length >= 1 && inner.length <= 3, `seed ${sys.seed}: ${inner.length} planets`);
+    assert.ok(sys.planets[0].au >= lo - 1e-9 && sys.planets[0].au <= hi + 1e-9 || sys.planets[0].au > hi, `seed ${sys.seed}: first at ${sys.planets[0].au}`);
+    for (const p of inner) {
+      assert.ok(['barren', 'iron', 'diamond'].includes(p.type), `seed ${sys.seed}: ${p.type}`);
+      if (p.type === 'diamond') assert.ok(p.radiusE >= C.DIAMOND.radiusE[0] && p.radiusE <= C.DIAMOND.radiusE[1] && Math.abs(p.massE - p.radiusE ** 3.7) < 1e-9);
+      seen.add(p.type);
+    }
+  }
+  for (const t of ['barren', 'iron', 'diamond']) assert.ok(seen.has(t), `no ${t} round a pulsar`);
+});
+
+test('blue giants: usually no planet; if any, one gas giant between the snow line and 560 AU', () => {
+  const z = STARS.OB.zones; let withGiant = 0;
+  for (const sys of of('OB')) {
+    assert.ok(sys.planets.length <= 1, `seed ${sys.seed}: ${sys.planets.length} planets`);
+    for (const p of sys.planets) {
+      withGiant++;
+      assert.equal(p.type, 'gas');
+      assert.ok(p.au >= z.snow && p.au <= C.EVOLVED.blueGiant.farAu + 1e-9, `seed ${sys.seed}: at ${p.au} AU`);
+    }
+  }
+  assert.ok(withGiant > 0 && withGiant < of('OB').length / 2, `${withGiant} of ${of('OB').length}`);
+});
+
+test('a system with no planet starts the ship at rest in open space, and the sim runs', () => {
+  const empty = SYSTEMS.find((s) => s.star.type === 'OB' && !s.planets.length);
+  const sim = createSim(empty.seed);
+  assert.equal(sim.world.home, 0);
+  newGame(sim);
+  assert.equal(speedOf(sim), 0);
+  assert.equal(sim.autopilot, null);
+  for (let i = 0; i < 60; i++) step(sim, emptyInput());
+  assert.ok(Number.isFinite(sim.ship.x) && Math.hypot(sim.ship.x, sim.ship.z) > sim.world.bodies[0].radius, 'ship outside the star');
 });

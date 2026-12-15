@@ -38,7 +38,7 @@ export function createHud(el, banner) {
         `Faction: ${factionName(system)}<br>` +
         (ti ? `Target: ${ti.body.name}  range ${far(ti.range)}  bearing ${(ti.bearing * 180 / Math.PI).toFixed(0)}&deg;<br>` : 'Target: none (click a planet or press T)<br>') +
         `Speed ${fmtSpeed(speedOf(sim), U)} (${frame ? frame.name : 'star'})${input.cruise ? '  CRUISE' : ''}<br>` +
-        `Nearest: ${nearBody.name} ${far(near)}<br>` +
+        (nearBody ? `Nearest: ${nearBody.name} ${far(near)}<br>` : 'Nearest: none (no planet in this system)<br>') +
         (sim.autopilot && sim.autopilot.mode === 'warp' ? `WARP: ${{ align: 'lining up on', charge: 'charging for', travel: 'travelling to' }[sim.autopilot.phase]} ${apName}${sim.autopilot.then === 'orbit' ? `, then ${sim.autopilot.ring} orbit` : ''}${sim.warping ? '' : ' (move or press X to cancel)'}<br>` : '') +
         (sim.autopilot && sim.autopilot.mode === 'align' ? `AUTOPILOT: ${sim.autopilot.arrived ? 'aligned with' : 'turning to face'} ${apName} (move or press X to cancel)<br>` : '') +
         (sim.autopilot && sim.autopilot.mode !== 'warp' && sim.autopilot.mode !== 'align' ? `AUTOPILOT: ${sim.autopilot.mode === 'orbit' ? (sim.autopilot.arrived ? `orbiting (${sim.autopilot.ring})` : `flying to ${sim.autopilot.ring} orbit`) : (sim.autopilot.arrived ? 'holding station at' : 'flying to')} ${apName} (move or press X to cancel)<br>` : '') +

@@ -4,7 +4,7 @@ export const CONFIG = Object.freeze({
   HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home, a belt and giants
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
-  R: 400000000,            // edge of the playable space: far beyond the outermost planet of the biggest system
+  R: 3000000000,           // edge of the playable space (1200 AU): far beyond the outermost planet, and the blue giant's gas giant out to 560 AU (stage 8; was 4e8, 160 AU)
   UNITS_PER_AU: 2500000,   // scale B (Commander, 2026-12-12): true proportions; one unit is about 60 km
   // Where the first planet sits, AU round a Sun-like star (scaled by the square root of brightness). A game choice,
   // approved: far enough out that the habitable zone is often filled, close enough that lava worlds still form.
@@ -39,10 +39,14 @@ export const CONFIG = Object.freeze({
   // et al. 2020), kinds by `inner` weights, ice or the gas giant beyond its snow line. A red giant's planets: under closeAu only the
   // `close` kinds (survivors, Commander 2026-12-15), up to hotAu barren, then its habitable zone (STARS.RG) and ice beyond.
   EVOLVED: Object.freeze({
-    whiteDwarfShare: 0.07, redGiantShare: 0.03,
+    whiteDwarfShare: 0.07, redGiantShare: 0.03, neutronStarShare: 0.01, blueGiantShare: 0.01,   // stage 8: 1 in 100 each (Commander)
+    neutronStar: Object.freeze({ firstAu: Object.freeze([0.15, 0.25]), kinds: Object.freeze({ barren: 2, iron: 1, diamond: 2 }) }),
+    blueGiant: Object.freeze({ giantShare: 0.2, farAu: 560 }),   // a single gas giant from the snow line out to b Centauri b's 560 AU
     whiteDwarf: Object.freeze({ minAu: 1, inner: Object.freeze({ barren: 3, ice: 2, iron: 1, strippedcore: 1 }) }),
     redGiant: Object.freeze({ closeAu: 1, barrenAu: 2, close: Object.freeze({ lava: 1, strippedcore: 1 }), surfaceFactor: 3 }),
   }),
+  // Diamond worlds (stage 8, Generation-Rules.md; round neutron stars only): radius in Earths, uniform (a game choice); mass = radius^3.7 as for rock.
+  DIAMOND: Object.freeze({ radiusE: Object.freeze([0.4, 1.6]) }),
   EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6 }) }),
   // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
   // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;
@@ -212,6 +216,8 @@ export const VIEW = Object.freeze({
       // An iron world: the barren rock paint, darker and bluer-grey as bare metal would look (an artist's choice; no source).
       iron: { paint: 'barren', numbers: { plains: 0.05, craters: 0.6 }, colors: { high: 0x77747a, plain: 0x3a393d } },
       // A stripped core: bare rock, a little warmer-brown than barren rock (an artist's choice; no source).
+      // A diamond world: the barren rock paint in pale, glassy violet-white (an artist's choice; no source).
+      diamond: { paint: 'barren', numbers: { plains: 0.1, craters: 0.35 }, colors: { high: 0xe6e0f0, plain: 0x9a90b0 } },
       strippedcore: { paint: 'barren', numbers: { plains: 0.12, craters: 0.5 }, colors: { high: 0x8d7d70, plain: 0x4a403a } },
       barren: { paint: 'barren', numbers: { plains: 0.08, craters: 0.8 }, colors: { high: 0x9a928a, plain: 0x4b4846 } },
       asteroid: { paint: 'barren', numbers: { plains: 0.3, craters: 0.9 }, colors: { high: 0x6e6a66, plain: 0x44413e } },
@@ -261,7 +267,7 @@ export const VIEW = Object.freeze({
   }),
   DUST_COUNT: 700,
   DUST_CELL: 1200,
-  CAMERA_FAR: 2e9,
+  CAMERA_FAR: 5e9,
   MAP_FIT: 0.9,            // the outermost orbit reaches this share of the half screen when the map opens
   MAP_ZOOM_SENS: 0.004,    // map zoom per wheel pixel (one notch of a normal mouse is about 1.5x)
   MAP_MAX_SCALE: 4,        // closest map zoom, pixels per world unit
