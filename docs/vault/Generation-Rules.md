@@ -62,7 +62,7 @@ Inside Rare (Decided, Commander, 2026-12-13), in 100 systems: ordinary star with
 
 Departure (approved): triples are much rarer than in real space, where about 1 in 10 Sun-like stars is in a group of three or more (Raghavan et al. 2010, search summary only).
 
-Inside Everyday (Decided, Commander, 2026-12-13), in 100 systems: ordinary single star 45, pair 25, brown dwarf 10. **Brown dwarfs dropped 2026-12-15 (Commander): no source for planets round them, too dim to matter.** The freed 10 are not yet placed: proposed, all to ordinary single stars (55); needs his yes when the How common roll is built.
+Inside Everyday (Decided, Commander, 2026-12-13), in 100 systems: ordinary single star 55, pair 25. **Brown dwarfs dropped 2026-12-15 (Commander): no source for planets round them, too dim to matter.** The freed 10 went to ordinary single stars (45 to 55), Commander yes 2026-12-15.
 
 Pairs (Decided, Commander, 2026-12-13), in 100 systems: planets round one star 19, round both stars 6. That most known planets in pairs circle one star is general knowledge, not checked.
 
@@ -218,6 +218,15 @@ Game rules. Sources are still to be found for each before building.
 | Neutron star, pulsar | A few dead ones: barren, iron, diamond (Diamond only here) | survivors, or rebuilt from wreckage |
 
 Pairs and triples: no new world rules; each star follows its own row. A planet sits only where its orbit would stay stable: round both stars means well outside the pair; round one means close to that star.
+
+### Stage 7 proposal: white dwarfs and red giants (PROPOSED 2026-12-15, not decided; needs the Commander's yes)
+What the sources say (abstracts only, logged in Credits.md):
+- White dwarf: planets inside about 1 AU are engulfed in the giant phase; survivors are further out or were scattered in later (Vanderburg et al. 2020; Veras 2021). The only transiting planet found so far, WD 1856 b, is Jupiter-sized (Vanderburg 2020; Kipping 2023: rocky transiting planets are rare, or hard to find). Agol 2011: a white dwarf under 10,000 K, 0.4 to 0.9 Msun, has a habitable zone of only 0.005 to 0.02 AU for 3 Gyr or more, and only if a planet got there.
+- Red giant: close-in planets are engulfed, more easily for massive planets round lighter stars (Villaver & Livio 2009); about 1 star in 10 swallows a 1 to 10 Jupiter-mass planet (O'Connor et al. 2023). The habitable zone moves out to about 2 to 9 AU for a 1 Msun star (Lopez et al. 2005; for 5e8 to 1e9 years of life). Ten red-giant planets sit in the optimistic habitable zone (Chen et al. 2023).
+Simplified rule, all numbers are game choices (guesses, not from the papers):
+- White dwarf (7 in 100 systems): 1 to 3 planets, none inside 1 AU. Kinds: Barren, Ice, Iron, Stripped core, a gas giant in 1 of 4 systems. The Agol zone is too tight to use: no Temperate or Ocean worlds. Star colour white, temperature 4,000 to 10,000 K (cooling, so the Agol limit holds).
+- Red giant (3 in 100 systems): 2 to 4 planets, none inside the star's surface. Close in (under 1 AU): only Lava and Stripped core (the table above; they must be rebuilt or dragged in, because the papers say close-in planets are swallowed). Far out (2 to 9 AU, Lopez): thawing Ice, Ocean and Temperate allowed, plus giants.
+- Open question for him: the table above says Lava and Stripped core close in round red giants, but Villaver & Livio say close-in planets are engulfed. Keep them as survivors that were pushed out and cooked (my suggestion), or drop them?
 
 ## Worlds (list settled 2026-12-13)
 Already built: lava, barren, toxic, desert, temperate, jungle, ocean, utopia (Invented), ice, ice giant, gas giant, asteroid.
