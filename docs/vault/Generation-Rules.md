@@ -16,7 +16,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 10. Iron and Stripped core are in, as Exotic worlds.
 11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it: see the table of worlds by star.
 12. Steam and Hycean are in, as Exotic worlds.
-13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
+13. Eyeball is in, as an Exotic world. Helium was in, then dropped 2026-12-15 (only a theory). Coreless is **not** included.
 
 ## Travel between systems (Decided, Commander, 2026-12-13)
 Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How they are locked is Open.
@@ -205,7 +205,7 @@ Hycean, **Decided** (Commander, 2026-12-15: build it, but only round M or K star
 - Commander's answers, 2026-12-15: build it; only round M and K stars (`CONFIG.HYCEAN.stars`). A Hycean rolled in a system with another star type gives none, as for the other unbuilt kinds. No occurrence rate was found, so the share stays the game choice of 0.6 in 6 (a roll that lands on a G, F or A star is lost, so it is rarer than that).
 - Built 2026-12-15 (stage 6g): the same exotic roll (`exotic/v3`); first planet, its distance set by the temperature rule; never with a sub-Neptune, a hot Jupiter or another exotic. Code: `CONFIG.HYCEAN`, the `hycean` type, `ATMOSPHERES.hycean`, the paint in `VIEW`. Over seeds 1 to 20,000: 70 systems (M 55, K 15), all first; food worlds 41.92 % (41.95 % before); golden seeds unchanged. In an 8,000-system galaxy about 28 (arithmetic from that count).
 
-Helium world, **Proposed** (Claude, 2026-12-15; research for stage 6g; waits for the Commander's yes, not built):
+Helium world, **Dropped** (Commander, 2026-12-15: "it's only a theory"; there are plenty of other world types). Not built, and not to be built unless he says. The research is kept below for the record:
 - Meaning: a Neptune or sub-Neptune-sized planet close to its star that has lost its hydrogen and kept its helium, so its air is mostly helium. **A theory, not an observation.** Basis: Hu, Seager & Yung 2015 (https://arxiv.org/abs/1505.02221; abstract, introduction, sections 3 and 4 and the conclusion read, the radiative-transfer details only skimmed): escape of hydrogen from a close-in planet is comparable to the diffusion limit, so hydrogen leaves faster than helium; if the first envelope was 0.1 % of the planet's mass or less, hydrogen can fall by orders of magnitude in about 10 billion years. They propose GJ 436 b (23.2 Earth masses, 4.22 radii, as quoted there) as a possible case, and say it needs extra conditions beyond close orbit. Malsky et al. 2023 (https://arxiv.org/abs/2309.16054; abstract read only): modelling says planets of 1.6 to 2.5 Earth radii can reach helium mass fractions above 40 % after billions of years of photoevaporation, along the upper edge of the radius valley. Neither gives an occurrence rate, and no helium-dominated planet is confirmed.
 - Proposed rule (Claude's reading, game choices): radius 1.6 to 2.5 Earths (Malsky's range), uniform; mass from the existing sub-Neptune rule (`subNeptuneMass`), which gives 3.2 Earths at 1.6, 4.6 at 2.0 and 6.8 at 2.5 (code arithmetic; density 4.3 to 2.4 g/cm3, gravity 10.6 to 12.2 m/s2). First planet, distance from the equilibrium temperature: 500 to 1000 K, uniform, distance = (255 / T)^2 x sqrt(star luminosity) AU, the Steam world's formula (0.26 to 0.065 AU round a Sun-like star). The range is a game choice: Hu et al. say only that such planets orbit closer than Mercury. Never with a sub-Neptune, a hot Jupiter or another exotic.
 - Proposed air (simplified): pure helium, mean molecular weight 4.0; scale height kT/(mg) at 700 K and 10 m/s2 is about 146 km (arithmetic; 130 to 173 km over the range). One value for all. Details says "cloud tops".
@@ -243,7 +243,7 @@ Decided, not built:
 | Diamond | Exotic (rarer) | carbon-rich, diamond interior (PSR J1719-1438 b) | Candidate |
 | Steam | Exotic | air of water vapour (GJ 9827 d) | Candidate |
 | Hycean | Exotic | deep ocean under hydrogen air | Candidate, disputed |
-| Helium | Exotic | air of helium | Theory |
+| Helium | Exotic | air of helium | Theory; **dropped 2026-12-15** |
 | Eyeball | Exotic | locked to its star, open sea on the day side only | Theory (general knowledge, not checked) |
 | Rogue | later, with travel between stars | adrift with no star | Found (general knowledge, not checked) |
 
