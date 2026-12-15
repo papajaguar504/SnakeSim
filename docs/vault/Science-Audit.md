@@ -42,7 +42,7 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D6 | Gas giant mass and size are rolled separately (0.18 to 6.6 g/cm^3; Jupiter 1.33, Saturn 0.69) | Fixed 2026-12-14: size follows mass (Chen & Kipping 2017, pinned to Jupiter, +/-5 %). Simplified: heat from a near star, which puffs giants up, is left out |
 | D7 | Habitable zone 0.95 to 1.67 AU was the preprint's; the published paper gives 0.99 to 1.70 AU, and limits depend on star temperature (https://arxiv.org/abs/1301.6674) | Fixed 2026-12-13 (generator v3). A stars use the 7200 K end of the fit |
 | D8 | The autopilot circled at up to 459 km/s, above the ship's 200 km/s | Fixed 2026-12-13, except round the star |
-| D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Open, stage 3 |
+| D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Fixed 2026-12-14: locked planets have no moons. Simplified: one lock line for all (Generation-Rules.md, Moons) |
 | D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Fixed 2026-12-13: only ice moons close to a giant are cracked |
 | D11 | No eclipses or shadows; no Milky Way | Eclipses fixed 2026-12-13. Milky Way built, then removed: the Commander chose a nebula sky (Sky.md) |
 | D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Spacing fixed 2026-12-13 (mutual Hill radii). Double stars later; moons stage 3 |

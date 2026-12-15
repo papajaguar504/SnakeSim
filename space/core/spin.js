@@ -5,11 +5,14 @@ const TAU = Math.PI * 2, RAD = Math.PI / 180;
 export const GIANTS = ['gas', 'icegiant'];
 const EARTH_RADIUS_M = 6.371e6, EARTH_GM = 3.986e14;   // metres, and m^3/s^2
 
+// A planet this close keeps one face to its star.
+export const locksToStar = (au, starMass, c) => au < c.SPIN_LOCK_AU * Math.cbrt(starMass);
+
 // period: seconds for one turn. tilt: lean of the axis from upright on its orbit, radians (over 90 degrees turns backwards).
 // node: which way it leans. phase: where the turn stood at world time 0. locked: keeps one face to what it orbits.
 export function spinOf(seed, id, kind, def, starMass, c) {
   // Moons are locked to their planet, as the large moons of the Solar System are; so are planets close to their star
-  if (kind === 'moon' || def.au < c.SPIN_LOCK_AU * Math.cbrt(starMass)) {
+  if (kind === 'moon' || locksToStar(def.au, starMass, c)) {
     return { locked: true, period: def.period, tilt: 0, node: 0, phase: def.phase - def.node + Math.PI };   // local +x faces inward
   }
   const rand = rng(deriveSeed(seed, `spin ${id}`)), giant = GIANTS.includes(def.type);

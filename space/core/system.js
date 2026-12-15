@@ -6,7 +6,7 @@
 import { rng, deriveSeed } from './rng.js';
 import { STARS, zones, equilibriumTemp, gm, SUN_RADIUS_AU, EARTH_RADIUS_AU, EARTH_PER_SUN, YEAR_S } from './science.js';
 import { TYPES, BY_STAR } from './planets.js';
-import { GIANTS } from './spin.js';
+import { GIANTS, locksToStar } from './spin.js';
 
 export const GENERATOR_VERSION = 3;
 
@@ -217,6 +217,10 @@ function build(seed, cfg, drop) {
   // known once all are placed, so the number drawn for it above is turned into an angle here.
   const disturbed = rng(deriveSeed(seed, 'tilts'))() < cfg.TILT_DISTURBED_SHARE;
   for (const p of planets) p.incl = orbitTilt(p.incl, p, { disturbed, few: planets.length <= cfg.TILT_FEW_PLANETS, z }, cfg);
+
+  // A planet locked to its star has no moons: the tides would likely have removed them (Generation-Rules.md, Moons). Done
+  // after all the planets are built, so the numbers that place them are the same as before.
+  for (const p of planets) if (locksToStar(p.au, star.mass, cfg)) p.moons = [];
 
   let asteroid = null;
   if (belt) {   // the largest body in the belt, about the size of Ceres (470 km)

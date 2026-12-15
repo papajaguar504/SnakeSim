@@ -74,6 +74,8 @@ Pairs (Decided, Commander, 2026-12-13), in 100 systems: planets round one star 1
 | Giants | All moons together weigh about 1/10,000 of the planet | Canup & Ward 2006 |
 | Utopia (Invented) | 1 to 2, as built | game choice |
 
+Built 2026-12-14: the locked-planet row only, using the same lock line as spin (0.45 AU times the cube root of the star's mass). Simplified: Sasaki & Barnes (abstract read) show that habitable-zone moons cannot last 5 billion years round stars under 0.55 or 0.42 Suns (depending on how the planet takes tides); applying "none" to every locked planet is a game rule.
+
 Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the player sees them.
 
 ## Rings (Decided, Commander, 2026-12-13)
