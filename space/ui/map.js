@@ -8,7 +8,8 @@ import { menuItems } from './menu.js';
 
 // The whole system, star in the middle.
 export function fitView(bodies, w, h) {
-  const far = Math.max(...bodies.filter((b) => b.def && b.kind !== 'moon').map((b) => b.def.a));
+  const reach = bodies.filter((b) => b.def && b.kind !== 'moon' && b.kind !== 'star').map((b) => b.def.a);   // planets and the belt; a far companion star is off the map until you zoom out
+  const far = reach.length ? Math.max(...reach) : VIEW.MAP_EMPTY_REACH;   // a system with no planet
   return { cx: 0, cz: 0, scale: (Math.min(w, h) / 2) * VIEW.MAP_FIT / far };   // scale: pixels per world unit
 }
 
@@ -24,7 +25,7 @@ export function zoomAt(view, w, h, sx, sy, factor, min, max) {
 // The close-up a click goes to: a planet with all its moons' orbits, centred in the room left of the console.
 // A moon means its planet's system; the star means the whole system.
 export function focusView(bodies, id, w, h) {
-  if (bodies[id].kind === 'star') return fitView(bodies, w, h);
+  if (id === 0) return fitView(bodies, w, h);   // a companion star is centred like a planet
   const root = systemOf(bodies, id);
   const moons = bodies.filter((b) => b.kind === 'moon' && b.parent === root.id).map((m) => m.def.a);
   const reach = moons.length ? Math.max(...moons) : Math.max(VIEW.MAP_FOCUS_REACH, root.radius * 4);

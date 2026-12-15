@@ -93,7 +93,7 @@ export function shadowCasters(body, bodies) {
 // where SLATS held 167 km on its engine). Without air: terrain and lumpy gravity set it (the Moon mapping orbit, 50 km).
 // Simplified: one factor for every kind of air, and no oblateness, radiation belts or rings.
 export function orbitalFloorKm(body, cfg) {
-  if (!body.def) return null;
+  if (!body.def || body.kind === 'star') return null;
   const air = body.kind === 'planet' && ATMOSPHERES[body.type];
   if (!air) return cfg.AIRLESS_FLOOR_KM;
   const gravity = EARTH_AIR.gravity * body.def.massE / body.def.radiusE ** 2;
@@ -117,6 +117,29 @@ export function zones(star) {
   const x = Math.min(star.teff, 7200) - 5780;
   const edge = ([s, a, b, c, d]) => Math.sqrt(star.lum / (s + a * x + b * x ** 2 + c * x ** 3 + d * x ** 4));
   return { hzIn: edge(MOIST), hzOut: edge(MAXIMUM), snow: 2.7 * Math.sqrt(star.lum) };
+}
+
+// Largest stable orbit (AU) round the heavier star of a circular pair, separation `sepAu`; mu = m2 / (m1 + m2), m2 the other star.
+// Holman & Wiegert 1999 (arXiv:astro-ph/9809315), equation 1 with e = 0. Fitted for mu 0.1 to 0.9, so mu is held inside that.
+export const stableRadiusRound = (sepAu, mu) => sepAu * (0.464 - 0.380 * Math.min(0.9, Math.max(0.1, mu)));
+// Smallest stable orbit (AU) round both stars of a circular pair: the same paper, equation 3 with e = 0.
+export function stableRadiusOutside(sepAu, mu) {
+  const m = Math.min(0.9, Math.max(0.1, mu));
+  return sepAu * (1.60 + 4.12 * m - 5.09 * m * m);
+}
+// One effective temperature (K) for the light of several stars seen from far away: the peak of the summed black-body spectra,
+// each weighted by its surface area, turned back into a temperature with Wien's law (the method of Kane & Hinkel 2013,
+// arXiv:1211.2812, section 3.1). stars: [{ teff, radius }], radius in Suns.
+export function combinedTeff(stars) {
+  const h = 6.626e-34, c = 2.998e8, k = 1.381e-23;
+  let bestLight = 0, peak = 0;
+  for (let i = 0; i < 800; i++) {
+    const lambda = 1e-7 * 30 ** (i / 799);   // 100 nm to 3000 nm
+    let light = 0;
+    for (const s of stars) light += s.radius * s.radius / (lambda ** 5 * (Math.exp(h * c / (lambda * k * s.teff)) - 1));
+    if (light > bestLight) { bestLight = light; peak = lambda; }
+  }
+  return 2.898e-3 / peak;
 }
 
 // Kepler's third law: years = sqrt(AU^3 / star mass).
@@ -158,7 +181,18 @@ export function fmtSpeed(unitsPerSecond, unitsPerAu) {
 
 // The rows of the Details window for a body: [label, value] pairs.
 export function bodyDetails(body, world, cfg) {
-  const star = STARS[world.system.star.type], z = zones(star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;
+  const star = STARS[world.system.star.type], z = zones(world.system.star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;
+  if (body.kind === 'star' && body.def) {   // a companion or third star
+    const s = STARS[body.def.starType];
+    return [
+      ['Type', `${s.spectral} ${s.label} (${s.phase || 'main sequence'})`],
+      ['Radius', `${whole(body.radius * kmPerUnit)} km (${s.radius} x the Sun)`],
+      ['Mass', `${s.mass} x the Sun`],
+      ['Brightness', `${s.lum} x the Sun`],
+      ['Distance from the main star', `${num(body.def.au)} AU`],
+      ['Orbit', `${num(body.def.period / YEAR_S)} years`],
+    ];
+  }
   if (body.kind === 'star') {
     return [
       ['Type', `${star.spectral} ${star.label} (${star.phase || 'main sequence'})`],
@@ -168,11 +202,12 @@ export function bodyDetails(body, world, cfg) {
       ['Habitable zone', z.hzOut > 0 ? `${num(z.hzIn)} to ${num(z.hzOut)} AU` : 'none'],
       ['Snow line', `${num(z.snow)} AU`],
       ['Planets', String(world.system.planets.length)],
+      ...(world.system.companions.length ? [['Other stars', String(world.system.companions.length)]] : []),
     ];
   }
   const d = body.def, parent = world.bodies[body.parent];
   const starAu = body.kind === 'moon' ? parent.def.au : d.au;   // a moon gets its planet's sunlight
-  const k = equilibriumTemp(starAu, star.lum);
+  const k = equilibriumTemp(starAu, world.system.star.lum);   // the system's light: both stars' summed, round a pair
   const rows = [
     ['Type', body.kind === 'moon' ? `Moon (${TYPES[body.type].label.toLowerCase()})` : TYPES[body.type].label],
     ['Radius', body.flat >= cfg.FLATTEN_SHOWN

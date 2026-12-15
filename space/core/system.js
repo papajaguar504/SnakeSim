@@ -4,7 +4,7 @@
 // docs/vault/Generation-Rules.md. The rest of the science is in docs/vault/Planet-Types.md and Scale-Options.md.
 // Versions 1 and 2 were dropped: no saves existed.
 import { rng, deriveSeed } from './rng.js';
-import { STARS, zones, equilibriumTemp, gm, SUN_RADIUS_AU, EARTH_RADIUS_AU, EARTH_PER_SUN, YEAR_S } from './science.js';
+import { STARS, zones, equilibriumTemp, gm, SUN_RADIUS_AU, EARTH_RADIUS_AU, EARTH_PER_SUN, YEAR_S, stableRadiusRound, stableRadiusOutside, combinedTeff } from './science.js';
 import { TYPES, BY_STAR } from './planets.js';
 import { GIANTS, locksToStar } from './spin.js';
 
@@ -45,6 +45,16 @@ function worldType(rand, au, star, z, cfg) {
 
 // A number from a bell curve (middle 0, spread 1), made from two numbers between 0 and 1.
 const bell = (u, v) => Math.sqrt(-2 * Math.log(1 - u)) * Math.cos(TAU * v);
+
+// A separation (AU) for a pair of this total mass (Suns): drawn from the log-normal period curve of Raghavan et al. 2010 and kept
+// inside the band by drawing again (CONFIG.MULTI). Circular orbit: Kepler's third law.
+function separationAu(rand, totalMass, [lo, hi], { logPeriodDays: { mean, sd } }) {
+  for (let i = 0; i < 400; i++) {
+    const years = 10 ** (mean + sd * bell(rand(), rand())) / 365.25, au = (totalMass * years * years) ** (1 / 3);
+    if (au >= lo && au <= hi) return au;
+  }
+  return lo * (hi / lo) ** rand();   // the curve missed the band 400 times: log-uniform in the band
+}
 
 const RADII = { lava: [0.4, 1.5], barren: [0.3, 1.2], toxic: [0.8, 1.6], desert: [0.4, 1.2], temperate: [0.8, 1.6],
   jungle: [0.9, 1.8], ocean: [1, 2.5], utopia: [1, 1.5], ice: [0.3, 1.2] };
@@ -211,24 +221,67 @@ function build(seed, cfg, drop) {
   // Evolved stars (stage 7): their own roll, so every number drawn above and below is the same as for an ordinary star.
   const kindRoll = rng(deriveSeed(seed, `starkind/v${GENERATOR_VERSION}`))();
   const E = cfg.EVOLVED, cut1 = E.whiteDwarfShare, cut2 = cut1 + E.redGiantShare, cut3 = cut2 + E.neutronStarShare, cut4 = cut3 + E.blueGiantShare;
-  const type = kindRoll < cut1 ? 'WD' : kindRoll < cut2 ? 'RG' : kindRoll < cut3 ? 'NS' : kindRoll < cut4 ? 'OB' : ordinary;
-  const evolved = type === 'WD' || type === 'RG' || type === 'NS' || type === 'OB';
-  const star = { type, ...STARS[type] };
-  const z = zones(star), rules = BY_STAR[type], U = cfg.UNITS_PER_AU;
+  const first = kindRoll < cut1 ? 'WD' : kindRoll < cut2 ? 'RG' : kindRoll < cut3 ? 'NS' : kindRoll < cut4 ? 'OB' : ordinary;
+  const evolved = first === 'WD' || first === 'RG' || first === 'NS' || first === 'OB';
+  // An exotic world (stage 6): its own roll and stream, so a system that gets none starts as before.
+  const exoRand = rng(deriveSeed(seed, `exotic/v${GENERATOR_VERSION}`));
+  const exoRolled = exoRand() < cfg.EXOTIC.share ? weighted(exoRand, cfg.EXOTIC.weights) : null;
+
+  // Pairs and triples (Generation-Rules.md "Pairs and triples"): their own stream, so a single star starts as before. Only an
+  // ordinary star with no Exotic world; the heavier of the two stars drawn is the main star, held still at the centre.
+  const U = cfg.UNITS_PER_AU, M = cfg.MULTI;
+  let type = first, multi = null;
+  if (!evolved && exoRolled === null) {
+    const pool = (1 - cut4) * (1 - cfg.EXOTIC.share), mr = rng(deriveSeed(seed, `multi/v${GENERATOR_VERSION}`)), roll = mr();
+    if (roll < (M.pairShare + M.tripleShare) / pool) {
+      const weights = Object.fromEntries(Object.entries(STARS).filter(([, s]) => s.weight > 0).map(([k, s]) => [k, s.weight]));
+      const other = weighted(mr, weights);
+      const [host, partner] = STARS[other].mass > STARS[first].mass ? [other, first] : [first, other];
+      type = host;
+      multi = { mr, partner, triple: roll >= M.pairShare / pool, round: mr() >= M.circumbinaryShare };   // round: planets round the main star only
+      multi.circumbinary = !multi.round;
+    }
+  }
+  const star = { type, ...STARS[type] };   // the star the planets are made for: for a circumbinary pair, both stars' mass and light
+  const companions = [];
+  let floorAu = 0, ceilAu = Infinity;
+  if (multi) {
+    const { mr } = multi, m1 = STARS[type].mass, m2 = STARS[multi.partner].mass, mu = m2 / (m1 + m2);
+    const au12 = separationAu(mr, m1 + m2, multi.circumbinary ? M.pBandAu : M.sBandAu, M);
+    const orbit = (role, name, starType, au, central, tilt) => {
+      const s = STARS[starType];
+      return { type: 'star', starType, role, name, au, a: au * U, period: YEAR_S * Math.sqrt(au ** 3 / central), phase: mr() * TAU, incl: (mr() - 0.5) * 2 * tilt, node: mr() * TAU,
+        massE: s.mass / EARTH_PER_SUN, radius: s.radius * SUN_RADIUS_AU * U, color: s.color };
+    };
+    companions.push(orbit('companion', 'Companion star', multi.partner, au12, m1 + m2, M.tilt));
+    if (multi.circumbinary) {
+      floorAu = M.pFloor * stableRadiusOutside(au12, mu);
+      const a = STARS[type], b = STARS[multi.partner];
+      star.mass = m1 + m2;
+      star.lum = a.lum + b.lum;
+      star.teff = combinedTeff([a, b]);
+      star.zones = zones(star);
+    } else ceilAu = M.sLimit * stableRadiusRound(au12, mu);
+    if (multi.triple) {
+      const third = weighted(mr, Object.fromEntries(Object.entries(STARS).filter(([, s]) => s.weight > 0).map(([k, s]) => [k, s.weight])));
+      const m3 = STARS[third].mass, au3 = separationAu(mr, m1 + m2 + m3, [Math.max(M.thirdMinAu, M.thirdFactor * au12), M.thirdMaxAu], M);
+      companions.push(orbit('third', 'Third star', third, au3, m1 + m2 + m3, M.thirdTilt));
+      ceilAu = Math.min(ceilAu, M.sLimit * stableRadiusRound(au3, m3 / (m1 + m2 + m3)));
+    }
+  }
+  const z = zones(star), rules = BY_STAR[type];
   const starRadius = star.radius * SUN_RADIUS_AU * U;
 
   const target = int(...rules.planets);
   const giants = rand() < rules.giants ? [...Array(int(1, 2)).fill('gas'), ...Array(int(0, 2)).fill('icegiant')] : [];
   if (evolved) giants.length = Math.min(giants.length, 1);   // an evolved star keeps at most one gas giant (the survivors, Generation-Rules.md)
-  const hotJupiter = rand() < 0.01 && !evolved;
+  const hotJupiter = rand() < 0.01 && !evolved && !multi?.circumbinary;
   // A sub-Neptune (Generation-Rules.md): its own roll, so a system without one starts as before. It is the innermost
   // planet. Heavy, it pushes the next planet far out: placed after the first or second planet it crowded the habitable zone
   // out (food worlds fell from 40.9 % to 36.5 % and 33.1 %), and placed last it had no room (M stars 1 % instead of 40 %).
   // An exotic world (stage 6): its own roll and its own stream, so a system that gets none starts as before. Only the Super-puff,
   // Iron and the Stripped core are made; a system that rolls another kind gets none yet. A system with a sub-Neptune never gets one. Each goes
   // inside the snow line: the Super-puff after the first planet, Iron after `CONFIG.IRON.after` planets (Generation-Rules.md).
-  const exoRand = rng(deriveSeed(seed, `exotic/v${GENERATOR_VERSION}`));
-  const exoRolled = exoRand() < cfg.EXOTIC.share ? weighted(exoRand, cfg.EXOTIC.weights) : null;
   let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune && !evolved;
   let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub && !evolved ? exoRolled : null;   // never in a system with a sub-Neptune; evolved stars take their kinds from CONFIG.EVOLVED
   const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter && !evolved;   // placed first and very close in, like a hot Jupiter; never with one
@@ -246,7 +299,8 @@ function build(seed, cfg, drop) {
     floor = surface + rand() * Math.max(0, cfg.EVOLVED.redGiant.closeAu - surface);
   }
   if (type === 'NS') floor = Math.max(cfg.EVOLVED.neutronStar.firstAu[0] + rand() * (cfg.EVOLVED.neutronStar.firstAu[1] - cfg.EVOLVED.neutronStar.firstAu[0]), 4 * star.radius * SUN_RADIUS_AU);
-  const limit = type === 'OB' ? cfg.EVOLVED.blueGiant.farAu * 2 : cfg.OUTER_LIMIT_AU * star.mass;
+  const limit = Math.min(type === 'OB' ? cfg.EVOLVED.blueGiant.farAu * 2 : cfg.OUTER_LIMIT_AU * star.mass, ceilAu);
+  floor = Math.max(floor, floorAu);   // round both stars of a pair: outside the stable limit
   let small = 0;   // radius of the outermost small planet so far
   const draw = () => ({ type: rand(), size: rand(), mass: rand(), gap: rand(), gap2: rand() });
   let roll = draw();   // the next planet's numbers
@@ -381,7 +435,7 @@ function build(seed, cfg, drop) {
       color: TYPES.asteroid.color, au: belt.mid / U, a: belt.mid, period: YEAR_S * Math.sqrt((belt.mid / U) ** 3 / star.mass),
       phase: rand() * TAU, incl: (rand() - 0.5) * 0.06, node: rand() * TAU };
   }
-  return { seed, version: GENERATOR_VERSION, star: { ...star, radiusSuns: star.radius, radius: starRadius }, planets, belt, asteroid };
+  return { seed, version: GENERATOR_VERSION, star: { ...star, radiusSuns: star.radius, radius: starRadius }, companions, planetsRound: multi ? (multi.circumbinary ? 'both' : 'main') : null, planets, belt, asteroid };
 }
 
 // Tip a point over with a planet's axis: by `tilt` about the level line that points toward `node`.

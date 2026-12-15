@@ -5,7 +5,7 @@ import { rng, deriveSeed, randInSphere } from '../core/rng.js';
 import { orbitPosition } from '../core/system.js';
 import { spinAngle } from '../core/spin.js';
 import { orbitPlane } from '../core/world.js';
-import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
+import { fmtDistance, periodYears, AU_KM, YEAR_S, STARS } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
 import { nebulaSky } from './nebula.js';
@@ -82,8 +82,26 @@ export function createView(sim, parent) {
     scene.add(line);
     return line;
   };
+  // A companion or third star: a glowing sphere with a corona and a faint orbit line. Planets round both stars of a pair also get its
+  // light, scaled by its brightness against the main star's; round one star a far companion adds none (Generation-Rules.md).
+  const companions = [];
   for (const b of bodies) {
-    if (!b.def) continue;
+    if (b.kind !== 'star' || !b.def) continue;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 48, 32), new THREE.MeshBasicMaterial({ color: b.color }));
+    m.add(new THREE.Mesh(new THREE.SphereGeometry(b.radius * 1.35, 48, 32),
+      new THREE.MeshBasicMaterial({ color: b.color, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false })));
+    scene.add(m);
+    objects.set(b, m);
+    orbitLine(b.def, 1024, 0x6a5a30, 0.4);
+    let light = null;
+    if (sim.world.system.planetsRound === 'both' && b.def.role === 'companion') {
+      light = new THREE.PointLight(b.color, Math.min(2.6, 2.6 * STARS[b.def.starType].lum / STARS[star.type].lum), 0, 0);
+      scene.add(light);
+    }
+    companions.push([b, m, light]);
+  }
+  for (const b of bodies) {
+    if (!b.def || b.kind === 'star') continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed, isOldIce(b, sim.world, sim.cfg)) : new THREE.MeshLambertMaterial({ color: b.color }));
     m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
     if (b.def.rings === 'bright') m.add(ringMesh(b.radius, VIEW.RING_BANDS));   // a child: it takes the planet's tilt
@@ -211,6 +229,7 @@ export function createView(sim, parent) {
     // alpha: how far we are between the previous and current simulation step (0..1)
     render(sim, alpha, dt, look) {
       const s = sim.ship, p = sim.prev;
+      for (const [b, m, light] of companions) { m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha); if (light) light.position.copy(m.position); }
       for (const [b, m] of meshes) m.position.set(b.prev.x + (b.x - b.prev.x) * alpha, b.prev.y + (b.y - b.prev.y) * alpha, b.prev.z + (b.z - b.prev.z) * alpha);
       // Turn each body on its tilted axis; minus, because the orbits run that way round
       for (const [b, m] of meshes) m.quaternion.copy(leans.get(b)).multiply(turn.setFromAxisAngle(UP, -spinAngle(b.spin, sim.worldT)));

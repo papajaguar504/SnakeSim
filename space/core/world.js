@@ -14,8 +14,9 @@ export function createWorld(seed, cfg) {
   for (const p of system.planets) add('planet', p, 0);
   for (let i = 0; i < system.planets.length; i++) for (const m of system.planets[i].moons) add('moon', m, i + 1);
   if (system.asteroid) add('asteroid', system.asteroid, 0);
+  for (const c of system.companions) add('star', c, 0);   // last, so planet and moon ids stay where they were
   for (const o of bodies) {
-    if (!o.def) continue;
+    if (!o.def || o.kind === 'star') continue;   // a companion star has an orbit but no spin or flattening
     o.spin = spinOf(seed, o.id, o.kind, o.def, system.star.mass, cfg);
     const around = bodies[o.parent];   // planets come before their moons, so a planet's spin is already known
     if (o.kind === 'moon') {

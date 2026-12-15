@@ -47,6 +47,18 @@ export const CONFIG = Object.freeze({
   }),
   // Diamond worlds (stage 8, Generation-Rules.md; round neutron stars only): radius in Earths, uniform (a game choice); mass = radius^3.7 as for rock.
   DIAMOND: Object.freeze({ radiusE: Object.freeze([0.4, 1.6]) }),
+  // Pairs and triples (Generation-Rules.md "Pairs and triples"; own stream `multi/v3`). pairShare and tripleShare: of all systems
+  // (Commander, 2026-12-13). circumbinaryShare: 6 of the 25 pairs have planets round both stars. Separation: log-normal period curve of
+  // Raghavan et al. 2010 (mean and standard deviation of log10 of the period in days), cut to a band in AU (the bands are game choices).
+  // sLimit and pFloor: planets keep inside 0.8 and outside 1.2 times the stable limits of Holman & Wiegert 1999 (game margins).
+  // A third star orbits at least thirdFactor times the pair's separation out, between thirdMinAu and thirdMaxAu.
+  MULTI: Object.freeze({
+    pairShare: 0.25, tripleShare: 0.02, circumbinaryShare: 0.24,
+    logPeriodDays: Object.freeze({ mean: 5.03, sd: 2.28 }),
+    sBandAu: Object.freeze([50, 200]), pBandAu: Object.freeze([0.05, 0.5]),
+    thirdFactor: 5, thirdMinAu: 100, thirdMaxAu: 1100,
+    sLimit: 0.8, pFloor: 1.2, tilt: 0.1, thirdTilt: 0.5,   // tilt: the companion's orbit lies within this many radians of the planets' plane
+  }),
   EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6 }) }),
   // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
   // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;
@@ -268,6 +280,7 @@ export const VIEW = Object.freeze({
   DUST_COUNT: 700,
   DUST_CELL: 1200,
   CAMERA_FAR: 5e9,
+  MAP_EMPTY_REACH: 5000000,   // the map's half-width, units, in a system with no planet (about 2 AU)
   MAP_FIT: 0.9,            // the outermost orbit reaches this share of the half screen when the map opens
   MAP_ZOOM_SENS: 0.004,    // map zoom per wheel pixel (one notch of a normal mouse is about 1.5x)
   MAP_MAX_SCALE: 4,        // closest map zoom, pixels per world unit

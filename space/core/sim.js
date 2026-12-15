@@ -90,9 +90,9 @@ export function newGame(sim) {
   sim.autopilot = { target: p.id, mode: 'orbit', ring: 'low', arrived: true };
 }
 
-// Select the next body in the list (planets, moons, asteroid, then the star), then none, then the first planet again.
+// Select the next body in the list (planets, moons, asteroid, companion stars, then the star), then none, then the first planet again.
 export function cycleTarget(sim) {
-  const ids = sim.world.bodies.filter((b) => b.kind !== 'star').map((b) => b.id).concat(0);
+  const ids = sim.world.bodies.filter((b) => b.id !== 0).map((b) => b.id).concat(0);   // companion stars come after the planets, the main star last
   const i = sim.target === null ? -1 : ids.indexOf(sim.target);
   sim.target = i + 1 >= ids.length ? null : ids[i + 1];
 }

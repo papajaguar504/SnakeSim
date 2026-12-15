@@ -24,7 +24,7 @@ export function createHud(el, banner) {
       let near = Infinity;
       let nearBody = null;
       for (const b of sim.world.bodies) {
-        if (b.kind === 'star') continue;
+        if (b.id === 0) continue;   // the main star (a companion can be the nearest body)
         const d = Math.max(0, Math.hypot(b.x - s.x, b.y - s.y, b.z - s.z) - b.radius);   // to the surface, same as target range
         if (d < near) { near = d; nearBody = b; }
       }
@@ -33,7 +33,7 @@ export function createHud(el, banner) {
       const star = system.star, ti = targetInfo(sim), U = sim.cfg.UNITS_PER_AU, far = (v) => fmtDistance(v, U);
       el.innerHTML =
         `System: ${systemName(system.seed)}<br>` +
-        `Star: ${star.type}, ${STARS[star.type].short}<br>` +
+        `Star: ${star.type}, ${STARS[star.type].short}${system.companions.length ? ` + ${system.companions.map((c) => c.starType).join(' + ')}` : ''}<br>` +
         `Planets: ${system.planets.length}<br>` +
         `Faction: ${factionName(system)}<br>` +
         (ti ? `Target: ${ti.body.name}  range ${far(ti.range)}  bearing ${(ti.bearing * 180 / Math.PI).toFixed(0)}&deg;<br>` : 'Target: none (click a planet or press T)<br>') +

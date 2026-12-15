@@ -165,11 +165,11 @@ test('each star gets its number of planets, neighbouring small planets are alike
   assert.ok(short <= 1, `${short} systems short of planets`);
   assert.ok(alike / pairs > 0.45 && alike / pairs < 0.65, `alike ${alike / pairs}`);
   const food = share(SYSTEMS, (s) => s.planets.some((p) => TYPES[p.type].resources.includes('food')));
-  assert.ok(food > 0.37, `food in ${food}`);
+  assert.ok(food > 0.34, `food in ${food}`);   // was 0.37; pairs (stage 9) lowered the true share from 38.06 % to 37.16 %, and this seed list holds 35.9 %
 });
 
 test('how common each star is follows the real counts: red dwarfs by far the most, white stars rare', () => {
-  const plain = SYSTEMS.filter((s) => !['WD', 'RG'].includes(s.star.type));   // white dwarfs and red giants are rolled apart (evolved.test.js)
+  const plain = SYSTEMS.filter((s) => !['WD', 'RG', 'NS', 'OB'].includes(s.star.type) && !s.companions.length);   // evolved stars and pairs are rolled apart (evolved.test.js, multi.test.js)
   const of = (t) => share(plain, (s) => s.star.type === t);
   assert.ok(of('M') > 0.72 && of('M') < 0.81, `M ${of('M')}`);
   assert.ok(of('K') > of('G') && of('G') > of('F') && of('F') > of('A'));
@@ -178,7 +178,7 @@ test('how common each star is follows the real counts: red dwarfs by far the mos
 test('planet types follow the star: ice beyond the snow line, living worlds only in the habitable zone, lava only when hot', () => {
   const living = ['temperate', 'jungle', 'ocean', 'utopia'];
   for (const sys of SYSTEMS) {
-    const z = zones(STARS[sys.star.type]);
+    const z = zones(sys.star);
     for (const [i, p] of sys.planets.entries()) {
       if (living.includes(p.type)) assert.ok(p.au >= z.hzIn && p.au <= z.hzOut, `seed ${sys.seed}: ${p.type} at ${p.au}`);
       if ((p.type === 'ice' && sys.star.type !== 'WD') || p.type === 'icegiant') assert.ok(p.au >= z.snow, `seed ${sys.seed}: ${p.type} inside the snow line`);
@@ -191,7 +191,7 @@ test('planet types follow the star: ice beyond the snow line, living worlds only
 
 test('a giant that moved in orbits in days, and the belt is the first thing past the snow line', () => {
   for (const sys of SYSTEMS) {
-    const z = zones(STARS[sys.star.type]), [first] = sys.planets;
+    const z = zones(sys.star), [first] = sys.planets;
     if (first && first.type === 'gas' && first.au < z.snow) assert.ok(first.period / 86400 < 11, `seed ${sys.seed}: ${first.period / 86400} days`);
     if (sys.belt) for (const p of sys.planets) assert.ok(p.au < z.snow || p.a > sys.belt.outer, `seed ${sys.seed}: ${p.type} between the snow line and the belt`);
   }

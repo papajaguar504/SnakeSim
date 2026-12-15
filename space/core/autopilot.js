@@ -27,8 +27,8 @@ export function orbitRange(body, c, ring = 'medium') {
 // Speed around the body on that ring: the real orbital speed sqrt(GM / r), sped up so it can be seen, and capped at the
 // engines' top speed. Not round the star: held to that, its Low orbit would take over six hours.
 export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
-  const suns = body.kind === 'star' ? starMass : body.def.massE * EARTH_PER_SUN;
-  return Math.min(body.kind === 'star' ? Infinity : c.MAX_SPEED, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
+  const suns = body.kind === 'star' && !body.def ? starMass : body.def.massE * EARTH_PER_SUN;   // a companion star has its own mass
+  return Math.min(body.kind === 'star' && !body.def ? Infinity : c.MAX_SPEED, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
 }
 
 // How far above the surface the autopilot ends up: on the ring when orbiting, else at the stopping gap.

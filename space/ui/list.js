@@ -20,7 +20,7 @@ const WIDTHS = [18, 11, 11];
 const columns = (name, type, zone, size, range) => `${name.padEnd(WIDTHS[0])}${type.padEnd(WIDTHS[1])}${zone.padEnd(WIDTHS[2])}${size.padStart(5)}  ${range}`;
 
 const rangeTo = (body, ship) => Math.max(0, Math.hypot(body.x - ship.x, body.y - ship.y, body.z - ship.z) - body.radius);
-const zoneOf = (body, world) => zoneShort(body.kind === 'moon' ? world.bodies[body.parent].def.au : body.def.au, zones(STARS[world.system.star.type]));
+const zoneOf = (body, world) => zoneShort(body.kind === 'moon' ? world.bodies[body.parent].def.au : body.def.au, zones(world.system.star));
 
 // Size is the radius as a multiple of Earth's. A moon has its planet's zone.
 export function rowText(body, world, ship, unitsPerAu) {
