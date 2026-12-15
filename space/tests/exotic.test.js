@@ -121,3 +121,34 @@ test('Steam world rule matches GJ 9827 d: 620 K round a 0.099 Sun-luminosity sta
   const au = (C.STEAM.teqConstK / 620) ** 2 * Math.sqrt(0.099);
   assert.ok(Math.abs(au - 0.053) < 0.002, `${au}`);
 });
+
+// Hycean generation (stage 6g). Only round M and K stars (Commander, 2026-12-15). Seeds 1 to 6000 hold about 20.
+test('Hycean worlds: only round M and K, first planet, 250 to 430 K, 2 to 10 Earths inside the paper\'s radius lines, never with another exotic', () => {
+  const H = C.HYCEAN; let found = 0;
+  for (let seed = 1; seed <= 6000; seed++) {
+    const sys = generateSystem(seed, C), worlds = sys.planets.filter((p) => p.type === 'hycean');
+    assert.ok(worlds.length <= 1, `seed ${seed}: more than one`);
+    if (!worlds.length) continue;
+    found++;
+    const p = worlds[0], l = Math.log10(p.massE);
+    assert.ok(H.stars.includes(sys.star.type), `seed ${seed}: star ${sys.star.type}`);
+    assert.equal(sys.planets[0], p, `seed ${seed}: not first`);
+    const teq = H.teqConstK / Math.sqrt(p.au / Math.sqrt(sys.star.lum));
+    assert.ok(teq <= H.teqK[1] + 1e-6 && teq >= H.teqK[0] - 1e-6, `seed ${seed}: teq ${teq}`);
+    assert.ok(p.massE >= H.massE[0] - 1e-9 && p.massE <= H.massE[1] + 1e-9, `seed ${seed}: mass`);
+    assert.ok(p.radiusE >= H.radiusLow[0] + H.radiusLow[1] * l - 1e-9 && p.radiusE <= H.radiusHigh[0] + H.radiusHigh[1] * l + 1e-9, `seed ${seed}: radius`);
+    assert.ok(!sys.planets.some((q) => ['subneptune', 'superpuff', 'iron', 'strippedcore', 'steam'].includes(q.type) || (q.type === 'gas' && q.au < 0.1)), `seed ${seed}: with another exotic`);
+  }
+  assert.ok(found >= 8 && found <= 50, `found ${found}`);
+});
+
+test('Hycean rule matches the paper: K2-18 b at 250 K is 0.153 AU and TOI-270 d at 327 K is 0.072 AU (luminosity from radius and temperature)', () => {
+  const lum = (r, t) => r ** 2 * (t / 5772) ** 4, au = (t, l) => (C.HYCEAN.teqConstK / t) ** 2 * Math.sqrt(l);
+  assert.ok(Math.abs(au(250, lum(0.45, 3590)) - 0.153) < 0.003);
+  assert.ok(Math.abs(au(327, lum(0.38, 3506)) - 0.072) < 0.003);
+  // the paper's two planets sit inside the radius lines for their mass
+  for (const [m, r] of [[8.63, 2.51], [4.78, 2.01]]) {
+    const l = Math.log10(m);
+    assert.ok(r >= C.HYCEAN.radiusLow[0] + C.HYCEAN.radiusLow[1] * l && r <= C.HYCEAN.radiusHigh[0] + C.HYCEAN.radiusHigh[1] * l, `m ${m}`);
+  }
+});

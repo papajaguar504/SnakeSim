@@ -51,6 +51,16 @@ export const CONFIG = Object.freeze({
   // (it puts GJ 9827 d at 0.053 AU); the range is a game choice (Aguichine et al. 2021, arXiv:2105.01102, modelled steam worlds
   // only above 400 K; Mousis et al. show the water layer can form even at 300 K).
   STEAM: Object.freeze({ massE: Object.freeze([2, 9]), densityGcc: Object.freeze([2.0, 2.8]), teqK: Object.freeze([450, 700]), teqConstK: 255 }),
+  // Hycean worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15 with the Commander's yes, only round M and K stars):
+  // a deep ocean under a hydrogen-rich air, a disputed class (Madhusudhan, Piette & Constantinou 2021, arXiv:2108.10888; the
+  // K2-18b reading is challenged by Wogan et al. 2024, arXiv:2401.11082, and Shorttle et al. 2024, arXiv:2401.05864).
+  // massE: 2 to 10 Earths, log-uniform (game choice). Radius uniform between two lines in log10(mass), through the paper's end
+  // values: lower 1.1 to 2.0 Earth radii and upper 1.5 to 2.6 at 1 and 10 Earths (lower = 1.1 + 0.9 x log10 m, upper =
+  // 1.5 + 1.1 x log10 m; Claude's straight-line reading of the paper's region). teqK: 250 to 430 K, albedo 0.5 and full heat
+  // sharing, au = (teqConstK / Teq)^2 x sqrt(star luminosity); teqConstK 234.3 K = 278.6 K x 0.5^0.25 (Claude's formula; it
+  // gives K2-18 b at 0.153 AU and TOI-270 d at 0.072 AU, as in the paper's Table 1). stars: only M and K (Commander).
+  HYCEAN: Object.freeze({ massE: Object.freeze([2, 10]), radiusLow: Object.freeze([1.1, 0.9]), radiusHigh: Object.freeze([1.5, 1.1]),
+    teqK: Object.freeze([250, 430]), teqConstK: 234.3, stars: Object.freeze(['M', 'K']) }),
   // Iron worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, radius rule revised 2026-12-15; not generated yet).
   // massE: 1 to 8 Earths and cmf: core mass fraction 0.6 to 0.8 are game choices. Radius (Earths): up to cmfFitMax the fit of
   // Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827, Eq. 2, valid for CMF 0 to 0.4 and 1 to 8 Earths):
@@ -218,6 +228,9 @@ export const VIEW = Object.freeze({
       // expects no water clouds, so its true look is unknown).
       steam: { paint: 'icegiant', numbers: { haze: 0.22 }, colors: {
         base: 0xd2d8da, deep: 0xa9b3b8, pole: 0xc2cacd, streak: 0xf4f6f6, air: 0xe0e6e8 } },
+      // A Hycean world: the ice giant paint in blue-green with light haze (an artist's choice, no source).
+      hycean: { paint: 'icegiant', numbers: { haze: 0.1 }, colors: {
+        base: 0x8fc8c4, deep: 0x4f9aa0, pole: 0x7ab8b8, streak: 0xe0f2f0, air: 0xa8dcd6 } },
       // A super-puff: the ice giant paint, even paler and hazier, since the Kepler-51 planets show flat, hazy spectra
       // (an artist's choice; no haze physics).
       superpuff: { paint: 'icegiant', numbers: { haze: 0.16 }, colors: {

@@ -88,6 +88,10 @@ function sizeAndMass(type, roll, from, cfg) {
     const { massE: [mLo, mHi], densityGcc: [dLo, dHi] } = cfg.STEAM, massE = mLo * (mHi / mLo) ** roll.mass;
     return { radiusE: (massE * 5.51 / between(dLo, dHi, roll.size)) ** (1 / 3), massE };
   }
+  if (type === 'hycean') {   // mass log-uniform; radius uniform between the paper's lower and upper lines in log10(mass) (game choices)
+    const { massE: [mLo, mHi], radiusLow: [a0, a1], radiusHigh: [b0, b1] } = cfg.HYCEAN, massE = mLo * (mHi / mLo) ** roll.mass, l = Math.log10(massE);
+    return { radiusE: between(a0 + a1 * l, b0 + b1 * l, roll.size), massE };
+  }
   if (type === 'iron') {   // mass and core mass fraction each uniform in their range (a game choice)
     const { massE: [mLo, mHi], cmf: [cLo, cHi] } = cfg.IRON, massE = between(mLo, mHi, roll.mass);
     return { radiusE: ironRadius(massE, between(cLo, cHi, roll.size), cfg.IRON), massE };
@@ -213,6 +217,7 @@ function build(seed, cfg, drop) {
   let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub ? exoRolled : null;   // never in a system with a sub-Neptune
   const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter;   // placed first and very close in, like a hot Jupiter; never with one
   const steam = exoRolled === 'steam' && !sub && !hotJupiter;   // placed first, at its own distance; never with a sub-Neptune or a hot Jupiter
+  const hycean = exoRolled === 'hycean' && cfg.HYCEAN.stars.includes(type) && !sub && !hotJupiter;   // only round M and K (Commander); placed first, by temperature
   const exoAfter = { superpuff: 1, iron: cfg.IRON.after };   // planets placed before it
 
   const planets = [];
@@ -256,7 +261,7 @@ function build(seed, cfg, drop) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron' && planetType !== 'strippedcore' && planetType !== 'steam') small = radiusE;   // a sub-Neptune is not the small planets' family
+    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron' && planetType !== 'strippedcore' && planetType !== 'steam' && planetType !== 'hycean') small = radiusE;   // a sub-Neptune is not the small planets' family
     roll = draw();
     return true;
   };
@@ -271,6 +276,12 @@ function build(seed, cfg, drop) {
     const first = floor, { teqK: [tLo, tHi], teqConstK } = cfg.STEAM;
     floor = Math.max((teqConstK / (tLo + rand() * (tHi - tLo))) ** 2 * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);
     add(() => 'steam');
+    floor = first;
+  }
+  if (hycean) {   // an ocean world under a hydrogen air: its equilibrium temperature (250 to 430 K) fixes its distance (Madhusudhan et al. 2021)
+    const first = floor, { teqK: [tLo, tHi], teqConstK } = cfg.HYCEAN;
+    floor = Math.max((teqConstK / (tLo + rand() * (tHi - tLo))) ** 2 * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);
+    add(() => 'hycean');
     floor = first;
   }
   if (hotJupiter) {   // a giant that has moved in close; the other planets start well outside it
