@@ -165,6 +165,7 @@ export function bodyDetails(body, world, cfg) {
   const above = ['gas', 'icegiant'].includes(body.type) ? 'cloud tops' : 'surface';
   rows.push(['Orbital floor', `${whole(orbitalFloorKm(body, cfg))} km above the ${above}`]);
   if (body.kind === 'planet') rows.push(['Moons', String(d.moons.length)]);
+  if (d.rings) rows.push(['Rings', d.rings === 'bright' ? 'Bright ice' : 'Faint and dark, too faint to see']);
   rows.push(['Resources', TYPES[body.type].resources.join(', ')]);
   return rows;
 }

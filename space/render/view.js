@@ -9,6 +9,7 @@ import { fmtDistance, periodYears, AU_KM, YEAR_S } from '../core/science.js';
 import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
 import { nebulaSky } from './nebula.js';
+import { ringMesh } from './rings.js';
 import { isOldIce, shadowCasters } from '../core/science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -85,6 +86,7 @@ export function createView(sim, parent) {
     if (!b.def) continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(b.radius, 128, 96), hasSurface(b) ? surfaceMaterial(b, sim.seed, isOldIce(b, sim.world, sim.cfg)) : new THREE.MeshLambertMaterial({ color: b.color }));
     m.scale.y = 1 - b.flat;   // squashed along its own axis; the tilt and spin turn it from there
+    if (b.def.rings === 'bright') m.add(ringMesh(b.radius, VIEW.RING_BANDS));   // a child: it takes the planet's tilt
     scene.add(m);
     meshes.set(b, m);
     // Upright on its orbit's plane (a moon: its planet's), then its own tilt; a giant's moon stands on its tipped orbit

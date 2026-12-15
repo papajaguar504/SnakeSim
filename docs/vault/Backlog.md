@@ -16,8 +16,8 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-**Start here next session:** generator v3 stage 4, rings (Generation-Rules.md, Rings). Read the sources first, explain in plain words one small step at a time, ask before changing code.
-- [L] GEN: generator v3, stage 4 (rings); see Next. Stage 3 (moons) done 2026-12-14: none on locked planets, large moons on 1 in 6 heavy solid worlds with a size limit, giants' moons 1 to 2.5 ten-thousandths of the planet, moons audit in Science-Audit.md, G
+**Start here next session:** generator v3 stage 5, sub-Neptunes (Generation-Rules.md). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+- [L] GEN: generator v3, stage 5 (sub-Neptunes); see Next. Stages 3 (moons) and 4 (rings) done 2026-12-14
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.
@@ -62,7 +62,6 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [L] ECO: choose the core gameplay loop, then build the first one (source: Roadmap.md)
 - [L] UI: title screen with settings, New Game and Load Game; a new game starts in a space station; saves (source: Commander)
 - [M] UI: space stations around planets and sometimes moons (source: Commander)
-- [M] UI: rings on giant planets (source: Claude, audit E5)
 - [L] FLY: gravity on the ship, after the gravity discussion (source: Commander)
 - [L] FLY: bigger ships, earned through research (source: Commander)
 - [M] FLY: research lets the ship drop out of warp early (source: Commander)
@@ -98,7 +97,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 
 ### Other audit gaps (added 2026-12-14; Science-Audit.md, section G)
 - [S] UI: check planet orbit lines and belt rocks for jitter. They hold large coordinates in 32-bit. Inferred from the code, not reproduced (source: Claude)
-- [S] GEN: use the Roche limit for the outer edge of rings, generator stage 4 (source: Claude)
+- [S] UI: rings throw a shadow on their planet, as Saturn's do (source: Claude)
 - [S] GEN: playable edge (160 AU) against the outer planet limit of massive stars and wide pairs; G3 (source: Claude)
 - [M] FLY: per-star orbital floor and speed cap, needed before neutron stars; G4. Goes with the star's floor under Later (source: Claude)
 - [M] GEN: sourced habitable zones, temperatures and snow lines for white dwarfs, brown dwarfs and others, before generator stage 7; G5 (source: Claude)
@@ -132,6 +131,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 
 ## Recently Done
 - [M] FAC: faction source lore copied into factions/ from RetroStellar and Story Writer, not yet reconciled, 2026-12-13 (source: Commander)
+- [M] GEN: generator v3 stage 4, rings, 2026-12-14: every giant past the snow line has them, 1 in 4 bright like Saturn's; faint ones are listed in Details but not drawn. No planet or moon changed (source: Commander)
 - [M] GEN: generator v3 stage 1, 2026-12-13: published habitable zone, planet counts, Hill-radius spacing, similar sizes, first planet farther out so food can be found. New home system, seed 42283 (source: Commander)
 - [S] UI: "Home" button, back to the home system, 2026-12-13 (source: Commander)
 - [M] GEN: stage 0, any system opens from the web address (?seed=123), 2026-12-13 (source: Claude, accepted)

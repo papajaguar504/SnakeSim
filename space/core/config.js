@@ -38,6 +38,9 @@ export const CONFIG = Object.freeze({
   // A giant's moons together weigh this share of it: 1.1 to 2.5 in 10,000 for Jupiter, Saturn and Uranus (Canup & Ward
   // 2006, https://doi.org/10.1038/nature04860); the lower end rounded to 1.
   GIANT_MOONS_MASS: Object.freeze([1e-4, 2.5e-4]),
+  // Every gas or ice giant past the snow line has rings, as all four in the Solar System do; this share has bright ice rings
+  // like Saturn's, the rest faint dark ones (a game choice from a sample of four).
+  RING_BRIGHT_SHARE: 0.25,
   BELT_CLEAR: 1.25,        // the middle of the asteroid belt is at least this far past the planet inside it
   // Orbit tilts, degrees: [usual, upper end]. Ranges approved by the Commander; sources in docs/vault/Orbit-Tilts.md
   TILT_CROWDED: Object.freeze([1.5, 5]),    // ordinary planets
@@ -103,6 +106,18 @@ export const CONFIG = Object.freeze({
 });
 
 export const VIEW = Object.freeze({
+  // Bright rings copy Saturn's (NASA, https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html): the C, B, Cassini
+  // Division and A rings, as [inner, outer] in planet radii, color, opacity. Opacity is 1 - e^-depth for a mid-range optical
+  // depth; a brighter color stands for a higher albedo. The exact colors are an artist's choice. Faint rings are not drawn:
+  // true to life they cannot be seen.
+  RING_SHADOW: 0.12,      // how much of its color a ring keeps inside the planet's shadow
+  RING_SEGMENTS: 256,     // pieces round each band
+  RING_BANDS: Object.freeze([
+    Object.freeze([1.239, 1.526, 0x8f8272, 0.18]),
+    Object.freeze([1.526, 1.950, 0xe3d6bd, 0.77]),
+    Object.freeze([1.950, 2.030, 0xa89d8b, 0.05]),
+    Object.freeze([2.030, 2.270, 0xd3c7b0, 0.5]),
+  ]),
   LOOK_SENS: 0.005,        // radians per pixel of mouse drag
   RECENTER: 0,             // free-look camera easing back behind the ship (0 = stays where the pilot leaves it)
   CENTER_RATE: 6,          // how fast the C key swings the camera back behind the ship

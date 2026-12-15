@@ -28,6 +28,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `core/lore.js` | Invented names: the five factions (with their colours) and system designations. No system is claimed yet. |
 | `vendor/` | three.js r160 and its licence. Do not edit. To upgrade, replace the file with the official build and re-run everything. |
 | `ui/menu.js` | The right-click menu on a planet or the star. Reports the choice; `main.js` acts on it. |
+| `render/rings.js` | Bright rings, drawn over a giant's equator with the planet's shadow on them (bands in `config.js`, `VIEW.RING_BANDS`). Faint rings are not drawn. |
 | `render/nebula.js` | The nebula sky, drawn once at load from the system's seed; see Sky.md. |
 | `core/science.js` | Real star values, physics formulas, distance text and the Details window rows. |
 | `ui/details.js` | The Details window. |

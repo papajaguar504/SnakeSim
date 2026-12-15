@@ -62,7 +62,7 @@ Asked by the Commander before other systems are generated. Game figures are meas
 | E2 | M stars get fewer planets than G stars (6.0 against 7.0). Surveys find about 3.5 times more small close-in planets round M than round F, G and K (Mulders 2015, read second hand) | Open, stage 3 |
 | E3 | Giant planets far too common: chance per system M 8, K 20, G 35, F 50, A 65 %. Johnson 2010: about 3 % (M) to 14 % (A) | Kept 2026-12-14 as an approved departure. Johnson counts only giants within 2.5 AU, so "far too common" overstated it (Generation-Rules.md) |
 | E4 | Missing kinds of star: white dwarfs, brown dwarfs, red giants, O and B, and double or multiple stars (about 27 % of M dwarfs, roughly half of Sun-like stars) | Open, decide with the galaxy phase |
-| E5 | No rings, though all four giants of the Solar System have them (general knowledge) | Open |
+| E5 | No rings, though all four giants of the Solar System have them (general knowledge) | Fixed 2026-12-14: generator v3 stage 4; faint rings are recorded but not drawn |
 | E6 | A giant close to its star is painted like Jupiter | Open, stage 5 |
 | E7 | Night sides get a faint fill light (not recorded before); background stars are random dots | Game choices, awaiting a yes |
 

@@ -261,6 +261,12 @@ function build(seed, cfg, drop) {
     }
   }
 
+  // Rings (Generation-Rules.md): giants past the snow line only. Their own numbers, so no planet or moon changes.
+  for (const p of planets) {
+    const ringed = GIANTS.includes(p.type) && p.au >= z.snow;
+    p.rings = !ringed ? null : rng(deriveSeed(seed, `rings/v${GENERATOR_VERSION} ${p.id}`))() < cfg.RING_BRIGHT_SHARE ? 'bright' : 'faint';
+  }
+
   let asteroid = null;
   if (belt) {   // the largest body in the belt, about the size of Ceres (470 km)
     const radiusE = 0.074;

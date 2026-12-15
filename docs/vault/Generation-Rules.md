@@ -93,6 +93,14 @@ Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the pla
 
 Rings lie over the planet's equator, close in where tides stop a moon forming. All moons orbit outside them.
 
+Faint rings are not drawn (Decided, Commander, 2026-12-14): true to life they cannot be seen, and drawing them would put rings on screen that players might not understand. Details says "Faint and dark, too faint to see".
+
+Built 2026-12-14:
+- Bright rings copy Saturn's C ring, B ring, Cassini Division and A ring, 1.24 to 2.27 planet radii (NASA fact sheet). Opacity follows optical depth and brightness follows albedo; the exact colors are an artist's choice.
+- Why there: inside the Roche limit tides stop loose material clumping into a moon, and a fast-spinning planet's equatorial bulge holds rings in its equator's plane (Tiscareno, https://arxiv.org/abs/1112.3305, introduction and section 1.2 read).
+- Faint rings reflect about 1.5 % of light and are very thin or narrow (NASA fact sheets for Jupiter, Uranus, Neptune).
+- Simplified: every bright ring has Saturn's proportions, ice giants included, though the Roche limit moves with the planet's density and round a very light giant the outer edge would be past it; the Encke gap and the thin outer rings are left out; the planet's shadow falls on the rings, but the rings throw none on the planet; both faces look alike; the ship flies through them (Science-Audit.md, G6).
+
 ## Habitable zone (Decided, Commander, 2026-12-13; built)
 The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674): moist greenhouse inside, maximum greenhouse outside (0.99 to 1.70 AU for the Sun), moving with the star's temperature and brightness. Replaces 0.95 to 1.67 AU scaled by brightness alone. The paper's fit covers 2600 to 7200 K, so hotter A stars use the 7200 K value (a simplification). Its coefficient table was read; the later erratum (ApJ 770, 82) was not.
 
@@ -173,7 +181,9 @@ Asteroid belts (own audit first).
 - https://en.wikipedia.org/wiki/Super-puff
 - https://en.wikipedia.org/wiki/Iron_planet
 - https://en.wikipedia.org/wiki/Circumbinary_planet
-- https://www.planetary.org/articles/rings-of-the-solar-system (search summary only)
+- https://www.planetary.org/articles/rings-of-the-solar-system (read)
+- https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html , jupringfact.html, uranringfact.html, nepringfact.html (read)
+- https://arxiv.org/abs/1112.3305 (planetary rings, Tiscareno; read in part)
 - https://arxiv.org/abs/1104.3863 (warm giant rings; abstract read)
 - https://arxiv.org/pdf/1005.3084 (giants by star mass, within 2.5 AU; abstract and method read)
 - https://arxiv.org/abs/2105.11584 (giants by distance from the star, Fulton et al. 2021; read in part)
