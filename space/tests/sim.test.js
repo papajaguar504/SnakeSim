@@ -331,17 +331,17 @@ test('a gas giant\'s size follows its mass, as Jupiter and Saturn do', () => {
   }
 });
 
-// GOLDEN: pins what generator version 3 produces. If this fails you changed the generator. Once saves exist that
+// GOLDEN: pins what generator version 3 produces (moons: size, mass and orbit radius). If this fails you changed the generator. Once saves exist that
 // breaks them: bump GENERATOR_VERSION and keep the old generator, do not just update these numbers.
 test('generator v3 is frozen: known seeds give known systems', () => {
   const sig = (seed) => {
     const s = generateSystem(seed, C);
-    return `${s.star.type}${s.belt ? ' belt' : ''} ${s.planets.map((p) => `${p.type}:${p.au.toFixed(3)}:${p.moons.length}:${p.radiusE.toPrecision(4)}:${p.massE.toPrecision(4)}`).join(' ')}`;
+    return `${s.star.type}${s.belt ? ' belt' : ''} ${s.planets.map((p) => `${p.type}:${p.au.toFixed(3)}:${p.moons.length}[${p.moons.map((m) => `${m.radiusE.toPrecision(4)},${m.massE.toPrecision(4)},${m.a.toPrecision(6)}`).join(';')}]:${p.radiusE.toPrecision(4)}:${p.massE.toPrecision(4)}`).join(' ')}`;
   };
   assert.equal(GENERATOR_VERSION, 3);
-  assert.equal(sig(42283), 'G belt barren:0.357:0:0.4561:0.05478 barren:0.454:0:0.6236:0.1743 barren:0.528:0:0.6472:0.1999 toxic:0.764:0:0.9101:0.7056 temperate:1.098:0:0.8585:0.5686 gas:4.908:4:11.13:149.0 gas:11.056:5:10.64:455.3 icegiant:25.765:3:3.572:14.26');
-  assert.equal(sig(1234), 'M belt barren:0.021:0:0.6234:0.1740 barren:0.026:0:0.8637:0.5814 barren:0.053:0:0.8985:0.6731 desert:0.137:0:0.9295:0.7630 ocean:0.200:0:1.436:2.071 barren:0.308:0:0.7870:0.4122 icegiant:1.076:5:3.704:15.34');
-  assert.equal(sig(1), 'G belt barren:0.306:0:0.8275:0.4963 barren:0.423:0:0.7926:0.4231 barren:0.532:0:0.5892:0.1412 barren:0.725:0:0.6209:0.1714 toxic:0.970:1:0.9013:0.6808 desert:2.017:0:1.063:1.256 ice:5.890:0:0.9775:0.4203');
+  assert.equal(sig(42283), 'G belt barren:0.357:0[]:0.4561:0.05478 barren:0.454:0[]:0.6236:0.1743 barren:0.528:0[]:0.6472:0.1999 toxic:0.764:0[]:0.9101:0.7056 temperate:1.098:0[]:0.8585:0.5686 gas:4.908:4[0.2761,0.009467,10563.4;0.1626,0.001934,17808.6;0.1675,0.002114,30340.3;0.2630,0.008190,47362.2]:11.13:149.0 gas:11.056:5[0.4056,0.03002,9757.07;0.1681,0.002136,16732.7;0.1369,0.001154,25499.9;0.2356,0.005885,41789.6;0.3594,0.02089,68501.7]:10.64:455.3 icegiant:25.765:3[0.05453,0.00007297,4094.66;0.1710,0.002249,6993.97;0.07637,0.0002004,10295.2]:3.572:14.26');
+  assert.equal(sig(1234), 'M belt barren:0.021:0[]:0.6234:0.1740 barren:0.026:0[]:0.8637:0.5814 barren:0.053:0[]:0.8985:0.6731 desert:0.137:0[]:0.9295:0.7630 ocean:0.200:0[]:1.436:2.071 barren:0.308:0[]:0.7870:0.4122 icegiant:1.076:5[0.1302,0.0009943,3316.53;0.05724,0.00008440,5594.92;0.1088,0.0005790,9288.83;0.06216,0.0001081,16313.9;0.1178,0.0007349,25933.2]:3.704:15.34');
+  assert.equal(sig(1), 'G belt barren:0.306:0[]:0.8275:0.4963 barren:0.423:0[]:0.7926:0.4231 barren:0.532:0[]:0.5892:0.1412 barren:0.725:0[]:0.6209:0.1714 toxic:0.970:1[0.2494,0.01397,4412.88]:0.9013:0.6808 desert:2.017:0[]:1.063:1.256 ice:5.890:0[]:0.9775:0.4203');
 });
 
 // A spot 8000 units short of body `id`, on the line from the star, aimed at it.
