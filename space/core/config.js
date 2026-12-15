@@ -35,6 +35,13 @@ export const CONFIG = Object.freeze({
   // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). Only
   // the Super-puff is generated so far; a system that rolls another kind gets none yet.
   EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6, helium: 0.4, eyeball: 0.4 }) }),
+  // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
+  // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;
+  // the upper is TOI-849 b's 40.8: Armstrong et al. 2020, https://arxiv.org/abs/2003.10314), drawn log-uniform (a game choice).
+  // densityGcc 5.5 is TOI-849 b's measured density, so radius = (mass x 5.51 / 5.5)^(1/3) in Earths. au: its orbit, in AU for a
+  // Sun-like star (times the cube root of the star's mass, as for the hot Jupiter); TOI-849 b is at about 0.0155 AU
+  // (Claude's arithmetic from its 0.7655 day period), the range is a game choice.
+  STRIPPED: Object.freeze({ massE: Object.freeze([10, 40]), densityGcc: 5.5, au: Object.freeze([0.012, 0.03]) }),
   // Iron worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, radius rule revised 2026-12-15; not generated yet).
   // massE: 1 to 8 Earths and cmf: core mass fraction 0.6 to 0.8 are game choices. Radius (Earths): up to cmfFitMax the fit of
   // Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827, Eq. 2, valid for CMF 0 to 0.4 and 1 to 8 Earths):
@@ -176,6 +183,8 @@ export const VIEW = Object.freeze({
       // plains: height of the noise above which lie dark lava plains. craters: share of places that hold a crater.
       // An iron world: the barren rock paint, darker and bluer-grey as bare metal would look (an artist's choice; no source).
       iron: { paint: 'barren', numbers: { plains: 0.05, craters: 0.6 }, colors: { high: 0x77747a, plain: 0x3a393d } },
+      // A stripped core: bare rock, a little warmer-brown than barren rock (an artist's choice; no source).
+      strippedcore: { paint: 'barren', numbers: { plains: 0.12, craters: 0.5 }, colors: { high: 0x8d7d70, plain: 0x4a403a } },
       barren: { paint: 'barren', numbers: { plains: 0.08, craters: 0.8 }, colors: { high: 0x9a928a, plain: 0x4b4846 } },
       asteroid: { paint: 'barren', numbers: { plains: 0.3, craters: 0.9 }, colors: { high: 0x6e6a66, plain: 0x44413e } },
       ice: { paint: 'ice', numbers: { craters: 0.15 }, colors: { ice: 0xdde8ee, stain: 0xb9a892, crack: 0x7a4632 },

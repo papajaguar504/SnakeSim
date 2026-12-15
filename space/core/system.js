@@ -80,6 +80,10 @@ function sizeAndMass(type, roll, from, cfg) {
     const radiusE = lo + (hi - lo) * roll.size ** (Math.log((usualRadiusE - lo) / (hi - lo)) / Math.log(0.5));
     return { radiusE, massE: subNeptuneMass(radiusE, cfg.SUBNEPTUNE) };
   }
+  if (type === 'strippedcore') {   // mass log-uniform, density fixed, so radius = (mass x Earth's density / density)^(1/3)
+    const { massE: [mLo, mHi], densityGcc: d } = cfg.STRIPPED, massE = mLo * (mHi / mLo) ** roll.mass;
+    return { radiusE: (massE * 5.51 / d) ** (1 / 3), massE };
+  }
   if (type === 'iron') {   // mass and core mass fraction each uniform in their range (a game choice)
     const { massE: [mLo, mHi], cmf: [cLo, cHi] } = cfg.IRON, massE = between(mLo, mHi, roll.mass);
     return { radiusE: ironRadius(massE, between(cLo, cHi, roll.size), cfg.IRON), massE };
@@ -196,13 +200,14 @@ function build(seed, cfg, drop) {
   // A sub-Neptune (Generation-Rules.md): its own roll, so a system without one starts as before. It is the innermost
   // planet. Heavy, it pushes the next planet far out: placed after the first or second planet it crowded the habitable zone
   // out (food worlds fell from 40.9 % to 36.5 % and 33.1 %), and placed last it had no room (M stars 1 % instead of 40 %).
-  // An exotic world (stage 6): its own roll and its own stream, so a system that gets none starts as before. Only the Super-puff
-  // and Iron are made; a system that rolls another kind gets none yet. A system with a sub-Neptune never gets either. Each goes
+  // An exotic world (stage 6): its own roll and its own stream, so a system that gets none starts as before. Only the Super-puff,
+  // Iron and the Stripped core are made; a system that rolls another kind gets none yet. A system with a sub-Neptune never gets one. Each goes
   // inside the snow line: the Super-puff after the first planet, Iron after `CONFIG.IRON.after` planets (Generation-Rules.md).
   const exoRand = rng(deriveSeed(seed, `exotic/v${GENERATOR_VERSION}`));
   const exoRolled = exoRand() < cfg.EXOTIC.share ? weighted(exoRand, cfg.EXOTIC.weights) : null;
   let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune;
   let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub ? exoRolled : null;   // never in a system with a sub-Neptune
+  const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter;   // placed first and very close in, like a hot Jupiter; never with one
   const exoAfter = { superpuff: 1, iron: cfg.IRON.after };   // planets placed before it
 
   const planets = [];
@@ -246,11 +251,17 @@ function build(seed, cfg, drop) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron') small = radiusE;   // a sub-Neptune is not the small planets' family
+    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron' && planetType !== 'strippedcore') small = radiusE;   // a sub-Neptune is not the small planets' family
     roll = draw();
     return true;
   };
 
+  if (stripped) {   // the bare core of a giant that lost its gas: very close in, where the hot-Neptune desert is (Armstrong et al. 2020)
+    const first = floor, [near, far] = cfg.STRIPPED.au;
+    floor = Math.max((near + rand() * (far - near)) * Math.cbrt(star.mass), 4 * star.radius * SUN_RADIUS_AU);
+    add(() => 'strippedcore');
+    floor = first;
+  }
   if (hotJupiter) {   // a giant that has moved in close; the other planets start well outside it
     const first = floor, [near, far] = cfg.HOT_JUPITER_AU;
     floor = Math.max((near + rand() * (far - near)) * Math.cbrt(star.mass), 4 * star.radius * SUN_RADIUS_AU);

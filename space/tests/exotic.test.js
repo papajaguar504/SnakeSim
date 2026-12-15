@@ -4,7 +4,7 @@ import { CONFIG as C } from '../core/config.js';
 import { ironRadius, densityGcc, generateSystem } from '../core/system.js';
 import { zones } from '../core/science.js';
 
-// Exotic size rules (Generation-Rules.md, stage 6b). The Super-puff (stage 6c) and Iron (6d) are generated.
+// Exotic size rules (Generation-Rules.md, stage 6b). The Super-puff (stage 6c) and Iron (6d) and the Stripped core (6e) are generated.
 test('Super-puff ranges give a density under the 0.3 g/cm3 definition at every corner', () => {
   const S = C.SUPERPUFF;
   for (const r of S.radiusE) for (const m of S.massE) assert.ok(densityGcc(r, m) < S.maxDensityGcc, `r ${r} m ${m}`);
@@ -73,6 +73,25 @@ test('Iron worlds: innermost, inside the snow line, never with a sub-Neptune or 
     assert.ok(p.radiusE >= ironRadius(p.massE, 1, I) - 1e-9 && p.radiusE <= ironRadius(p.massE, I.cmf[0], I) + 1e-9, `seed ${seed}: radius`);
     const d = densityGcc(p.radiusE, p.massE);
     assert.ok(d > 6 && d < 25, `seed ${seed}: density ${d}`);
+  }
+  assert.ok(found >= 10 && found <= 60, `found ${found}`);
+});
+
+// Stripped core generation (stage 6e). Seeds 1 to 3000 hold about 30 of them.
+test('Stripped cores: first planet, very close in, locked, no moons, 10 to 40 Earths at 5.5 g/cm3, never with another exotic', () => {
+  const S = C.STRIPPED; let found = 0;
+  for (let seed = 1; seed <= 3000; seed++) {
+    const sys = generateSystem(seed, C), cores = sys.planets.filter((p) => p.type === 'strippedcore');
+    assert.ok(cores.length <= 1, `seed ${seed}: more than one`);
+    if (!cores.length) continue;
+    found++;
+    const p = cores[0];
+    assert.equal(sys.planets[0], p, `seed ${seed}: not first`);
+    assert.ok(p.au <= S.au[1] * Math.cbrt(sys.star.mass) + 1e-9 && p.au < 0.1, `seed ${seed}: not close in (${p.au})`);
+    assert.equal(p.moons.length, 0, `seed ${seed}: moons`);
+    assert.ok(p.massE >= S.massE[0] - 1e-9 && p.massE <= S.massE[1] + 1e-9, `seed ${seed}: mass`);
+    assert.ok(Math.abs(densityGcc(p.radiusE, p.massE) - S.densityGcc) < 1e-6, `seed ${seed}: density`);
+    assert.ok(!sys.planets.some((q) => ['subneptune', 'superpuff', 'iron'].includes(q.type) || (q.type === 'gas' && q.au < 0.1)), `seed ${seed}: with another exotic`);
   }
   assert.ok(found >= 10 && found <= 60, `found ${found}`);
 });

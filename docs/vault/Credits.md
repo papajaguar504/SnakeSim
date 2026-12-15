@@ -9,6 +9,7 @@ Started 2026-12-15 (Commander: every study we rely on is credited, with a link, 
 | Authors | Year | Title | Journal | Link | Cited in |
 |---|---|---|---|---|---|
 | Miguel Alcubierre, Francisco S. N. Lobo | 2021 | Warp drive basics | Fundam.Theor.Phys. 189 (2017) 257-279 | https://arxiv.org/abs/2103.05610 | Science-Audit |
+| David J. Armstrong, Théo A. Lopez, Vardan Adibekyan et al. (95 authors on Crossref) | 2020 | A remnant planetary core in the hot-Neptune desert | Nature 583, 39-42 (2020) (checked on Crossref 2026-12-15) | https://arxiv.org/abs/2003.10314 | Generation-Rules (Stripped core; abstract, main text and start of Methods read, rest of Methods not), Code (`CONFIG.STRIPPED`) |
 | Rongxi Bi, Hongping Deng, Christian Reinhardt, Shangfei Liu, Yun Liu | 2026 | A Formation-Stage Bottleneck for Exomoons around Close-in Rocky Planets | arXiv preprint (journal not checked) | https://arxiv.org/abs/2608.04512 | Science-Audit |
 | Aldo S. Bonomo, Li Zeng, Mario Damasso et al. (52 authors) | 2019 | A giant impact as the likely origin of different twins in the Kepler-107 exoplanet system | Nature Astronomy 02/2019 | https://arxiv.org/abs/1902.01316 | Generation-Rules |
 | Jingjing Chen, David M. Kipping | 2016 | Probabilistic Forecasting of the Masses and Radii of Other Worlds | arXiv preprint (journal not checked) | https://arxiv.org/abs/1603.08614 | Generation-Rules |
@@ -47,6 +48,7 @@ Started 2026-12-15 (Commander: every study we rely on is credited, with a link, 
 | Gy. M. Szabó, J. Schneider, Z. Dencs, Sz. Kálmán | 2023 | The "Drake equation" of exomoons -- a cascade of formation, stability and detection | Universe, 2024, 10, 110 | https://arxiv.org/abs/2311.05390 | Planet-Types |
 | Matthew S. Tiscareno | 2011 | Planetary Rings | arXiv preprint (journal not checked) | https://arxiv.org/abs/1112.3305 | Generation-Rules |
 | Matt Visser | 2008 | Traversable wormholes: Some simple examples | Phys.Rev.D39:3182-3184,1989 | https://arxiv.org/abs/0809.0907 | Generation-Rules, Science-Audit |
+| Ana Sofía M. Uzsoy, Leslie A. Rogers, Ellen M. Price | 2021 | Radius and mass distribution of ultra-short period planets | arXiv preprint (journal not checked) | https://arxiv.org/abs/2105.10001 | Generation-Rules (Stripped core: read about half, no number used) |
 | Lauren M. Weiss, Geoffrey W. Marcy, Erik A. Petigura et al. (13 authors) | 2017 | The California-Kepler Survey V. Peas in a Pod: Planets in a Kepler Multi-planet System are Similar in Size and Regularly Spaced | The Astronomical Journal, 155:48 (12pp), 2018 January | https://arxiv.org/abs/1706.06204 | Generation-Rules |
 | Joshua N. Winn | 2018 | Planet Occurrence: Doppler and Transit Surveys | arXiv preprint (journal not checked) | https://arxiv.org/abs/1801.08543 | Generation-Rules, Science-Audit |
 | Li Zeng, Dimitar Sasselov, Stein Jacobsen | 2015 | Mass-Radius Relation for Rocky Planets based on PREM | ApJ, 819, 127, 2016 (checked on arXiv 2026-12-15) | https://arxiv.org/abs/1512.08827 | Generation-Rules (Iron radius; full HTML text read, figures not seen), Code (`ironRadius`) |

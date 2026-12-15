@@ -10,6 +10,7 @@ export const TYPES = Object.freeze({
   ocean:    { label: 'Ocean world',    short: 'Ocean', color: 0x2456b8, resources: ['water', 'food'] },
   utopia:   { label: 'Utopia world',   short: 'Utopia', color: 0x58e0c0, resources: ['metals', 'rare metals', 'silicates', 'water', 'food', 'organic compounds', 'chemicals', 'gas fuel', 'exotics'] },
   iron:     { label: 'Iron world',     short: 'Iron', color: 0x6f6a68, resources: ['metals', 'rare metals'] },
+  strippedcore: { label: 'Stripped core', short: 'Stripped core', color: 0x7d6f66, resources: ['metals', 'silicates', 'chemicals'] },
   ice:      { label: 'Barren ice',     short: 'Ice', color: 0xcfe4ee, resources: ['water', 'gas fuel'] },
   subneptune: { label: 'Sub-Neptune', short: 'Sub-Neptune', color: 0x9cc3d6, resources: ['gas fuel', 'chemicals', 'water'] },
   superpuff: { label: 'Super-puff', short: 'Super-puff', color: 0xb4cfd6, resources: ['gas fuel', 'chemicals', 'water'] },
