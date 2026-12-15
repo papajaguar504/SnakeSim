@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
-import { ironRadius, densityGcc } from '../core/system.js';
+import { ironRadius, densityGcc, generateSystem } from '../core/system.js';
+import { zones } from '../core/science.js';
 
-// Exotic size rules (Generation-Rules.md, stage 6b). Not generated yet.
+// Exotic size rules (Generation-Rules.md, stage 6b). Only the Super-puff is generated (stage 6c); Iron is not yet.
 test('Super-puff ranges give a density under the 0.3 g/cm3 definition at every corner', () => {
   const S = C.SUPERPUFF;
   for (const r of S.radiusE) for (const m of S.massE) assert.ok(densityGcc(r, m) < S.maxDensityGcc, `r ${r} m ${m}`);
@@ -30,4 +31,28 @@ test('Iron worlds: smaller with more iron, never larger than the CMF 0.4 fit, ne
     const d = densityGcc(b, m);
     assert.ok(d > 6 && d < 25, `mass ${m}: density ${d}`);
   }
+});
+
+// Super-puff generation (stage 6c). Seeds 1 to 4000 hold about 40 of them.
+test('Super-puffs: in range, light enough, never with a sub-Neptune, second planet, inside the snow line', () => {
+  const S = C.SUPERPUFF; let found = 0;
+  for (let seed = 1; seed <= 4000; seed++) {
+    const sys = generateSystem(seed, C), puffs = sys.planets.filter((p) => p.type === 'superpuff');
+    assert.ok(puffs.length <= 1, `seed ${seed}: more than one`);
+    if (!puffs.length) continue;
+    found++;
+    const p = puffs[0], i = sys.planets.indexOf(p);
+    assert.ok(i >= 1, `seed ${seed}: innermost`);
+    assert.ok(p.au < zones(sys.star).snow, `seed ${seed}: past the snow line`);
+    assert.ok(!sys.planets.some((q) => q.type === 'subneptune'), `seed ${seed}: with a sub-Neptune`);
+    assert.ok(p.radiusE >= S.radiusE[0] && p.radiusE <= S.radiusE[1] && p.massE >= S.massE[0] && p.massE <= S.massE[1], `seed ${seed}: size`);
+    assert.ok(densityGcc(p.radiusE, p.massE) < S.maxDensityGcc, `seed ${seed}: density`);
+  }
+  assert.ok(found >= 15 && found <= 80, `found ${found}`);
+});
+
+test('Super-puff odds: about 6 in 100 systems roll an exotic world, 1 in 6 of those a Super-puff', () => {
+  let n = 0; const N = 6000;
+  for (let seed = 1; seed <= N; seed++) if (generateSystem(seed, C).planets.some((p) => p.type === 'superpuff')) n++;
+  assert.ok(n / N > 0.003 && n / N < 0.012, `share ${n / N}`);   // 0.01 before the sub-Neptune systems are left out
 });

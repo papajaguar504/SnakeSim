@@ -33,6 +33,7 @@ export const ATMOSPHERES = Object.freeze({
   toxic:    { scaleKm: 15.9, gravity: 8.87 },    // Venus
   icegiant: { scaleKm: 23.7, gravity: 10.1 },
   subneptune: { scaleKm: 23.7, gravity: 10.1 },   // thick air, no source for its make-up: the ice giant's values (simplified)
+  superpuff: { scaleKm: 23.7, gravity: 10.1 },   // as the sub-Neptune (simplified); the real gravity is far lower, so the floor comes out high
   gas:      { scaleKm: 59.5, gravity: 11.19 },   // Saturn
 });
 
@@ -163,7 +164,7 @@ export function bodyDetails(body, world, cfg) {
     ['Temperature', `about ${Math.round(k)} K (${Math.round(k - 273.15)} C), before any greenhouse effect`],
     ['Zone', zoneName(starAu, z)],
   ];
-  const above = ['gas', 'icegiant', 'subneptune'].includes(body.type) ? 'cloud tops' : 'surface';
+  const above = ['gas', 'icegiant', 'subneptune', 'superpuff'].includes(body.type) ? 'cloud tops' : 'surface';
   rows.push(['Orbital floor', `${whole(orbitalFloorKm(body, cfg))} km above the ${above}`]);
   if (body.kind === 'planet') rows.push(['Moons', String(d.moons.length)]);
   if (d.rings) rows.push(['Rings', d.rings === 'bright' ? 'Bright ice' : 'Faint and dark, too faint to see']);

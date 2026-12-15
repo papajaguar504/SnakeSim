@@ -27,10 +27,14 @@ export const CONFIG = Object.freeze({
   // segment of Chen & Kipping 2017 (https://arxiv.org/abs/1603.08614): index 0.589; the constant 0.81 is Claude's own
   // arithmetic from the paper's table, not a quoted value. Scatter about 15 % is not applied: the mass is the fitted one.
   SUBNEPTUNE: Object.freeze({ radiusE: Object.freeze([2.0, 3.5]), usualRadiusE: 2.4, radiusConstant: 0.81, massIndex: 0.589 }),
-  // Super-puffs (Generation-Rules.md, Exotic worlds; decided 2026-12-15, not generated yet). Radius and mass in Earths,
+  // Super-puffs (Generation-Rules.md, Exotic worlds; decided 2026-12-15, generated since stage 6c). Radius and mass in Earths,
   // chosen uniformly in each range (a game choice). Basis: Masuda 2014 (Kepler-51: masses under 10 Earths, radii 6 to 10) and
   // Libby-Roberts et al. 2020. maxDensityGcc: Lee & Chiang 2016's definition (under 0.3 g/cm3, second hand).
   SUPERPUFF: Object.freeze({ radiusE: Object.freeze([6, 10]), massE: Object.freeze([3, 10]), maxDensityGcc: 0.3 }),
+  // Exotic worlds (Generation-Rules.md, Exotic worlds; odds decided 2026-12-15; own stream `exotic/v3`): `share` of systems
+  // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). Only
+  // the Super-puff is generated so far; a system that rolls another kind gets none yet.
+  EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6, helium: 0.4, eyeball: 0.4 }) }),
   // Iron worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, radius rule revised 2026-12-15; not generated yet).
   // massE: 1 to 8 Earths and cmf: core mass fraction 0.6 to 0.8 are game choices. Radius (Earths): up to cmfFitMax the fit of
   // Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827, Eq. 2, valid for CMF 0 to 0.4 and 1 to 8 Earths):
@@ -190,6 +194,10 @@ export const VIEW = Object.freeze({
       // A world with thick air and no source for its make-up: the ice giant paint, paler and hazier (an artist's choice).
       subneptune: { paint: 'icegiant', numbers: { haze: 0.1 }, colors: {
         base: 0xa7c8d4, deep: 0x6d9bb0, pole: 0x8fb4c4, streak: 0xf0f6f8, air: 0xb8d8e6 } },
+      // A super-puff: the ice giant paint, even paler and hazier, since the Kepler-51 planets show flat, hazy spectra
+      // (an artist's choice; no haze physics).
+      superpuff: { paint: 'icegiant', numbers: { haze: 0.16 }, colors: {
+        base: 0xb4cfd6, deep: 0x8fb2c0, pole: 0xa4c2cc, streak: 0xf2f7f8, air: 0xc4dce6 } },
       icegiant: { paint: 'icegiant', numbers: { haze: 0.07 }, colors: {
         base: 0x8fd0d8, deep: 0x4f97b8, pole: 0x6fb0c0, streak: 0xeaf6f8, air: 0xa0d8e8 } },
     }),
