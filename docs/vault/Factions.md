@@ -24,16 +24,20 @@ Source lore, not yet reconciled or Decided: [factions/](factions/README.md).
 - There should be just as many unclaimed systems, so no faction has a monopoly.
 - The player should readily know when they are in another faction's space.
 
-Open: the exact split between factions and unclaimed systems; whether and how the other factions claim or expand.
+**Split (Decided, Commander, 2026-12-14):** at 8,000 systems, 800 for each of the five factions and 4,000 unclaimed. Galaxy size itself is not decided.
+
+Open: whether and how the other factions claim or expand.
 
 ## Claiming (Decided, Commander, 2026-12-14; not built)
 - A planet can be claimed in many ways: first contact, military conquest, negotiation, colony operations, theft, and possibly more.
 - A player who claims a planet in a system with no other claimed planets can claim the whole system at once.
 - Where more than one faction holds claims in a system, it belongs to the one holding the most planets and moons **in that system**. Nothing outside the system counts.
-- A system can also be claimed by claiming just its star, after a short period of dedicated stellar research and patrolling (details later).
+- Claiming a whole system also claims its other planets, only if none of them has already been claimed.
+- A tie with no planet left to claim (unclaimed moons do not count for this) is settled by the factions: fight for it, try to buy it, steal it (mission quests and espionage, the world quest system) or abandon it. Whoever wins holds it.
+- In a system with no planets, it can be claimed by claiming just its star, after a short period of dedicated stellar research and patrolling (details later).
 - A system with no planets uses a special "stellar observation" rule: the ship scans the host star long enough to learn more about star formation. It belongs to a research tree, once research is in the game.
 
-Open: who holds a system when the counts are tied; whether claiming the whole system also claims its other planets and moons; whether claiming by the star works in any system or only one with no planets.
+Open: whether claiming a whole system also claims its moons.
 
 ## Open
 Faction histories and lore; what tells them apart in play; how they treat each other and the player; favour; whether the player can leave a faction.
