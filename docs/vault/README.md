@@ -20,5 +20,6 @@ SnakeSim began as one star system to fly around. As of 2026-12-13 it is growing 
 | Orbit-Menu-Spec.md, Waypoints-Spec.md | flight features |
 | Orbit-Tilts.md, Spin-and-Tilt.md, Surface-Textures.md, Sky.md | sources for how things move and look |
 | Science-Audit.md | where the game departs from real science |
+| Credits.md | the studies the game relies on: authors, titles, links (for the future About screen) |
 
 The controls are in `space/CONTROLS.md`.

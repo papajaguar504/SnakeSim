@@ -16,7 +16,7 @@ Set 2026-12-13 (Commander: use established practice). Lightweight, for one owner
 
 ## Done (all must be true)
 - Tests pass, code reviewed, checked in a browser if the player can see it.
-- Docs updated in the same change; pushed; GitHub tests pass.
+- Docs updated in the same change, and every study used is in Credits.md (looked up, not from memory); pushed; GitHub tests pass.
 - The Commander has been told what to look at. His verdict is recorded.
 
 ## Iterations

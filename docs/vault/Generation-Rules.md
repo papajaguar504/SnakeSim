@@ -162,14 +162,18 @@ Odds (Decided, Commander, 2026-12-15; not built):
 - Exotic worlds are a separate roll with their own stream: 6 systems in 100 with an ordinary star get one Exotic world. Systems that do not get one are built as before. Rare shares in the white dwarf, red giant and neutron star rows count inside those stars' shares (stages 7 and 8).
 - Starting split of the 6 (a game choice, no source; the Commander approved it as a starting point): Iron 1.5, Stripped core 1.5, Super-puff 1.0, Steam 0.6, Hycean 0.6, Helium 0.4, Eyeball 0.4. Diamond 0 here (neutron stars only, stage 8). Eyeball only round M and K, so its share may move to the others for G, F and A stars when it is built.
 
-Super-puff, **Proposed** (not yet decided; nothing built):
+Super-puff, **Decided** (Commander, 2026-12-15; not built):
 - Radius 6 to 10 Earths, mass 3 to 10 Earths (density about 0.02 to 0.2 g/cm3, to be checked in code). Placement: inside the snow line, not innermost; to be verified.
 - Basis: Libby-Roberts et al. 2020 (https://arxiv.org/abs/1910.12988, search summary only): all three Kepler-51 planets under 0.1 g/cm3. Masuda 2014, as quoted there: masses under 10 Earths, radii 6 to 10. The 2025 JWST study of Kepler-51d (https://arxiv.org/pdf/2505.21358, summary only): 9.32 Earth radii, 0.038 g/cm3. Definition under 30 Earth masses and 0.3 g/cm3: Lee & Chiang 2016, second hand.
 - No occurrence figure found; the summaries say only that super-puffs are rare. Its share is the game choice above.
 - Orbit (45 to 130 days round a young Sun-like star) is from memory, not read.
 - Simplified: no haze or inflation physics.
 
-Iron, **Open**: the source is not read. Bonomo et al. 2019 (https://arxiv.org/abs/1902.01316, summary only) has Kepler-107 c at about 12.6 g/cm3 against 5.3 for its twin, a giant impact stripping the mantle being their proposed cause. A mass-radius paper (Zeng et al. is the likely one) is needed for a size rule.
+Iron, **Decided** (Commander, 2026-12-15; not built; placement to be settled by measurement):
+- Mass 1 to 8 Earths. Core mass fraction 0.6 to 0.8 (Mercury's is about 0.7, general knowledge, not checked). Radius = (1.07 - 0.21 x core mass fraction) x mass^0.27, in Earth units: Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827; formula and range from a search summary of the abstract, paper not read). Check: a fraction of 0.325 (Earth-like) gives 1.00. At 5 Earths this is about 1.4 Earth radii and about 9 g/cm3 (Claude's arithmetic).
+- Close in, inside the snow line; the exact slot is measured first, so food worlds do not drop (as with the sub-Neptune).
+- Basis: Bonomo et al. 2019 (https://arxiv.org/abs/1902.01316, summary only): Kepler-107 c about 12.6 g/cm3 against 5.3 for its twin; they propose a giant impact stripped its mantle. Schulze et al. 2020 (https://arxiv.org/abs/2011.08893, summary only) rate it a likely iron-rich "super-Mercury", with solid-iron cores so core fractions are upper bounds. No occurrence figure was found; the 1.5 in 100 is a game choice.
+- Simplified: solid iron core, no stripping process, no moons beyond the rule for solid worlds.
 
 Other exotic worlds: **Open**, nothing proposed yet.
 

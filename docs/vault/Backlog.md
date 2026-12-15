@@ -16,10 +16,10 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-**Start here next session:** generator v3 stage 6, exotic worlds, step 6a (Generation-Rules.md, "Exotic worlds"). The odds are decided; next read the Iron source (a mass-radius paper, Zeng et al.), then ask the Commander to decide Super-puff and Iron, one at a time. Stage 5 (sub-Neptunes) is built; the Commander should look at the sub-Neptune surface in a browser (seed 1234 has one). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+**Start here next session:** generator v3 stage 6, step 6b (Generation-Rules.md, "Exotic worlds"). Odds, Super-puff and Iron rules are decided. Every study used goes into Credits.md in the same change, looked up in arXiv or Crossref, never from memory. Stage 5 (sub-Neptunes) is built; the Commander should look at the sub-Neptune surface in a browser (seed 1234 has one). Read the sources first, explain in plain words one small step at a time, ask before changing code.
 - [ ] [L] GEN: generator v3, stage 6 (exotic worlds), split 2026-12-15. Diamond waits for stage 8 (neutron stars only); Iron and Stripped core round white dwarfs and red giants wait for stage 7; Eyeball needs a day and night look (plan item 4) or an approved plain one
-  - [ ] [S] 6a: odds decided 2026-12-15 (6 systems in 100 with an ordinary star, separate roll, starting split in Generation-Rules.md); Super-puff proposed; Iron source unread; the rest open
-  - [ ] [S] 6b: Super-puff size and mass rule with tests, not generated
+  - [x] [S] 6a: odds decided 2026-12-15 (6 systems in 100 with an ordinary star, separate roll, starting split in Generation-Rules.md); Super-puff and Iron rules decided the same day; the rest still open
+  - [ ] [S] 6b: Super-puff and Iron size and mass rules in `core/config.js` with tests, not generated
   - [ ] [M] 6c: generate Super-puff (own stream); measure food worlds first
   - [ ] [S+M] 6d to 6g: the same two steps for Iron and Stripped core, then Steam, Hycean and Helium (need paint and air values), then Eyeball
 - [x] [L] GEN: generator v3, stage 5 (sub-Neptunes), split 2026-12-15, done 2026-12-15. Stages 3 (moons) and 4 (rings) done 2026-12-14
@@ -82,6 +82,8 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] UI: planet names, elliptical orbits (source: Roadmap.md)
 - [S] UI: camera "look at" the selected body; needs a yes (source: Claude)
 - [M] UI: player's guide to the controls, from CONTROLS.md (source: Claude, accepted)
+- [M] UI: About or Notes screen that lists the studies the game relies on, with authors, titles and links, from Credits.md, so players can read them and the scientists get their credit (source: Commander, 2026-12-15)
+- [S] SCI: fill the gaps in Credits.md: the older sources named in Generation-Rules.md and Science-Audit.md that are not yet looked up (Morris & Thorne 1988, Zeng et al. 2019, the ESA page) (source: Claude)
 
 ### Galaxy, wormholes and territory (added 2026-12-14)
 - [M] GAL: wormhole placement and count; canon in Generation-Rules.md (source: Commander)
