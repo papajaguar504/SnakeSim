@@ -4,7 +4,7 @@ import { CONFIG as C } from '../core/config.js';
 import { ironRadius, densityGcc, generateSystem } from '../core/system.js';
 import { zones } from '../core/science.js';
 
-// Exotic size rules (Generation-Rules.md, stage 6b). Only the Super-puff is generated (stage 6c); Iron is not yet.
+// Exotic size rules (Generation-Rules.md, stage 6b). The Super-puff (stage 6c) and Iron (6d) are generated.
 test('Super-puff ranges give a density under the 0.3 g/cm3 definition at every corner', () => {
   const S = C.SUPERPUFF;
   for (const r of S.radiusE) for (const m of S.massE) assert.ok(densityGcc(r, m) < S.maxDensityGcc, `r ${r} m ${m}`);
@@ -55,4 +55,24 @@ test('Super-puff odds: about 6 in 100 systems roll an exotic world, 1 in 6 of th
   let n = 0; const N = 6000;
   for (let seed = 1; seed <= N; seed++) if (generateSystem(seed, C).planets.some((p) => p.type === 'superpuff')) n++;
   assert.ok(n / N > 0.003 && n / N < 0.012, `share ${n / N}`);   // 0.01 before the sub-Neptune systems are left out
+});
+
+// Iron generation (stage 6d). Seeds 1 to 3000 hold about 30 of them.
+test('Iron worlds: innermost, inside the snow line, never with a sub-Neptune or Super-puff, size from the rule', () => {
+  const I = C.IRON; let found = 0;
+  for (let seed = 1; seed <= 3000; seed++) {
+    const sys = generateSystem(seed, C), irons = sys.planets.filter((p) => p.type === 'iron');
+    assert.ok(irons.length <= 1, `seed ${seed}: more than one`);
+    if (!irons.length) continue;
+    found++;
+    const p = irons[0];
+    assert.ok(sys.planets.indexOf(p) === (sys.planets[0].type === 'gas' && sys.planets[0].au < 0.1 ? 1 : 0), `seed ${seed}: not innermost`);
+    assert.ok(p.au < zones(sys.star).snow, `seed ${seed}: past the snow line`);
+    assert.ok(!sys.planets.some((q) => q.type === 'subneptune' || q.type === 'superpuff'), `seed ${seed}: with another exotic or a sub-Neptune`);
+    assert.ok(p.massE >= I.massE[0] && p.massE <= I.massE[1], `seed ${seed}: mass`);
+    assert.ok(p.radiusE >= ironRadius(p.massE, 1, I) - 1e-9 && p.radiusE <= ironRadius(p.massE, I.cmf[0], I) + 1e-9, `seed ${seed}: radius`);
+    const d = densityGcc(p.radiusE, p.massE);
+    assert.ok(d > 6 && d < 25, `seed ${seed}: density ${d}`);
+  }
+  assert.ok(found >= 10 && found <= 60, `found ${found}`);
 });

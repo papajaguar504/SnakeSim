@@ -41,7 +41,7 @@ export const CONFIG = Object.freeze({
   // (fitBase - fitSlope x CMF) x mass^(1/fitIndex). Above 0.4 the paper gives no fit, so the radius is blended in a straight
   // line between the fit at 0.4 and the paper's "100%fe" column (Table 2: radius at 1, 2, 4 and 8 Earths), joined straight
   // between those masses on a log scale. Simplified: the blend is Claude's, not the paper's.
-  IRON: Object.freeze({ massE: Object.freeze([1, 8]), cmf: Object.freeze([0.6, 0.8]), fitBase: 1.07, fitSlope: 0.21, fitIndex: 3.7,
+  IRON: Object.freeze({ after: 0, massE: Object.freeze([1, 8]), cmf: Object.freeze([0.6, 0.8]), fitBase: 1.07, fitSlope: 0.21, fitIndex: 3.7,
     cmfFitMax: 0.4, pureIronRadiusE: Object.freeze([Object.freeze([1, 0.823]), Object.freeze([2, 0.99]), Object.freeze([4, 1.176]), Object.freeze([8, 1.38])]) }),
   // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
   // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
@@ -174,6 +174,8 @@ export const VIEW = Object.freeze({
         deep: 0x061c4a, shallow: 0x14507e, forest: 0x2a4a24, grass: 0x66763a, desert: 0xbfa878,
         tundra: 0x77705a, rock: 0x5c5248, snow: 0xe8eef2, cloud: 0xf4f6f8, air: 0x6f9fe0 } },
       // plains: height of the noise above which lie dark lava plains. craters: share of places that hold a crater.
+      // An iron world: the barren rock paint, darker and bluer-grey as bare metal would look (an artist's choice; no source).
+      iron: { paint: 'barren', numbers: { plains: 0.05, craters: 0.6 }, colors: { high: 0x77747a, plain: 0x3a393d } },
       barren: { paint: 'barren', numbers: { plains: 0.08, craters: 0.8 }, colors: { high: 0x9a928a, plain: 0x4b4846 } },
       asteroid: { paint: 'barren', numbers: { plains: 0.3, craters: 0.9 }, colors: { high: 0x6e6a66, plain: 0x44413e } },
       ice: { paint: 'ice', numbers: { craters: 0.15 }, colors: { ice: 0xdde8ee, stain: 0xb9a892, crack: 0x7a4632 },

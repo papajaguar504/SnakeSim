@@ -80,6 +80,10 @@ function sizeAndMass(type, roll, from, cfg) {
     const radiusE = lo + (hi - lo) * roll.size ** (Math.log((usualRadiusE - lo) / (hi - lo)) / Math.log(0.5));
     return { radiusE, massE: subNeptuneMass(radiusE, cfg.SUBNEPTUNE) };
   }
+  if (type === 'iron') {   // mass and core mass fraction each uniform in their range (a game choice)
+    const { massE: [mLo, mHi], cmf: [cLo, cHi] } = cfg.IRON, massE = between(mLo, mHi, roll.mass);
+    return { radiusE: ironRadius(massE, between(cLo, cHi, roll.size), cfg.IRON), massE };
+  }
   if (type === 'superpuff') {   // radius and mass each uniform in their range (a game choice), independent
     const { radiusE: [rLo, rHi], massE: [mLo, mHi] } = cfg.SUPERPUFF;
     return { radiusE: between(rLo, rHi, roll.size), massE: between(mLo, mHi, roll.mass) };
@@ -193,12 +197,13 @@ function build(seed, cfg, drop) {
   // planet. Heavy, it pushes the next planet far out: placed after the first or second planet it crowded the habitable zone
   // out (food worlds fell from 40.9 % to 36.5 % and 33.1 %), and placed last it had no room (M stars 1 % instead of 40 %).
   // An exotic world (stage 6): its own roll and its own stream, so a system that gets none starts as before. Only the Super-puff
-  // is made; a system that rolls another kind gets none yet. A system with a sub-Neptune never gets a
-  // Super-puff. It goes after the first inner planet, inside the snow line, among other planets (Generation-Rules.md).
+  // and Iron are made; a system that rolls another kind gets none yet. A system with a sub-Neptune never gets either. Each goes
+  // inside the snow line: the Super-puff after the first planet, Iron after `CONFIG.IRON.after` planets (Generation-Rules.md).
   const exoRand = rng(deriveSeed(seed, `exotic/v${GENERATOR_VERSION}`));
   const exoRolled = exoRand() < cfg.EXOTIC.share ? weighted(exoRand, cfg.EXOTIC.weights) : null;
   let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune;
-  let puff = exoRolled === 'superpuff' && !sub;   // never in a system with a sub-Neptune
+  let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub ? exoRolled : null;   // never in a system with a sub-Neptune
+  const exoAfter = { superpuff: 1, iron: cfg.IRON.after };   // planets placed before it
 
   const planets = [];
   let belt = null, slotBelt = false, full = false;
@@ -241,7 +246,7 @@ function build(seed, cfg, drop) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff') small = radiusE;   // a sub-Neptune is not the small planets' family
+    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron') small = radiusE;   // a sub-Neptune is not the small planets' family
     roll = draw();
     return true;
   };
@@ -279,10 +284,10 @@ function build(seed, cfg, drop) {
     else if (planets.length < target - pending.length) {
       // A planet that would cross the snow line waits until the belt has had the first slot out there.
       const wantSub = sub;   // the first inner place
-      const wantPuff = puff && planets.length >= 1;   // after the first planet
-      const added = wantSub ? add(() => 'subneptune', z.snow) : wantPuff ? add(() => 'superpuff', z.snow) : add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow);
+      const wantExo = exo && planets.length >= exoAfter[exo];
+      const added = wantSub ? add(() => 'subneptune', z.snow) : wantExo ? add(() => exo, z.snow) : add((at) => worldType(() => roll.type, at, star, z), slotBelt ? Infinity : z.snow);
       if (added && wantSub) sub = false;
-      if (added && wantPuff) puff = false;
+      if (added && wantExo) exo = null;
       if (!added && !full) floor = z.snow;
     }
     else floor = z.snow;   // inner system is full: jump out to where the giants form
