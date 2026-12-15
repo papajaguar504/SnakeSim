@@ -1,5 +1,5 @@
 # SnakeSim Backlog
-Updated: 2026-12-13
+Updated: 2026-12-14
 
 Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 
@@ -74,13 +74,37 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] UI: camera "look at" the selected body; needs a yes (source: Claude)
 - [M] UI: player's guide to the controls, from CONTROLS.md (source: Claude, accepted)
 
+### Galaxy, wormholes and territory (added 2026-12-14)
+- [M] GAL: wormhole placement and count; canon in Generation-Rules.md (source: Commander)
+- [M] UI: blinking wormhole lights (source: Commander)
+- [M] UI: wormholes in the System List with "Jump to" (source: Commander)
+- [L] FAC: territories, Home and HUB systems, obvious borders (source: Commander)
+- [M] ECO: claim systems for resources; settle the faction and unclaimed split. Claude's suggestion, not approved: 1,000 per faction and 3,000 unclaimed at 8,000 systems, so no faction passes half without taking from others (source: Commander)
+- [L] GAL: some systems connect to several others, done when the galaxy connections are generated (source: Commander)
+- [S] GAL: reference for linking systems: cluster, connect every system with a spanning tree, add bridges between clusters and a few shortcuts (source: Google, via chat)
+- [S] GAL: system names repeat. SS-0000 to SS-9999 is picked by hash; seeds 1 to 8,000 give only 5,835 distinct names (source: Claude)
+- [S] GAL: where wormholes go in a system with no planets; audit G2 (source: Claude)
+- [S] GAL: save world time, which starts at 0 each game; audit G9 (source: Claude)
+- [M] FAC: whether and how non-player factions claim or expand; audit G8 (source: Claude)
+- [S] FAC: settle the claim unit: planets (Anomaly-Spec.md) or systems (Factions.md); audit G1 (source: Claude)
+
+### Other audit gaps (added 2026-12-14; Science-Audit.md, section G)
+- [S] UI: check planet orbit lines and belt rocks for jitter. They hold large coordinates in 32-bit. Inferred from the code, not reproduced (source: Claude)
+- [S] GEN: use the Roche limit for the outer edge of rings, generator stage 4 (source: Claude)
+- [S] GEN: playable edge (160 AU) against the outer planet limit of massive stars and wide pairs; G3 (source: Claude)
+- [M] FLY: per-star orbital floor and speed cap, needed before neutron stars; G4. Goes with the star's floor under Later (source: Claude)
+- [M] GEN: sourced habitable zones, temperatures and snow lines for white dwarfs, brown dwarfs and others, before generator stage 7; G5 (source: Claude)
+- [S] FLY: what the ship does at rings; G6 (source: Claude)
+- [S] GEN: rerun the exotics counts after generator stage 2; G7 (source: Claude)
+- [S] SCI: clearer names than "stage" for the science fix plan and generator v3 (proposal owed); G10 (source: Claude)
+
 ## Chores
 - [M] Audit follow-ups: decide on CI (recommend none); throttle the HUD; touch targeting, including long-press for the menu (source: audit)
 - [S] Commander to judge in play: eclipses (when one happens), tilted moons, slanted orbits (source: Commander)
 - [S] Delete the two old codex branches in the GitHub web UI under Branches (Commander said yes 2026-12-11; the session's proxy blocked it) (source: Commander)
 
 - [S] Q18: Does a game end, and does anything carry over to the next galaxy (rogue-lite)? (source: Commander; Brief.md, Philosophy)
-- [S] Q19: How many systems does a galaxy hold? (source: Commander)
+- [S] Q19: How many systems does a galaxy hold? Considering about 8,000 (roughly EVE's size) in place of 20,000; not decided (source: Commander)
 - [S] Q20: Multiplayer, perhaps one day (source: Commander)
 
 ## In Progress

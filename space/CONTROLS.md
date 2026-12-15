@@ -35,5 +35,12 @@ These are DECIDED by the Commander. Do not change, remove or "simplify" any of t
 | Orbital floor | The closest the ship can get to a planet, moon or asteroid, by autopilot or by hand. Orbit Low sits on it. It depends on the air and gravity (50 km where there is no air). Details shows it. The star has none yet: the ship stops 20 units above it. |
 | Normal top speed 200 km/s, cruise about 30,000 km/s; speed is shown in km/s. Inside a planet's or moon's sphere of influence the ship moves with that body: speed, W, cruise, X and the start are measured against it, and it is named. Outside, against the star. Only that one speed is shown | Warp is timed, not speed-capped: about 45 s for 1 AU, never over 5 minutes. Research is to make it faster. |
 
+## Decided, not built yet
+Not in the game and not covered by the tests.
+
+| Input | Behaviour |
+|---|---|
+| Wormhole in the System list (Commander, 2026-12-14) | Each wormhole is listed as an already known place that can be targeted, and names the linked system, for example "(Jump to SS-1000)". Wormholes, and only wormholes, also get a "Jump to (system)" option there. Open: whether it warps to the wormhole first or works only once there. |
+
 ## Game guide notes
 This file is the source for the player-facing controls section of the game guide. Keys marked SHORTCUT stay forever as keyboard equivalents of a menu action, and the guide should list each key next to its menu item. The right-click menu (see `docs/vault/Orbit-Menu-Spec.md`) will be the main way to give orders; right-click without moving opens it, right-drag still steers.

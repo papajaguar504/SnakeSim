@@ -82,6 +82,24 @@ Systems are connected by naturally occurring wormholes that can be kept stable a
 
 Both abstracts were read only in part. Read the papers before designing how a wormhole looks or behaves.
 
+## G. Gaps in the plan (2026-12-14)
+Found while planning galaxy and faction work. None is built; each is in Backlog.md.
+
+**Approved departure (Commander, 2026-12-14):** wormholes sit past the outermost planet, marked by large, stationary, blinking lights. The lights are invented. That they stay still, when anything there would orbit the star, is Claude's reading of "stationary".
+
+| # | Gap |
+|---|---|
+| G1 | Claim unit conflicts: Anomaly-Spec.md and the backlog say claim a planet; the 2026-12-14 goal says claim systems |
+| G2 | Wormholes go past the most distant planet, but some systems may have no planets (O and B giants are "usually none") |
+| G3 | The playable edge is 160 AU. The outer planet limit is 35 AU x star mass, so a 20-Sun star could reach about 700 AU. Wide pairs have the same risk |
+| G4 | A 1.4-Sun neutron star with today's low-orbit floor and speed-up would give about 50,000 km/s (calculated with a 12 km radius). Needs a per-star floor and speed cap |
+| G5 | The habitable zone fit covers 2600 to 7200 K. White dwarfs, brown dwarfs and others need sourced zones, temperatures and snow lines before generator stage 7 |
+| G6 | What the ship does at rings is undecided. Low and tilted orbits can cross them |
+| G7 | Stage 2 lowers giant odds, and exotics come only from gas giants and Utopia. Systems with exotics measured 13.9 % of seeds 1 to 20,000; estimated to fall to roughly 8 or 9 % |
+| G8 | No rules for how non-player factions claim or expand, or whether they do |
+| G9 | World time starts at 0 each game. A persistent galaxy must save it |
+| G10 | "Stage" means two things: the science fix plan (1 to 5) and generator v3 (1 to 9). Clearer names are needed |
+
 ## Sources
 - Star values: Mamajek table, https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt
 - Star numbers: https://www.pas.rochester.edu/~emamajek/memo_star_dens.html (percentages calculated here from its densities for M to A)

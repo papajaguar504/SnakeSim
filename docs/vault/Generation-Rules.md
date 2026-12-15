@@ -19,7 +19,18 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 13. Helium and Eyeball are in, as Exotic worlds. Coreless is **not** included.
 
 ## Travel between systems (Decided, Commander, 2026-12-13)
-Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How many each system has, where they sit and how they are locked is Open.
+Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How they are locked is Open.
+
+### Wormholes (Decided, Commander, 2026-12-14; not built)
+- **Where:** 0.25 to 1.0 AU past the most distant planet in the system, never inside any planet's orbit.
+- **How many:** 1 to 6 per system, depending on how the galaxy is generated.
+- **Marking:** each has large, stationary, blinking lights, as if the area had been set up for it on purpose. **Invented**.
+- **System List:** each appears as an already known, targetable place. Its description names the linked system, for example "(Jump to SS-1000)".
+- **Jump:** wormholes, and only wormholes, get an extra "Jump to (system)" option where they appear in that list (space/CONTROLS.md).
+
+Open: where they go in a system with no planets; whether there is one wormhole per linked system; whether "Jump to" warps to the wormhole first or works only once there.
+
+Galaxy size is **not decided**: the Commander is considering about 8,000 systems (roughly EVE's size; the comparison is from general knowledge) in place of the 20,000 given as an example in Brief.md.
 
 Label: **Theory**. No wormhole has been observed. General relativity allows traversable ones, but they need matter that breaks the usual energy conditions (Morris & Thorne 1988; Visser 1989), and one paper proposes they could have formed naturally in the early universe (Cramer et al. 1995). Keeping one stable and locked is **Invented**. See Science-Audit.md, section F.
 
