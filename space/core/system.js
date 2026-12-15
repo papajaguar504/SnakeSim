@@ -121,9 +121,12 @@ function solidMoons(rand, p, star, z, cfg) {
   const m = cfg.SOLID_MOONS;
   const icy = p.type === 'ice' || p.type === 'ocean';
   if (p.massE > m.largeMinPlanetMassE && p.radiusE <= m.largeMaxRadiusE[icy ? 'icy' : 'rocky'] && rand() < m.largeShare) {
-    return placeMoons(rand, p, star, z, cfg, { count: 1, first: m.largeOrbit, ratio: m.smallStep, size: m.largeRadiusE });
+    // Its orbit is drawn inside the stable zone, so that a small one (close to the star) does not lose the moon.
+    const stable = 0.45 * p.a * Math.cbrt(p.massE * EARTH_PER_SUN / (3 * star.mass)) / p.radius;
+    const first = [m.largeOrbit[0], Math.min(m.largeOrbit[1], stable)];
+    return placeMoons(rand, p, star, z, cfg, { count: 1, first, ratio: m.smallStep, size: m.largeRadiusE });
   }
-  const count = rand() < m.smallShare ? (rand() < 0.5 ? 1 : 2) : 0;
+  const count = rand() < m.smallShare ? (rand() < m.smallTwoShare ? 2 : 1) : 0;
   return placeMoons(rand, p, star, z, cfg, { count, first: m.smallOrbit, ratio: m.smallStep, size: m.smallRadiusE });
 }
 
