@@ -78,6 +78,8 @@ Large moon size limit (Decided, Commander, 2026-12-14; built): none on a rocky p
 
 Solid and ocean worlds (Decided, Commander, 2026-12-14; built): every unlocked one, ice included (Utopia is as before). A large moon, 0.24 to 0.27 Earth radii, on 1 in 6 of those over half Earth's mass and inside the size limit (Elser et al. 2011 count moons over half our Moon's mass on planets over half Earth's). Of the rest, 1 in 5 have one or two tiny moons (a game choice, no study). Departure: tiny moons are 127 to 380 km in radius, against 11 and 6 km for Mars's (ESA), so they can be seen. The home world need not have a moon.
 
+Giant moon weight (Decided, Commander, 2026-12-14; built): each giant's moons are resized together so their total is 1 to 2.5 ten-thousandths of the planet, the range of Jupiter, Saturn and Uranus (Canup & Ward 2006). Number and orbits unchanged. Stage 3 is complete.
+
 Built 2026-12-14: the locked-planet row, using the same lock line as spin (0.45 AU times the cube root of the star's mass). Simplified: Sasaki & Barnes (abstract read) show that habitable-zone moons cannot last 5 billion years round stars under 0.55 or 0.42 Suns (depending on how the planet takes tides); applying "none" to every locked planet is a game rule.
 
 Departure (approved): large moons are boosted from 1 in 12 to 1 in 6, so the player sees them.

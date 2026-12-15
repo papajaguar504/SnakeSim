@@ -127,6 +127,17 @@ function solidMoons(rand, p, star, z, cfg) {
   return placeMoons(rand, p, star, z, cfg, { count, first: m.smallOrbit, ratio: m.smallStep, size: m.smallRadiusE });
 }
 
+// Resize a giant's moons together, keeping their densities, so that all of them weigh the right share of the planet.
+function weighMoons(rand, p, cfg) {
+  const [lo, hi] = cfg.GIANT_MOONS_MASS;
+  const factor = p.massE * (lo + rand() * (hi - lo)) / p.moons.reduce((n, m) => n + m.massE, 0);
+  for (const m of p.moons) {
+    m.massE *= factor;
+    m.radiusE *= Math.cbrt(factor);
+    m.radius *= Math.cbrt(factor);
+  }
+}
+
 // Widely spaced giants can run out of room before the system has the fewest planets its star should have. Such a system
 // is built again, from the same numbers, with one giant fewer.
 export function generateSystem(seed, cfg) {
@@ -240,7 +251,11 @@ function build(seed, cfg, drop) {
   // A planet locked to its star has none: the tides would likely have removed them.
   for (const p of planets) {
     if (locksToStar(p.au, star.mass, cfg)) p.moons = [];
-    else if (!GIANTS.includes(p.type) && p.type !== 'utopia') p.moons = solidMoons(rng(deriveSeed(seed, `moons/v${GENERATOR_VERSION} ${p.id}`)), p, star, z, cfg);
+    else if (p.type !== 'utopia') {
+      const own = rng(deriveSeed(seed, `moons/v${GENERATOR_VERSION} ${p.id}`));   // this planet's moons' own numbers
+      if (GIANTS.includes(p.type)) weighMoons(own, p, cfg);
+      else p.moons = solidMoons(own, p, star, z, cfg);
+    }
   }
 
   let asteroid = null;

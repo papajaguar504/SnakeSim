@@ -242,6 +242,15 @@ test('solid and ocean worlds: a large moon on 1 in 6 of those heavy enough, else
   assert.ok(small > 0.12 && small <= 0.23, `${small}`);
 });
 
+test("a giant's moons together weigh 1 to 2.5 ten-thousandths of it", () => {
+  const giants = SYSTEMS.flatMap((s) => s.planets.filter((p) => ['gas', 'icegiant'].includes(p.type) && p.moons.length));
+  assert.ok(giants.length > 100);
+  for (const p of giants) {
+    const share = p.moons.reduce((n, m) => n + m.massE, 0) / p.massE;
+    assert.ok(share > 0.999e-4 && share < 2.501e-4, `${share}`);
+  }
+});
+
 test('planets stay on their orbit radius and come back after one period', () => {
   const sys = generateSystem(42283, C);
   for (const p of sys.planets) {

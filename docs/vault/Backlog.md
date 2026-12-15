@@ -17,7 +17,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 
 ## Now (next up, in order)
 **Start here next session:** generator v3 stage 3, moons (Generation-Rules.md, Moons). Read the sources first, explain in plain words one small step at a time, ask before changing code.
-- [L] GEN: generator v3, stage 3 (moons); see Next. Done 2026-12-14: none on locked planets. Also done: large moons on 1 in 6 rocky and ocean worlds, with a size limit, and a moons audit (Science-Audit.md, G). Left: giants' moons about 1/10,000 of the planet's mass
+- [L] GEN: generator v3, stage 3 (moons); see Next. Done 2026-12-14: none on locked planets. Also done: large moons on 1 in 6 rocky and ocean worlds, with a size limit, and a moons audit (Science-Audit.md, G). Giants' moons weigh 1 to 2.5 ten-thousandths of the planet. Stage 3 complete
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.

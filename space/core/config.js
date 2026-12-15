@@ -33,6 +33,9 @@ export const CONFIG = Object.freeze({
     largeShare: 1 / 6, largeMinPlanetMassE: 0.5, largeMaxRadiusE: Object.freeze({ rocky: 1.6, icy: 1.3 }), largeRadiusE: Object.freeze([0.24, 0.27]), largeOrbit: Object.freeze([25, 60]),
     smallShare: 0.2, smallRadiusE: Object.freeze([0.02, 0.06]), smallOrbit: Object.freeze([10, 20]), smallStep: Object.freeze([1.5, 1.9]),
   }),
+  // A giant's moons together weigh this share of it: 1.1 to 2.5 in 10,000 for Jupiter, Saturn and Uranus (Canup & Ward
+  // 2006, https://doi.org/10.1038/nature04860); the lower end rounded to 1.
+  GIANT_MOONS_MASS: Object.freeze([1e-4, 2.5e-4]),
   BELT_CLEAR: 1.25,        // the middle of the asteroid belt is at least this far past the planet inside it
   // Orbit tilts, degrees: [usual, upper end]. Ranges approved by the Commander; sources in docs/vault/Orbit-Tilts.md
   TILT_CROWDED: Object.freeze([1.5, 5]),    // ordinary planets
