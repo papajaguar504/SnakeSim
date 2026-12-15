@@ -32,9 +32,9 @@ export const CONFIG = Object.freeze({
   // Libby-Roberts et al. 2020. maxDensityGcc: Lee & Chiang 2016's definition (under 0.3 g/cm3, second hand).
   SUPERPUFF: Object.freeze({ radiusE: Object.freeze([6, 10]), massE: Object.freeze([3, 10]), maxDensityGcc: 0.3 }),
   // Exotic worlds (Generation-Rules.md, Exotic worlds; odds decided 2026-12-15; own stream `exotic/v3`): `share` of systems
-  // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). Only
-  // the Super-puff is generated so far; a system that rolls another kind gets none yet.
-  EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6, helium: 0.4, eyeball: 0.4 }) }),
+  // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). All five kinds are generated
+  // (Helium and Eyeball were dropped 2026-12-15); a Hycean rolled round a star other than M or K gives none.
+  EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6 }) }),
   // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
   // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;
   // the upper is TOI-849 b's 40.8: Armstrong et al. 2020, https://arxiv.org/abs/2003.10314), drawn log-uniform (a game choice).

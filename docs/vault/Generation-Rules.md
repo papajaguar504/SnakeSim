@@ -16,7 +16,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 10. Iron and Stripped core are in, as Exotic worlds.
 11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it: see the table of worlds by star.
 12. Steam and Hycean are in, as Exotic worlds.
-13. Eyeball is in, as an Exotic world. Helium was in, then dropped 2026-12-15 (only a theory). Coreless is **not** included.
+13. Helium and Eyeball were in, as Exotic worlds, then dropped 2026-12-15 (only theories). The Exotic family stays. Coreless is **not** included.
 
 ## Travel between systems (Decided, Commander, 2026-12-13)
 Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How they are locked is Open.
@@ -213,7 +213,7 @@ Helium world, **Dropped** (Commander, 2026-12-15: "it's only a theory"; there ar
 - Simplified: no escape model, no age; every Helium world is just a sub-Neptune-sized planet with a helium air.
 - Questions for the Commander: (1) yes to this rule? (2) Any star, or only some (Hu et al.'s example orbits an M dwarf; Malsky's result is not tied to star type as far as the abstract says)? (3) Keep it given it is only a theory?
 
-Other exotic worlds (Eyeball): **Open**, nothing proposed yet.
+Eyeball: **Dropped** (Commander, 2026-12-15, with Helium: both are only theories, and there are plenty of other world types). **Exotic stays as a world family** (Commander: it is needed when planetary resources come), made of the five built kinds: Super-puff, Iron, Stripped core, Steam and Hycean (Diamond follows at stage 8). The Helium and Eyeball weights were removed from `CONFIG.EXOTIC.weights` the same day, so the others share the roll by their weights (1.5, 1.5, 1.0, 0.6, 0.6). Recount over seeds 1 to 20,000: 793 systems with an exotic world (3.96 %; the roll is 6 in 100, but a sub-Neptune, a hot Jupiter, an unbuilt Diamond and a Hycean on a non-M/K star all give none); Iron 247, Stripped core 227, Super-puff 147, Steam 86, Hycean 86; food worlds 41.86 % (41.92 % before); golden seeds unchanged. The starting split above is now out of date for Helium and Eyeball.
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
@@ -244,7 +244,7 @@ Decided, not built:
 | Steam | Exotic | air of water vapour (GJ 9827 d) | Candidate |
 | Hycean | Exotic | deep ocean under hydrogen air | Candidate, disputed |
 | Helium | Exotic | air of helium | Theory; **dropped 2026-12-15** |
-| Eyeball | Exotic | locked to its star, open sea on the day side only | Theory (general knowledge, not checked) |
+| Eyeball | Exotic | locked to its star, open sea on the day side only | Theory; **dropped 2026-12-15** |
 | Rogue | later, with travel between stars | adrift with no star | Found (general knowledge, not checked) |
 
 ## Stars and combinations (list settled 2026-12-13)
