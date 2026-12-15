@@ -156,6 +156,23 @@ Built 2026-12-15 (the roll uses its own stream, `subneptune/v3`, so systems with
 - Radius gap: a sub-Neptune never falls in 1.5 to 2.0. Existing solid types still can (jungle to 1.8, ocean to 2.5, so ocean worlds overlap the sub-Neptune range from 2.0); left alone, as changing them would move far more systems.
 - Look: the ice giant paint, paler and hazier (an artist's choice). Air: the ice giant's scale height and gravity (simplified: no source for a sub-Neptune's air). Spin: treated as a rocky world's. Details says "Sub-Neptune"; the thick air is in words only.
 
+## Exotic worlds (stage 6)
+Odds (Decided, Commander, 2026-12-15; not built):
+- The "exotics 13.8 %" the recounts report is the *resource* called exotics: systems with a gas giant or a Utopia world. It is not the Exotic family of worlds. From now on the recounts call it "exotic resource systems". Its odds stay as built (G7 stays closed).
+- Exotic worlds are a separate roll with their own stream: 6 systems in 100 with an ordinary star get one Exotic world. Systems that do not get one are built as before. Rare shares in the white dwarf, red giant and neutron star rows count inside those stars' shares (stages 7 and 8).
+- Starting split of the 6 (a game choice, no source; the Commander approved it as a starting point): Iron 1.5, Stripped core 1.5, Super-puff 1.0, Steam 0.6, Hycean 0.6, Helium 0.4, Eyeball 0.4. Diamond 0 here (neutron stars only, stage 8). Eyeball only round M and K, so its share may move to the others for G, F and A stars when it is built.
+
+Super-puff, **Proposed** (not yet decided; nothing built):
+- Radius 6 to 10 Earths, mass 3 to 10 Earths (density about 0.02 to 0.2 g/cm3, to be checked in code). Placement: inside the snow line, not innermost; to be verified.
+- Basis: Libby-Roberts et al. 2020 (https://arxiv.org/abs/1910.12988, search summary only): all three Kepler-51 planets under 0.1 g/cm3. Masuda 2014, as quoted there: masses under 10 Earths, radii 6 to 10. The 2025 JWST study of Kepler-51d (https://arxiv.org/pdf/2505.21358, summary only): 9.32 Earth radii, 0.038 g/cm3. Definition under 30 Earth masses and 0.3 g/cm3: Lee & Chiang 2016, second hand.
+- No occurrence figure found; the summaries say only that super-puffs are rare. Its share is the game choice above.
+- Orbit (45 to 130 days round a young Sun-like star) is from memory, not read.
+- Simplified: no haze or inflation physics.
+
+Iron, **Open**: the source is not read. Bonomo et al. 2019 (https://arxiv.org/abs/1902.01316, summary only) has Kepler-107 c at about 12.6 g/cm3 against 5.3 for its twin, a giant impact stripping the mantle being their proposed cause. A mass-radius paper (Zeng et al. is the likely one) is needed for a size rule.
+
+Other exotic worlds: **Open**, nothing proposed yet.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 

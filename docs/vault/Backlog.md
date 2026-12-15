@@ -1,5 +1,5 @@
 # SnakeSim Backlog
-Updated: 2026-12-14
+Updated: 2026-12-15
 
 Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 
@@ -16,7 +16,12 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 | SCI | Science fidelity |
 
 ## Now (next up, in order)
-**Start here next session:** generator v3 stage 6, exotic worlds (Generation-Rules.md). Stage 5 (sub-Neptunes) is built; the Commander should look at the sub-Neptune surface in a browser (seed 1234 has one). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+**Start here next session:** generator v3 stage 6, exotic worlds, step 6a (Generation-Rules.md, "Exotic worlds"). The odds are decided; next read the Iron source (a mass-radius paper, Zeng et al.), then ask the Commander to decide Super-puff and Iron, one at a time. Stage 5 (sub-Neptunes) is built; the Commander should look at the sub-Neptune surface in a browser (seed 1234 has one). Read the sources first, explain in plain words one small step at a time, ask before changing code.
+- [ ] [L] GEN: generator v3, stage 6 (exotic worlds), split 2026-12-15. Diamond waits for stage 8 (neutron stars only); Iron and Stripped core round white dwarfs and red giants wait for stage 7; Eyeball needs a day and night look (plan item 4) or an approved plain one
+  - [ ] [S] 6a: odds decided 2026-12-15 (6 systems in 100 with an ordinary star, separate roll, starting split in Generation-Rules.md); Super-puff proposed; Iron source unread; the rest open
+  - [ ] [S] 6b: Super-puff size and mass rule with tests, not generated
+  - [ ] [M] 6c: generate Super-puff (own stream); measure food worlds first
+  - [ ] [S+M] 6d to 6g: the same two steps for Iron and Stripped core, then Steam, Hycean and Helium (need paint and air values), then Eyeball
 - [x] [L] GEN: generator v3, stage 5 (sub-Neptunes), split 2026-12-15, done 2026-12-15. Stages 3 (moons) and 4 (rings) done 2026-12-14
   - [x] [S] 5a: size and mass rule in `CONFIG.SUBNEPTUNE` and `subNeptuneMass`, with tests; not generated, golden test unchanged
   - [x] [S] 5b: decided 2026-12-15: G, K, F 1 in 5, M 2 in 5, A as F, at most one per system; moons by the existing solid-world rule (Generation-Rules.md)
