@@ -23,12 +23,14 @@ Systems are connected by naturally occurring wormholes. A wormhole can be kept s
 
 ### Wormholes (Decided, Commander, 2026-12-14; not built)
 - **Where:** 0.25 to 1.0 AU past the most distant planet in the system, never inside any planet's orbit.
+- **Angle:** dramatically above or below the planets' average plane, at least 45 degrees and up to straight over or under. The Commander (who said "45 to 145 degrees or whatever"): not everything should happen left or right; space should feel three-dimensional and orbit angles should vary. The distance above is measured in a straight line from the star. **Invented**, a game choice.
+- **No planets:** the distance starts at 1 AU for each Sun of star mass, then the 0.25 to 1.0 AU past that (a game choice).
 - **How many:** 1 to 6 per system, depending on how the galaxy is generated.
 - **Marking:** each has large, stationary, blinking lights, as if the area had been set up for it on purpose. **Invented**.
 - **System List:** each appears as an already known, targetable place. Its description names the linked system, for example "(Jump to SS-1000)".
 - **Jump:** wormholes, and only wormholes, get an extra "Jump to (system)" option where they appear in that list (space/CONTROLS.md).
 
-Open: where they go in a system with no planets; whether there is one wormhole per linked system; whether "Jump to" warps to the wormhole first or works only once there.
+Open: whether there is one wormhole per linked system; whether "Jump to" warps to the wormhole first or works only once there.
 
 Galaxy size is **not decided**: the Commander is considering about 8,000 systems (roughly EVE's size; the comparison is from general knowledge) in place of the 20,000 given as an example in Brief.md.
 

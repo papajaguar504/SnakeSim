@@ -90,7 +90,7 @@ Found while planning galaxy and faction work. None is built; each is in Backlog.
 | # | Gap |
 |---|---|
 | G1 | Claim unit conflicts: Anomaly-Spec.md and the backlog say claim a planet; the 2026-12-14 goal says claim systems. **Settled 2026-12-14:** both; see Factions.md, Claiming |
-| G2 | Wormholes go past the most distant planet, but some systems may have no planets (O and B giants are "usually none") |
+| G2 | Wormholes go past the most distant planet, but some systems may have no planets (O and B giants are "usually none"). **Settled 2026-12-14:** see Generation-Rules.md, Wormholes |
 | G3 | The playable edge is 160 AU. The outer planet limit is 35 AU x star mass, so a 20-Sun star could reach about 700 AU. Wide pairs have the same risk |
 | G4 | A 1.4-Sun neutron star with today's low-orbit floor and speed-up would give about 50,000 km/s (calculated with a 12 km radius). Needs a per-star floor and speed cap |
 | G5 | The habitable zone fit covers 2600 to 7200 K. White dwarfs, brown dwarfs and others need sourced zones, temperatures and snow lines before generator stage 7 |
