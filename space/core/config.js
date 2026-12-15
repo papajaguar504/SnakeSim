@@ -27,6 +27,18 @@ export const CONFIG = Object.freeze({
   // segment of Chen & Kipping 2017 (https://arxiv.org/abs/1603.08614): index 0.589; the constant 0.81 is Claude's own
   // arithmetic from the paper's table, not a quoted value. Scatter about 15 % is not applied: the mass is the fitted one.
   SUBNEPTUNE: Object.freeze({ radiusE: Object.freeze([2.0, 3.5]), usualRadiusE: 2.4, radiusConstant: 0.81, massIndex: 0.589 }),
+  // Super-puffs (Generation-Rules.md, Exotic worlds; decided 2026-12-15, not generated yet). Radius and mass in Earths,
+  // chosen uniformly in each range (a game choice). Basis: Masuda 2014 (Kepler-51: masses under 10 Earths, radii 6 to 10) and
+  // Libby-Roberts et al. 2020. maxDensityGcc: Lee & Chiang 2016's definition (under 0.3 g/cm3, second hand).
+  SUPERPUFF: Object.freeze({ radiusE: Object.freeze([6, 10]), massE: Object.freeze([3, 10]), maxDensityGcc: 0.3 }),
+  // Iron worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, radius rule revised 2026-12-15; not generated yet).
+  // massE: 1 to 8 Earths and cmf: core mass fraction 0.6 to 0.8 are game choices. Radius (Earths): up to cmfFitMax the fit of
+  // Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827, Eq. 2, valid for CMF 0 to 0.4 and 1 to 8 Earths):
+  // (fitBase - fitSlope x CMF) x mass^(1/fitIndex). Above 0.4 the paper gives no fit, so the radius is blended in a straight
+  // line between the fit at 0.4 and the paper's "100%fe" column (Table 2: radius at 1, 2, 4 and 8 Earths), joined straight
+  // between those masses on a log scale. Simplified: the blend is Claude's, not the paper's.
+  IRON: Object.freeze({ massE: Object.freeze([1, 8]), cmf: Object.freeze([0.6, 0.8]), fitBase: 1.07, fitSlope: 0.21, fitIndex: 3.7,
+    cmfFitMax: 0.4, pureIronRadiusE: Object.freeze([Object.freeze([1, 0.823]), Object.freeze([2, 0.99]), Object.freeze([4, 1.176]), Object.freeze([8, 1.38])]) }),
   // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
   // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
   SIZE_STEP: Object.freeze({ typical: 1.14, spread: 0.34 }),

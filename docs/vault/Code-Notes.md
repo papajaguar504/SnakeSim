@@ -8,7 +8,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
 - Any generated system: add `?seed=` and a whole number from 0 to 4294967295, such as `space/?seed=123`. The Home button goes back. Without a usable one the game opens the home system (`HOME_SEED` in `core/config.js`).
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 158 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 162 tests.
 
 ## Layout
 | Path | Role |
@@ -37,7 +37,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 | `ui/map.js` | The system map (M): flat 2D canvas, top down (screen right is +x, down is +z), its console panel, and `mapSwitch`, which rests the flying controls and puts the list away. Orbit lines come from `orbitPosition`, subdivided near the screen so bodies stay on them at any zoom. A click glides the view to the planet's system (`focusView`, `glideView`) and follows it until dragged. Positions are true scale; only the dots have a minimum size (`VIEW.MAP_DOT`). |
 | `main.js` | Wires it together: fixed 60 Hz step with an accumulator, interpolated drawing. |
 | `CONTROLS.md` | The decided controls. Locked by `tests/controls.test.js`. |
-| `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator), `controls.test.js` (real input code driving the real sim) and `subneptune.test.js` (the sub-Neptune size rule and generation). |
+| `tests/` | `sim.test.js` (flight, system, orbits, warp, targeting, frozen generator), `controls.test.js` (real input code driving the real sim) and `subneptune.test.js` (the sub-Neptune size rule and generation) and `exotic.test.js` (Super-puff ranges and the Iron radius rule: `ironRadius`, `densityGcc`; not generated yet). |
 
 ## Ideas that matter
 1. **Fixed timestep.** The sim always advances in 1/60 s slices. Drawing interpolates between the last two poses (`sim.prev`, `body.prev`), so motion is smooth at any refresh rate.

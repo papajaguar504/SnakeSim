@@ -27,7 +27,7 @@ Run `git config core.hooksPath .githooks`. It turns on the pre-commit guard that
 - Do not edit `space/vendor/` (three.js r160, byte-identical to the official npm build).
 - Commit and push to `master` directly. No force-push, no history rewrites. Deleting files or branches needs the owner's yes.
 - Verify facts before stating them. Label guesses.
-- **Science rule (owner, 2026-12-12): every aspect of this game must rely on actual scientific principles and studies.** Research before designing, cite the source next to the number or in `docs/vault/`, and say what is simplified. A deliberate departure (compressed distances, an invented thing such as the Utopia world) needs the owner's yes and is recorded as one.
+- **Science rule (owner, 2026-12-12): every aspect of this game must rely on actual scientific principles and studies.** Research before designing, cite the source next to the number or in `docs/vault/`, and say what is simplified. Log every study used in `docs/vault/Credits.md`, looked up (arXiv or Crossref), never from memory. A deliberate departure (compressed distances, an invented thing such as the Utopia world) needs the owner's yes and is recorded as one.
 
 ## Reviews and checks
 - After each feature: run `/code-review` on the change and fix the real findings before calling it done.

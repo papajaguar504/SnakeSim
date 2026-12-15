@@ -51,6 +51,20 @@ export function subNeptuneMass(radiusE, { radiusConstant, massIndex }) {
   return (radiusE / radiusConstant) ** (1 / massIndex);
 }
 
+// The radius (Earths) of an iron world of this mass (Earths, 1 to 8) and core mass fraction (0.4 to 1): see CONFIG.IRON.
+export function ironRadius(massE, cmf, { fitBase, fitSlope, fitIndex, cmfFitMax, pureIronRadiusE }) {
+  const fit = (c) => (fitBase - fitSlope * c) * massE ** (1 / fitIndex);
+  if (cmf <= cmfFitMax) return fit(cmf);
+  let i = 0;
+  while (i < pureIronRadiusE.length - 2 && massE > pureIronRadiusE[i + 1][0]) i++;
+  const [m0, r0] = pureIronRadiusE[i], [m1, r1] = pureIronRadiusE[i + 1];
+  const pure = r0 * (r1 / r0) ** (Math.log(massE / m0) / Math.log(m1 / m0));
+  return fit(cmfFitMax) + (cmf - cmfFitMax) / (1 - cmfFitMax) * (pure - fit(cmfFitMax));
+}
+
+// Mean density in g/cm3 from radius and mass in Earths (Earth's mean density 5.51 g/cm3, general knowledge).
+export function densityGcc(radiusE, massE) { return 5.51 * massE / radiusE ** 3; }
+
 // Radius (Earths) and mass (Earths). Rocky mass follows radius^3.7 (Zeng et al. 2016, approximately R = M^0.27).
 // A small planet takes after `from`, the radius of the small planet inside it (Weiss et al. 2018). A size past its
 // type's limits is folded back inside them, so planets do not pile up on the limits.

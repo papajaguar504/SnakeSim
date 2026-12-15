@@ -49,7 +49,7 @@ Started 2026-12-15 (Commander: every study we rely on is credited, with a link, 
 | Matt Visser | 2008 | Traversable wormholes: Some simple examples | Phys.Rev.D39:3182-3184,1989 | https://arxiv.org/abs/0809.0907 | Generation-Rules, Science-Audit |
 | Lauren M. Weiss, Geoffrey W. Marcy, Erik A. Petigura et al. (13 authors) | 2017 | The California-Kepler Survey V. Peas in a Pod: Planets in a Kepler Multi-planet System are Similar in Size and Regularly Spaced | The Astronomical Journal, 155:48 (12pp), 2018 January | https://arxiv.org/abs/1706.06204 | Generation-Rules |
 | Joshua N. Winn | 2018 | Planet Occurrence: Doppler and Transit Surveys | arXiv preprint (journal not checked) | https://arxiv.org/abs/1801.08543 | Generation-Rules, Science-Audit |
-| Li Zeng, Dimitar Sasselov, Stein Jacobsen | 2015 | Mass-Radius Relation for Rocky Planets based on PREM | ApJ, 819, 127, 2016 | https://arxiv.org/abs/1512.08827 | not yet cited in a document |
+| Li Zeng, Dimitar Sasselov, Stein Jacobsen | 2015 | Mass-Radius Relation for Rocky Planets based on PREM | ApJ, 819, 127, 2016 (checked on arXiv 2026-12-15) | https://arxiv.org/abs/1512.08827 | Generation-Rules (Iron radius; full HTML text read, figures not seen), Code (`ironRadius`) |
 
 Notes: where the catalogue lists more than six authors the first three are shown, followed by "et al." with the count; the full list is on the linked page. Zeng, Sasselov & Jacobsen 2016, Schulze et al. 2020 and Marston et al. 2026 are listed because the Iron and Super-puff rules (Generation-Rules.md, stage 6) rest on them; the abstracts or search summaries were read, not the full papers.
 
