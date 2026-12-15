@@ -83,7 +83,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [L] FAC: settle tied systems: fight, buy, steal or abandon; canon in Factions.md (source: Commander)
 - [L] FAC: world quest system, with mission quests and espionage (source: Commander)
 - [L] GAL: some systems connect to several others, done when the galaxy connections are generated (source: Commander)
-- [S] GAL: reference for linking systems: cluster, connect every system with a spanning tree, add bridges between clusters and a few shortcuts (source: Google, via chat)
+- [S] GAL: reference for linking systems: cluster, connect every system with a spanning tree, add bridges between clusters and a few shortcuts, never more than 6 links on a system (source: Google, via chat)
 - [S] GAL: system names repeat. SS-0000 to SS-9999 is picked by hash; seeds 1 to 8,000 give only 5,835 distinct names (source: Claude)
 - [S] UI: show on the system map that wormholes are far above or below the plane; seen from above they would look among the planets (source: Claude)
 - [S] FLY: the nose stops at about 83 degrees up or down; check flying to and facing a wormhole nearly overhead (source: Claude)
