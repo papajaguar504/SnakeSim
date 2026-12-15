@@ -17,7 +17,12 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 
 ## Now (next up, in order)
 **Start here next session:** generator v3 stage 5, sub-Neptunes (Generation-Rules.md). Read the sources first, explain in plain words one small step at a time, ask before changing code.
-- [L] GEN: generator v3, stage 5 (sub-Neptunes); see Next. Stages 3 (moons) and 4 (rings) done 2026-12-14
+- [L] GEN: generator v3, stage 5 (sub-Neptunes), split 2026-12-15. Stages 3 (moons) and 4 (rings) done 2026-12-14
+  - [x] [S] 5a: size and mass rule in `CONFIG.SUBNEPTUNE` and `subNeptuneMass`, with tests; not generated, golden test unchanged
+  - [ ] [S] 5b: the Commander decides how many systems get one (see Generation-Rules.md, Sub-Neptunes) and whether they get moons
+  - [ ] [S] 5c: the `subneptune` type in `TYPES`, its look (needs a paint; ice giant is nearest) and Details text. Needs the sim test "every type appears in 2000 systems" and the surface test's type list to be handled, so do it with 5d or ask first
+  - [ ] [M] 5d: generate it: the roll, placement inside the snow line, the radius gap. Moves the home system: ask before updating the golden test
+  - [ ] [S] 5e: recount exotics (13.9 %) and food worlds (40.9 %), update docs
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.

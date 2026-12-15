@@ -46,6 +46,12 @@ function giantRadius(massE, { jupiterMassE, jupiterRadiusE, bendMassE, below, ab
   return atBend * (massE / bendMassE) ** (massE < bendMassE ? below : above);
 }
 
+// The mass (Earths) of a sub-Neptune of this radius (Earths): the fitted line of Chen & Kipping 2017, turned round.
+// Not used by the generator yet (stage 5, piece 1).
+export function subNeptuneMass(radiusE, { radiusConstant, massIndex }) {
+  return (radiusE / radiusConstant) ** (1 / massIndex);
+}
+
 // Radius (Earths) and mass (Earths). Rocky mass follows radius^3.7 (Zeng et al. 2016, approximately R = M^0.27).
 // A small planet takes after `from`, the radius of the small planet inside it (Weiss et al. 2018). A size past its
 // type's limits is folded back inside them, so planets do not pile up on the limits.

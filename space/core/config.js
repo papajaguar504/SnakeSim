@@ -21,6 +21,12 @@ export const CONFIG = Object.freeze({
   // giants up, is left out. massE: lightest and heaviest, spread evenly by ratio (a game choice). spread: radius varies this much either way
   // (a game choice; the paper's scatter is about 15 % below the bend and 7 % above it).
   GIANT_SIZE: Object.freeze({ massE: Object.freeze([60, 900]), jupiterMassE: 317.8, jupiterRadiusE: 10.97, bendMassE: 132, below: 0.59, above: -0.04, spread: 0.05 }),
+  // Sub-Neptunes (docs/vault/Generation-Rules.md, Sub-Neptunes). radiusE: size limits in Earth radii; Fulton et al. 2017
+  // (https://arxiv.org/abs/1703.10375) find sub-Neptunes at 1.75 to 3.5 with few planets at 1.5 to 2.0, so the lower limit is
+  // 2.0 (a simplification) and the usual size 2.4. Mass follows radius = constant * mass^index (Earths), the Neptunian
+  // segment of Chen & Kipping 2017 (https://arxiv.org/abs/1603.08614): index 0.589; the constant 0.81 is Claude's own
+  // arithmetic from the paper's table, not a quoted value. Scatter about 15 % is not applied: the mass is the fitted one.
+  SUBNEPTUNE: Object.freeze({ radiusE: Object.freeze([2.0, 3.5]), usualRadiusE: 2.4, radiusConstant: 0.81, massIndex: 0.589 }),
   // Neighbouring small planets: the outer one's radius over the inner one's. These two follow Weiss et al.'s median 1.14
   // and outer one larger 65 % of the time; each type's size limits bring the measured share down to about 54 %.
   SIZE_STEP: Object.freeze({ typical: 1.14, spread: 0.34 }),

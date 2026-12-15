@@ -134,6 +134,17 @@ These are the generator's odds, unchanged. Departure (approved, Commander, 2026-
 
 Giant size (Decided, Commander, 2026-12-14; built): a gas giant's radius follows its mass, growing as mass^0.59 up to 132 Earths and as mass^-0.04 past it (Chen & Kipping 2017, https://arxiv.org/abs/1603.08614), pinned to Jupiter (317.8 Earths, 10.97 radii), varied 5% either way (a game choice; the paper's scatter is about 15% below 132 Earths and 7% above). Gives Saturn's mass 9.4 radii (real 9.1). Simplified: inflation of hot giants is left out.
 
+## Sub-Neptunes (stage 5)
+Size rule (Decided, Commander, 2026-12-15; the numbers are in `CONFIG.SUBNEPTUNE`; not yet generated):
+- Radius 2.0 to 3.5 Earth radii, usually about 2.4. Fulton et al. 2017 (https://arxiv.org/abs/1703.10375; all but the interpretation section read) define a sub-Neptune as 1.75 to 3.5, with a typical radius of 2.4 and few planets at 1.5 to 2.0. Simplified: the lower limit is 2.0, so the radius gap stays empty. The upper limit meets the ice giants, which start at 3.5.
+- Mass from radius: radius = 0.81 x mass^0.589 (Earths), the Neptunian segment of Chen & Kipping 2017 (https://arxiv.org/abs/1603.08614; Table 1 and sections IV and VI read). The index 0.589 is the paper's. The constant 0.81 is Claude's arithmetic from the paper's table, not a quoted value. Gives about 4.6 Earth masses at 2.0 radii, 6.3 at 2.4 and 12 at 3.5. The paper's scatter of about 15 % is not applied.
+- Air: described in words only ("thick air"). The review (Winn 2018, arXiv:1801.08543) gives no hydrogen or helium share, so no number is written.
+
+Open, Commander to decide before the generator uses it:
+- **How many systems get one.** The table above says "about half of systems have one close in", from Winn 2018. That sentence counts all planets between Earth and Neptune in size within 100 days, super-Earths included. Fulton et al. find about 0.8 super-Earths for each sub-Neptune, so sub-Neptunes alone would be well under half. No clean per-star figure was found (Howard et al. 2012 give 13 % for 2 to 4 Earth radii within 50 days, not checked whether that is planets or stars).
+- Whether they get moons. The existing moon rules would give tiny moons on 1 in 5 and never a large one, since they are past the size limit.
+- Their look: no paint exists for a thick-air world; the ice giant paint is the nearest.
+
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 
@@ -189,8 +200,9 @@ Asteroid belts (own audit first).
 - https://arxiv.org/abs/2105.11584 (giants by distance from the star, Fulton et al. 2021; read in part)
 - https://arxiv.org/pdf/1706.06204 (spacing and sizes; search summary only)
 - https://arxiv.org/pdf/1501.01623 (small planets round M stars; search summary only)
-- https://arxiv.org/pdf/1801.08543 (sub-Neptunes; search summary only)
-- https://arxiv.org/pdf/1703.10375 (radius gap; search summary only)
+- https://arxiv.org/pdf/1801.08543 (sub-Neptunes, Winn 2018; sections 1 to 5 read)
+- https://arxiv.org/abs/1703.10375 (radius gap, Fulton et al. 2017; all but the interpretation section read)
+- https://arxiv.org/abs/1603.08614 (mass and radius, Chen & Kipping 2017; Table 1 and sections IV to VI read)
 - https://arxiv.org/abs/1105.4616 (large moons of rocky planets; abstract read)
 - https://www.nature.com/articles/nature04860.pdf (giant moon systems; search summary only)
 - https://www.cambridge.org/core/journals/international-journal-of-astrobiology/article/abs/longevity-of-moons-around-habitable-planets/1F08D00B87F4C1282A0C7369B1961318 (moon lifetimes; search summary only)
