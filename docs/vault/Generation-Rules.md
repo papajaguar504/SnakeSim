@@ -7,7 +7,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 1. Exploration is the point: keep one foot firmly in real space science and allow sci-fi wonder on top of it.
 2. There is an Exotic kind of planet.
 3. Worlds that scientists currently discuss or think possible are included, not only observed ones.
-4. Star variety and star combinations (binaries, white dwarfs, brown dwarfs and so on) are part of generation and are applied logically.
+4. Star variety and star combinations (binaries, white dwarfs and so on) are part of generation and are applied logically.
 5. These rules are settled and documented before systems are generated from them.
 6. Rare worlds each have their own type name, hidden until scanned: the discovery steps are canon in Anomaly-Spec.md.
 7. Sub-Neptune is in, as an ordinary world (not Exotic).
@@ -52,7 +52,7 @@ How often things appear is bent for play: common things stay the most common and
 |---|---|---|
 | Rare | Exotic worlds, O and B giants, neutron stars and pulsars, triples | 1 system in 10, all together |
 | Uncommon | White dwarfs, red giants | about 1 system in 10, both together, counted separately from Rare |
-| Everyday | Ordinary stars, brown dwarfs, pairs, ordinary worlds | all the rest |
+| Everyday | Ordinary stars, pairs, ordinary worlds | all the rest |
 
 Pairs: about 1 system in 4.
 
@@ -62,7 +62,7 @@ Inside Rare (Decided, Commander, 2026-12-13), in 100 systems: ordinary star with
 
 Departure (approved): triples are much rarer than in real space, where about 1 in 10 Sun-like stars is in a group of three or more (Raghavan et al. 2010, search summary only).
 
-Inside Everyday (Decided, Commander, 2026-12-13), in 100 systems: ordinary single star 45, pair 25, brown dwarf 10. Brown dwarfs are below real (about 1 for every 4 stars, Kirkpatrick et al. 2024, abstract read) because their systems are small.
+Inside Everyday (Decided, Commander, 2026-12-13), in 100 systems: ordinary single star 45, pair 25, brown dwarf 10. **Brown dwarfs dropped 2026-12-15 (Commander): no source for planets round them, too dim to matter.** The freed 10 are not yet placed: proposed, all to ordinary single stars (55); needs his yes when the How common roll is built.
 
 Pairs (Decided, Commander, 2026-12-13), in 100 systems: planets round one star 19, round both stars 6. That most known planets in pairs circle one star is general knowledge, not checked.
 
@@ -212,7 +212,6 @@ Game rules. Sources are still to be found for each before building.
 | Star | Worlds | Idea behind it |
 |---|---|---|
 | Ordinary (M, K, G, F, A) | Any, placed by distance from the star: hot close in, ice and giants far out. No Diamond | a mild world round a small star sits close enough to lock |
-| Brown dwarf | A few small ones: barren, ice | too dim to warm much |
 | White dwarf | A few survivors: barren, ice, iron, stripped core, sometimes a gas giant | the star's death wrecked the inner system |
 | Red giant | Lava and stripped core close in; thawing ice worlds and giants far out | it swallowed inner planets and warmed outer ones |
 | O and B giants | Usually none; rarely a gas giant far out | short-lived and fierce |
@@ -242,7 +241,7 @@ Built: M, K, G, F, A single stars, in their real proportions (76, 14, 6, 3, 0.5 
 
 Decided, not built:
 
-Brown dwarf; white dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
+White dwarf; red giant; O and B giants; neutron star and pulsar (first confirmed exoplanets: PSR B1257+12); pair with planets round both stars; pair with planets round one; triple. Black holes later, with travel between stars.
 
 ## Open: the rest
 Asteroid belts (own audit first).
