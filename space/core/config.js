@@ -33,7 +33,7 @@ export const CONFIG = Object.freeze({
   SUPERPUFF: Object.freeze({ radiusE: Object.freeze([6, 10]), massE: Object.freeze([3, 10]), maxDensityGcc: 0.3 }),
   // Exotic worlds (Generation-Rules.md, Exotic worlds; odds decided 2026-12-15; own stream `exotic/v3`): `share` of systems
   // get one, and `weights` split those (a game choice with no source; the Commander approved it as a starting point). All five kinds are generated
-  // (Helium and Eyeball were dropped 2026-12-15); a Hycean rolled round a star other than M or K gives none.
+  // (Helium was dropped 2026-12-15); a Hycean rolled round a star other than M or K gives none.
   EXOTIC: Object.freeze({ share: 0.06, weights: Object.freeze({ iron: 1.5, strippedcore: 1.5, superpuff: 1.0, steam: 0.6, hycean: 0.6 }) }),
   // Stripped cores (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): the bare core of a giant that
   // lost its gas. massE: 10 to 40 Earths (the lower limit is the mass above which runaway gas accretion is expected, 10 to 20;

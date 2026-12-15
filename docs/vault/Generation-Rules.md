@@ -16,7 +16,7 @@ Science labels: **Found** (observed), **Candidate** (observed, identity not prov
 10. Iron and Stripped core are in, as Exotic worlds.
 11. Diamond is in, as an Exotic world, rarer than Iron and Stripped core. Which stars can have it: see the table of worlds by star.
 12. Steam and Hycean are in, as Exotic worlds.
-13. Helium and Eyeball were in, as Exotic worlds, then dropped 2026-12-15 (only theories). The Exotic family stays. Coreless is **not** included.
+13. Helium was in, as an Exotic world, then dropped 2026-12-15 (only a theory); Eyeball was dropped completely 2026-12-15. The Exotic family stays. Coreless is **not** included.
 
 ## Travel between systems (Decided, Commander, 2026-12-13)
 Systems are connected by naturally occurring wormholes. A wormhole can be kept stable and locked, so it is a reliable way to travel. The galaxy is generated with them as its travel method. How they are locked is Open.
@@ -69,7 +69,7 @@ Pairs (Decided, Commander, 2026-12-13), in 100 systems: planets round one star 1
 ## Moons (Decided, Commander, 2026-12-13)
 | World | Moons | Basis |
 |---|---|---|
-| Locked to its star (including Eyeball) | None | tides would likely have removed them (Sasaki & Barnes 2014, for habitable-zone planets round small stars) |
+| Locked to its star | None | tides would likely have removed them (Sasaki & Barnes 2014, for habitable-zone planets round small stars) |
 | Rocky and ocean worlds | A large moon on 1 in 6, otherwise small moons or none | estimate 1 in 12, range 1 in 45 to 1 in 4 (Elser et al. 2011, simulations) |
 | Giants | All moons together weigh about 1/10,000 of the planet | Canup & Ward 2006 |
 | Utopia (Invented) | 1 to 2, as built | game choice |
@@ -205,14 +205,13 @@ Orbit from temperature: distance = (255 / T)^2 x sqrt(star luminosity) AU for St
 
 **Dropped (Commander, 2026-12-15: both are only theories; plenty of other world types). Not to be built unless he says.** Exotic stays as a family, because planetary resources need it. Their weights were removed from `CONFIG.EXOTIC.weights`.
 - Helium world: a Neptune-sized planet close in that lost hydrogen and kept helium. Hu, Seager & Yung 2015 (https://arxiv.org/abs/1505.02221): hydrogen escape comparable to the diffusion limit; GJ 436 b a possible case; needs extra conditions. Malsky et al. 2023 (https://arxiv.org/abs/2309.16054, abstract only): planets of 1.6 to 2.5 radii can reach helium fractions above 40 %. No helium-dominated planet is confirmed. The proposed rule (radius 1.6 to 2.5, Teq 500 to 1000 K, pure helium air about 146 km scale height) is in git history (commit 1e4f3a5).
-- Eyeball: dropped with Helium (needed a day and night look, plan item 4).  Its roll weight was 0.4.
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
 Game rules. Sources are still to be found for each before building.
 
 | Star | Worlds | Idea behind it |
 |---|---|---|
-| Ordinary (M, K, G, F, A) | Any, placed by distance from the star: hot close in, ice and giants far out. Eyeball only round M and K. No Diamond | a mild world round a small star sits close enough to lock |
+| Ordinary (M, K, G, F, A) | Any, placed by distance from the star: hot close in, ice and giants far out. No Diamond | a mild world round a small star sits close enough to lock |
 | Brown dwarf | A few small ones: barren, ice | too dim to warm much |
 | White dwarf | A few survivors: barren, ice, iron, stripped core, sometimes a gas giant | the star's death wrecked the inner system |
 | Red giant | Lava and stripped core close in; thawing ice worlds and giants far out | it swallowed inner planets and warmed outer ones |
@@ -236,7 +235,6 @@ Decided, not built:
 | Steam | Exotic | air of water vapour (GJ 9827 d) | Candidate |
 | Hycean | Exotic | deep ocean under hydrogen air | Candidate, disputed |
 | Helium | Exotic | air of helium | Theory; **dropped 2026-12-15** |
-| Eyeball | Exotic | locked to its star, open sea on the day side only | Theory; **dropped 2026-12-15** |
 | Rogue | later, with travel between stars | adrift with no star | Found (general knowledge, not checked) |
 
 ## Stars and combinations (list settled 2026-12-13)
