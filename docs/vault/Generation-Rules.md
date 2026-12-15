@@ -115,7 +115,7 @@ The published limits of Kopparapu et al. 2013 (https://arxiv.org/abs/1301.6674):
 | Spacing | Neighbouring small planets typically about 30 mutual Hill radii apart, never under 10 (giants below) | Weiss et al. 2018: 93% of Kepler pairs are at least 10 apart, peak near 20; 30 is an approved departure; "never under 10" is a game rule |
 | Family likeness | Neighbouring small planets are similar in size | Weiss et al. 2018 |
 | Planet count | M 5 to 9, K and G 4 to 8, F 3 to 7, A 2 to 6 | more small close-in planets round M stars (Dressing & Charbonneau 2015); the ranges are a game choice |
-| Sub-Neptunes | About half of systems have one close in; few planets of 1.5 to 2 Earth radii | about half of Sun-like stars (review, arXiv:1801.08543); same half for other stars is a simplification; gap: Fulton et al. 2017 |
+| Sub-Neptunes | Odds per star and at most one per system: see Sub-Neptunes below (replaces "about half", 2026-12-15); few planets of 1.5 to 2 Earth radii | Fressin et al. 2013; gap: Fulton et al. 2017 |
 
 Departure (approved, Commander, 2026-12-13): typical spacing 30, not the observed 20, so more systems have a world in the habitable zone and food can be found. Rough estimate for Sun-like stars: about 1 system in 2 has a planet in the zone, against about 1 in 4 at 20. Not every such planet offers food (desert worlds do not).
 
@@ -140,9 +140,16 @@ Size rule (Decided, Commander, 2026-12-15; the numbers are in `CONFIG.SUBNEPTUNE
 - Mass from radius: radius = 0.81 x mass^0.589 (Earths), the Neptunian segment of Chen & Kipping 2017 (https://arxiv.org/abs/1603.08614; Table 1 and sections IV and VI read). The index 0.589 is the paper's. The constant 0.81 is Claude's arithmetic from the paper's table, not a quoted value. Gives about 4.6 Earth masses at 2.0 radii, 6.3 at 2.4 and 12 at 3.5. The paper's scatter of about 15 % is not applied.
 - Air: described in words only ("thick air"). The review (Winn 2018, arXiv:1801.08543) gives no hydrogen or helium share, so no number is written.
 
-Open, Commander to decide before the generator uses it:
-- **How many systems get one.** The table above says "about half of systems have one close in", from Winn 2018. That sentence counts all planets between Earth and Neptune in size within 100 days, super-Earths included. Fulton et al. find about 0.8 super-Earths for each sub-Neptune, so sub-Neptunes alone would be well under half. No clean per-star figure was found (Howard et al. 2012 give 13 % for 2 to 4 Earth radii within 50 days, not checked whether that is planets or stars).
-- Whether they get moons. The existing moon rules would give tiny moons on 1 in 5 and never a large one, since they are past the size limit.
+How many systems get one (Decided, Commander, 2026-12-15; not built): at most one per system, close in (inside the snow line). G, K and F stars 1 system in 5, M stars 2 in 5, A stars as F.
+- Why not "about half": the old canon row took that from Winn 2018, whose sentence counts all planets between Earth and Neptune in size within 100 days, super-Earths included. Fulton et al. 2017 find about 0.8 super-Earths for each sub-Neptune.
+- 1 in 5: Fressin et al. 2013 (https://arxiv.org/abs/1301.0842; abstract and first part read, the numbers from a summary of its tables): 19.9 % of FGK stars have at least one planet of 2 to 4 Earth radii with an orbit up to 85 days (23.5 planets per 100 stars). The paper finds no significant difference between spectral types for 0.8 to 4 radii.
+- M stars 2 in 5: a game choice. Dressing & Charbonneau 2015 (https://arxiv.org/abs/1501.01623; abstract read) find 2.5 planets per M dwarf of 1 to 4 Earth radii with orbits under 200 days, so small planets are clearly more common round M stars; a sum of their table bins (from a summary, Claude's arithmetic) gives roughly 0.8 to 1 planet of 2 to 3.5 radii per M dwarf, a count not a share of stars. Howard et al. 2012 (abstract read) find 2 to 4 radius planets seven times more abundant round the coolest stars than the hottest. Mulders 2015 (about 3 times more small planets round M than F, second hand) was not found.
+- A stars have no data: they take the F value.
+- Departure: the numbers for K, F and A are not measured separately in anything read.
+
+Moons (Decided, Commander, 2026-12-15; not built): the existing rule for solid and ocean worlds, unchanged. A sub-Neptune is past the large-moon size limit (1.6 Earth radii rocky, 1.3 icy), so it never has a large moon; 1 in 5 have one or two tiny ones (a game choice, no study). Sub-Neptunes locked to their star have none, as for every locked planet. Simplified: the limit comes from rocky and icy planets (Nakajima et al. 2022), not from planets with thick hydrogen air.
+
+Still open: The existing moon rules would give tiny moons on 1 in 5 and never a large one, since they are past the size limit.
 - Their look: no paint exists for a thick-air world; the ice giant paint is the nearest.
 
 ## Which worlds each star can have (Decided, Commander, 2026-12-13)
