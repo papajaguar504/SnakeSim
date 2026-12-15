@@ -14,6 +14,7 @@ export const TYPES = Object.freeze({
   ice:      { label: 'Barren ice',     short: 'Ice', color: 0xcfe4ee, resources: ['water', 'gas fuel'] },
   subneptune: { label: 'Sub-Neptune', short: 'Sub-Neptune', color: 0x9cc3d6, resources: ['gas fuel', 'chemicals', 'water'] },
   superpuff: { label: 'Super-puff', short: 'Super-puff', color: 0xb4cfd6, resources: ['gas fuel', 'chemicals', 'water'] },
+  steam:    { label: 'Steam world', short: 'Steam', color: 0xd4dce0, resources: ['water', 'chemicals'] },
   icegiant: { label: 'Ice giant',     short: 'Ice giant', color: 0x7fc7d9, resources: ['gas fuel', 'chemicals', 'water'] },
   gas:      { label: 'Gas giant',      short: 'Gas giant', color: 0xd9b38c, resources: ['gas fuel', 'exotics'] },
   asteroid: { label: 'Asteroid',       short: 'Asteroid', color: 0x9a9a9a, resources: ['metals', 'rare metals'] },

@@ -42,6 +42,15 @@ export const CONFIG = Object.freeze({
   // Sun-like star (times the cube root of the star's mass, as for the hot Jupiter); TOI-849 b is at about 0.0155 AU
   // (Claude's arithmetic from its 0.7655 day period), the range is a game choice.
   STRIPPED: Object.freeze({ massE: Object.freeze([10, 40]), densityGcc: 5.5, au: Object.freeze([0.012, 0.03]) }),
+  // Steam worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, built 2026-12-15): a hot water-rich planet under a
+  // steam air, modelled on GJ 9827 d (Piaulet-Ghorayeb et al. 2024, arXiv:2410.03527: 3.02 Earth masses, 1.98 radii, Teq about
+  // 620 K, 0.053 AU, water above 31 % of the air by volume) and K2-38b (8.63 Earth masses, 2.61 radii, as quoted in Mousis et
+  // al. 2020, arXiv:2002.05243). massE: 2 to 9 Earths, drawn log-uniform, and densityGcc: 2.0 to 2.8 g/cm3 (GJ 9827 d is about
+  // 2.1 and K2-38b 2.7: Claude's arithmetic from their mass and radius) are game choices. teqK: 450 to 700 K and the orbit it
+  // gives, au = (teqConstK / Teq)^2 x sqrt(star luminosity): teqConstK 255 K is Claude's formula for an Earth-like albedo of 0.3
+  // (it puts GJ 9827 d at 0.053 AU); the range is a game choice (Aguichine et al. 2021, arXiv:2105.01102, modelled steam worlds
+  // only above 400 K; Mousis et al. show the water layer can form even at 300 K).
+  STEAM: Object.freeze({ massE: Object.freeze([2, 9]), densityGcc: Object.freeze([2.0, 2.8]), teqK: Object.freeze([450, 700]), teqConstK: 255 }),
   // Iron worlds (Generation-Rules.md, Exotic worlds; decided 2026-12-15, radius rule revised 2026-12-15; not generated yet).
   // massE: 1 to 8 Earths and cmf: core mass fraction 0.6 to 0.8 are game choices. Radius (Earths): up to cmfFitMax the fit of
   // Zeng, Sasselov & Jacobsen 2016 (https://arxiv.org/abs/1512.08827, Eq. 2, valid for CMF 0 to 0.4 and 1 to 8 Earths):
@@ -205,6 +214,10 @@ export const VIEW = Object.freeze({
       // A world with thick air and no source for its make-up: the ice giant paint, paler and hazier (an artist's choice).
       subneptune: { paint: 'icegiant', numbers: { haze: 0.1 }, colors: {
         base: 0xa7c8d4, deep: 0x6d9bb0, pole: 0x8fb4c4, streak: 0xf0f6f8, air: 0xb8d8e6 } },
+      // A steam world: the ice giant paint in milky white-grey with heavy haze (an artist's choice, no source; the paper
+      // expects no water clouds, so its true look is unknown).
+      steam: { paint: 'icegiant', numbers: { haze: 0.22 }, colors: {
+        base: 0xd2d8da, deep: 0xa9b3b8, pole: 0xc2cacd, streak: 0xf4f6f6, air: 0xe0e6e8 } },
       // A super-puff: the ice giant paint, even paler and hazier, since the Kepler-51 planets show flat, hazy spectra
       // (an artist's choice; no haze physics).
       superpuff: { paint: 'icegiant', numbers: { haze: 0.16 }, colors: {

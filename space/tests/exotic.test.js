@@ -95,3 +95,29 @@ test('Stripped cores: first planet, very close in, locked, no moons, 10 to 40 Ea
   }
   assert.ok(found >= 10 && found <= 60, `found ${found}`);
 });
+
+// Steam world generation (stage 6f). Seeds 1 to 3000 hold about 12 of them.
+test('Steam worlds: first planet, hot (450 to 700 K), 2 to 9 Earths at 2.0 to 2.8 g/cm3, never with another exotic', () => {
+  const S = C.STEAM; let found = 0;
+  for (let seed = 1; seed <= 6000; seed++) {
+    const sys = generateSystem(seed, C), worlds = sys.planets.filter((p) => p.type === 'steam');
+    assert.ok(worlds.length <= 1, `seed ${seed}: more than one`);
+    if (!worlds.length) continue;
+    found++;
+    const p = worlds[0];
+    assert.equal(sys.planets[0], p, `seed ${seed}: not first`);
+    const teq = S.teqConstK / Math.sqrt(p.au / Math.sqrt(sys.star.lum));   // the rule turned back into a temperature
+    assert.ok(teq <= S.teqK[1] + 1e-6 && teq >= S.teqK[0] - 1e-6, `seed ${seed}: teq ${teq}`);
+    assert.ok(p.au < zones(sys.star).snow, `seed ${seed}: past the snow line`);
+    assert.ok(p.massE >= S.massE[0] - 1e-9 && p.massE <= S.massE[1] + 1e-9, `seed ${seed}: mass`);
+    const d = densityGcc(p.radiusE, p.massE);
+    assert.ok(d >= S.densityGcc[0] - 1e-6 && d <= S.densityGcc[1] + 1e-6, `seed ${seed}: density ${d}`);
+    assert.ok(!sys.planets.some((q) => ['subneptune', 'superpuff', 'iron', 'strippedcore'].includes(q.type) || (q.type === 'gas' && q.au < 0.1)), `seed ${seed}: with another exotic`);
+  }
+  assert.ok(found >= 8 && found <= 50, `found ${found}`);
+});
+
+test('Steam world rule matches GJ 9827 d: 620 K round a 0.099 Sun-luminosity star is about 0.053 AU', () => {
+  const au = (C.STEAM.teqConstK / 620) ** 2 * Math.sqrt(0.099);
+  assert.ok(Math.abs(au - 0.053) < 0.002, `${au}`);
+});

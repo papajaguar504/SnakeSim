@@ -84,6 +84,10 @@ function sizeAndMass(type, roll, from, cfg) {
     const { massE: [mLo, mHi], densityGcc: d } = cfg.STRIPPED, massE = mLo * (mHi / mLo) ** roll.mass;
     return { radiusE: (massE * 5.51 / d) ** (1 / 3), massE };
   }
+  if (type === 'steam') {   // mass log-uniform, density uniform (game choices), so radius = (mass x Earth's density / density)^(1/3)
+    const { massE: [mLo, mHi], densityGcc: [dLo, dHi] } = cfg.STEAM, massE = mLo * (mHi / mLo) ** roll.mass;
+    return { radiusE: (massE * 5.51 / between(dLo, dHi, roll.size)) ** (1 / 3), massE };
+  }
   if (type === 'iron') {   // mass and core mass fraction each uniform in their range (a game choice)
     const { massE: [mLo, mHi], cmf: [cLo, cHi] } = cfg.IRON, massE = between(mLo, mHi, roll.mass);
     return { radiusE: ironRadius(massE, between(cLo, cHi, roll.size), cfg.IRON), massE };
@@ -208,6 +212,7 @@ function build(seed, cfg, drop) {
   let sub = rng(deriveSeed(seed, `subneptune/v${GENERATOR_VERSION}`))() < rules.subneptune;
   let exo = (exoRolled === 'superpuff' || exoRolled === 'iron') && !sub ? exoRolled : null;   // never in a system with a sub-Neptune
   const stripped = exoRolled === 'strippedcore' && !sub && !hotJupiter;   // placed first and very close in, like a hot Jupiter; never with one
+  const steam = exoRolled === 'steam' && !sub && !hotJupiter;   // placed first, at its own distance; never with a sub-Neptune or a hot Jupiter
   const exoAfter = { superpuff: 1, iron: cfg.IRON.after };   // planets placed before it
 
   const planets = [];
@@ -251,7 +256,7 @@ function build(seed, cfg, drop) {
     };
     p.moons = hotJupiter && planets.length === 0 ? [] : makeMoons(rand, p, star, z, cfg);
     planets.push(p);
-    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron' && planetType !== 'strippedcore') small = radiusE;   // a sub-Neptune is not the small planets' family
+    if (!GIANTS.includes(planetType) && planetType !== 'subneptune' && planetType !== 'superpuff' && planetType !== 'iron' && planetType !== 'strippedcore' && planetType !== 'steam') small = radiusE;   // a sub-Neptune is not the small planets' family
     roll = draw();
     return true;
   };
@@ -260,6 +265,12 @@ function build(seed, cfg, drop) {
     const first = floor, [near, far] = cfg.STRIPPED.au;
     floor = Math.max((near + rand() * (far - near)) * Math.cbrt(star.mass), 4 * star.radius * SUN_RADIUS_AU);
     add(() => 'strippedcore');
+    floor = first;
+  }
+  if (steam) {   // a hot water-rich planet: its equilibrium temperature (450 to 700 K) fixes its distance (Piaulet-Ghorayeb et al. 2024)
+    const first = floor, { teqK: [tLo, tHi], teqConstK } = cfg.STEAM;
+    floor = Math.max((teqConstK / (tLo + rand() * (tHi - tLo))) ** 2 * Math.sqrt(star.lum), 4 * star.radius * SUN_RADIUS_AU);
+    add(() => 'steam');
     floor = first;
   }
   if (hotJupiter) {   // a giant that has moved in close; the other planets start well outside it
