@@ -36,7 +36,10 @@ Systems are connected by naturally occurring wormholes. A wormhole can be kept s
 Open: where in the new system the ship arrives.
 
 ### System names (Decided, Commander, 2026-12-14; not built)
-Names come from a list the Commander supplies, not from a generator. No name is used twice.
+- Faction-held systems take names from that faction's own list, about 8,000 names for each of the five, so any faction could name every system. Names come from lists, not a generator, and none is used twice.
+- Unclaimed systems keep an ID designation, not "SS", modelled on a naming source that is actually used.
+
+Open: which designation source; who writes the faction lists; whether a system gets the same name back each time a faction retakes it; whether names must differ between factions' lists.
 
 Galaxy size is **not decided**: the Commander is considering about 8,000 systems (roughly EVE's size; the comparison is from general knowledge) in place of the 20,000 given as an example in Brief.md.
 
