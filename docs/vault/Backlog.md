@@ -20,7 +20,7 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 - He has not yet looked at, in a browser: Steam (seed 319 Planet 1), Stripped core (212), Iron (2804), Super-puff (517), Hycean (424, 516, 647, 865, all Planet 1), sub-Neptune (1234).
 - Open, not to be done unless he says: sub-Neptune spin and flattening; bumping GENERATOR_VERSION; A stars at 15.7 % against 20 %.
 
-- [ ] [L] GEN: generator v3, stages 3 to 8 (source: Commander). Stages 3 (moons), 4 (rings), 5 (sub-Neptunes), 6 (exotic worlds) 7 (white dwarfs, red giants) 8 (pulsars, blue giants, Diamond) and pairs and triples done 2026-12-14 and 2026-12-15; details in Generation-Rules.md and git history. Diamond was built in stage 8 (neutron stars only); Iron and Stripped core round white dwarfs and red giants were built in stage 7
+- [x] [L] GEN: generator v3, stages 3 to 8 (source: Commander). All built; phase-end sign-off still to do (browser look at the new seeds, the GENERATOR_VERSION freeze decision, Science-Audit.md re-read, /security-review). Stages 3 (moons), 4 (rings), 5 (sub-Neptunes), 6 (exotic worlds) 7 (white dwarfs, red giants) 8 (pulsars, blue giants, Diamond) and pairs and triples done 2026-12-14 and 2026-12-15; details in Generation-Rules.md and git history. Diamond was built in stage 8 (neutron stars only); Iron and Stripped core round white dwarfs and red giants were built in stage 7
 
 ## Science fix plan (from the 2026-12-13 audit; approved by the Commander)
 Work counts are Claude's estimates. One stage at a time, in this order. Findings: Science-Audit.md, section D.

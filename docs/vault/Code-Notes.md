@@ -8,7 +8,8 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 - Play online: https://papajaguar504.github.io/SnakeSim/space/ (GitHub Pages, serves `master`; updates a minute or so after a push).
 - Play: open `space/index.html` through any static server. three.js r160 is vendored in `space/vendor/` (byte-identical to the official npm 0.160.0 build, MIT licence beside it) and loaded through an import map, so nothing comes from the network. No build step, no dependencies.
 - Any generated system: add `?seed=` and a whole number from 0 to 4294967295, such as `space/?seed=123`. The Home button goes back. Without a usable one the game opens the home system (`HOME_SEED` in `core/config.js`).
-- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 168 tests.
+- Test: `node --test` inside `space/` (Node 22; `node --test tests/` does not work). 187 tests (`architecture.test.js` requires at least that many `test(` blocks).
+- Claude Code slash command `/spec-feature <feature>` (`.claude/commands/spec-feature.md`, outside `space/`): reads the rules, separates Decided from Open and proposes a spec for approval before any code.
 
 ## Layout
 | Path | Role |
