@@ -62,3 +62,11 @@ test('cancelling the autopilot keeps the ship moving and the target selected', (
   assert.equal(sim.ship.vx, 5);
   assert.equal(sim.target, 1);
 });
+
+test('a pulsar has one Orbit entry, the 100,000 km ring, on O; other bodies keep three', () => {
+  const pulsar = { radius: 0.2, orbitMinKm: 100000 };
+  const items = menuItems(pulsar, false);
+  assert.deepEqual(items.map((i) => i.ring || i.action), ['warp', 'fly', 'medium', 'align', 'details']);
+  assert.equal(items.find((i) => i.action === 'orbit').key, 'O');
+  assert.match(items.find((i) => i.action === 'orbit').label, /100,?000 km/);
+});

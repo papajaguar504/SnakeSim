@@ -6,7 +6,7 @@ import { generateSystem } from '../core/system.js';
 import { createSim, newGame, step, emptyInput, speedOf } from '../core/sim.js';
 import { STARS, zones, AU_KM } from '../core/science.js';
 import { BY_STAR } from '../core/planets.js';
-import { orbitRange, orbitSpeed } from '../core/autopilot.js';
+import { orbitRange, orbitSpeed, stopRange } from '../core/autopilot.js';
 
 const SYSTEMS = Array.from({ length: 8000 }, (_, i) => generateSystem(i + 1, C));
 const of = (t) => SYSTEMS.filter((s) => s.star.type === t);
@@ -122,4 +122,14 @@ test('orbiting a pulsar: 100,000 km up on every ring, at the ship\'s top speed; 
   assert.equal(ordinary.orbitMinKm, undefined);
   assert.equal(orbitRange(ordinary, C, 'low'), Math.max(C.ORBIT_FLOOR, ordinary.radius * (C.ORBIT_RINGS.low - 1)), 'an ordinary star keeps its own floor');
   assert.ok(orbitSpeed(ordinary, C, 'low', 1) > C.MAX_SPEED, 'an ordinary star is still not capped');
+});
+
+test('Fly to a pulsar stops 20,000 km away, other bodies keep their own gap; no companion star is ever evolved', () => {
+  const sim = createSim(SYSTEMS.find((s) => s.star.type === 'NS').seed), star = sim.world.bodies[0], u = C.UNITS_PER_AU / AU_KM;
+  assert.ok(Math.abs(stopRange(star, C) - 20000 * u) < 1e-6);
+  const home = createSim(C.HOME_SEED).world.bodies[0];
+  assert.equal(stopRange(home, C), Math.max(C.AP_STOP_MIN, home.radius * C.AP_STOP_FRAC));
+  const companions = SYSTEMS.flatMap((s) => s.companions);
+  assert.ok(companions.length > 100, 'there are companion stars to check');
+  for (const c of companions) assert.ok(STARS[c.starType].weight > 0, `companion ${c.starType} is an evolved star`);
 });

@@ -49,7 +49,7 @@ How the code in `space/` works, as of 2026-12-12. It describes the code, not the
 6. **Scale.** True proportions at 1 AU = 2,500,000 units (one unit is about 60 km). A logarithmic depth buffer handles the range; far bodies are also drawn as dots, placed relative to the camera so they do not jitter. JS numbers are doubles.
 
 ## Pulsar orbits
-Round a pulsar every orbit ring is `CONFIG.PULSAR_ORBIT_KM` (100,000 km) up and the ship circles at `MAX_SPEED` (Commander, 2026-12-16; Science-Audit.md G4). `createWorld` sets `orbitMinKm` on a pulsar's star body; `orbitRange` and `orbitSpeed` in `core/autopilot.js` read it. Other stars are unchanged. Test: `tests/evolved.test.js`.
+Round a pulsar every orbit ring is `CONFIG.PULSAR_ORBIT_KM` (100,000 km) up and the ship circles at `MAX_SPEED`; Fly to stops `CONFIG.PULSAR_STOP_KM` (20,000 km) away; the right-click menu has one Orbit entry (Commander, 2026-12-16; Science-Audit.md G4). `createWorld` sets `orbitMinKm` on a pulsar's star body; `orbitRange`, `orbitSpeed` and `stopRange` in `core/autopilot.js` and `menuItems` in `ui/menu.js` read it. Pulsars only: white dwarfs and other stars are unchanged. Tests: `tests/evolved.test.js`, `tests/menu.test.js`.
 
 ## Generator freeze
 `GENERATOR_VERSION` 3 is frozen (Commander, 2026-12-16): generator v3 is complete and signed off. Any change to what `generateSystem` returns for a seed needs the owner's yes, a new version number and a new golden test. Changes outside the generator (such as the pulsar orbit above) do not touch it.

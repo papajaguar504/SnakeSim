@@ -9,7 +9,10 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // How far above the surface the autopilot stops. Bigger bodies get a bigger gap.
-export function stopRange(body, c) { return Math.max(c.AP_STOP_MIN, body.radius * c.AP_STOP_FRAC); }
+export function stopRange(body, c) {
+  if (body.orbitMinKm) return c.PULSAR_STOP_KM * c.UNITS_PER_AU / AU_KM;   // a pulsar: far out, its orbit is 100,000 km
+  return Math.max(c.AP_STOP_MIN, body.radius * c.AP_STOP_FRAC);
+}
 
 // The orbital floor in units, or null for the star.
 export function floorRange(body, c) {
