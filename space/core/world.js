@@ -9,7 +9,7 @@ export function createWorld(seed, cfg) {
   const system = generateSystem(seed, cfg);
   const at = () => ({ x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
   // A body's id is its place in this list. Order: star, planets, moons, asteroid, so parents always come first.
-  const bodies = [{ id: 0, kind: 'star', type: 'star', name: system.star.name || `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, parent: null, ...at() }];
+  const bodies = [{ id: 0, kind: 'star', type: 'star', name: system.star.name || `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, parent: null, ...(system.star.type === 'NS' ? { orbitMinKm: cfg.PULSAR_ORBIT_KM } : {}), ...at() }];
   const add = (kind, def, parent) => bodies.push({ id: bodies.length, kind, type: def.type, name: def.name, radius: def.radius, color: def.color, def, parent, ...at() });
   for (const p of system.planets) add('planet', p, 0);
   for (let i = 0; i < system.planets.length; i++) for (const m of system.planets[i].moons) add('moon', m, i + 1);

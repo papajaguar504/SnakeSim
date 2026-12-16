@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import { CONFIG as C } from '../core/config.js';
 import { generateSystem } from '../core/system.js';
 import { createSim, newGame, step, emptyInput, speedOf } from '../core/sim.js';
-import { STARS, zones } from '../core/science.js';
+import { STARS, zones, AU_KM } from '../core/science.js';
 import { BY_STAR } from '../core/planets.js';
+import { orbitRange, orbitSpeed } from '../core/autopilot.js';
 
 const SYSTEMS = Array.from({ length: 8000 }, (_, i) => generateSystem(i + 1, C));
 const of = (t) => SYSTEMS.filter((s) => s.star.type === t);
@@ -108,4 +109,17 @@ test('a system with no planet starts the ship at rest in open space, and the sim
   assert.equal(sim.autopilot, null);
   for (let i = 0; i < 60; i++) step(sim, emptyInput());
   assert.ok(Number.isFinite(sim.ship.x) && Math.hypot(sim.ship.x, sim.ship.z) > sim.world.bodies[0].radius, 'ship outside the star');
+});
+
+// Science-Audit.md G4 (Commander, 2026-12-16): round a pulsar every ring is 100,000 km up and the ship circles at its top speed.
+test('orbiting a pulsar: 100,000 km up on every ring, at the ship\'s top speed; other stars unchanged', () => {
+  const pulsar = SYSTEMS.find((s) => s.star.type === 'NS');
+  const sim = createSim(pulsar.seed), star = sim.world.bodies[0], u = C.UNITS_PER_AU / AU_KM, ordinary = createSim(C.HOME_SEED).world.bodies[0];
+  for (const ring of ['low', 'medium', 'high']) {
+    assert.ok(Math.abs(orbitRange(star, C, ring) - 100000 * u) < 1e-6, `${ring} ring`);
+    assert.equal(orbitSpeed(star, C, ring, sim.world.system.star.mass), C.MAX_SPEED);
+  }
+  assert.equal(ordinary.orbitMinKm, undefined);
+  assert.equal(orbitRange(ordinary, C, 'low'), Math.max(C.ORBIT_FLOOR, ordinary.radius * (C.ORBIT_RINGS.low - 1)), 'an ordinary star keeps its own floor');
+  assert.ok(orbitSpeed(ordinary, C, 'low', 1) > C.MAX_SPEED, 'an ordinary star is still not capped');
 });

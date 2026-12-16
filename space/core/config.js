@@ -162,6 +162,7 @@ export const CONFIG = Object.freeze({
   AP_ALIGN: 0.35,          // only drive when within this angle of the target (radians)
   ORBIT_RINGS: Object.freeze({ low: 1.06, medium: 4.2, high: 6.6 }),   // distance from the body's centre, in body radii (like LEO, GPS, GEO); 'low' applies to the star only, elsewhere it is the floor
   ORBIT_FLOOR: 40,         // no ring is closer to the star's surface than this
+  PULSAR_ORBIT_KM: 100000, // every ring round a pulsar is this far above it, and the ship circles at MAX_SPEED (Commander, 2026-12-16; Science-Audit.md G4): the ordinary floor would give about 51,000 km/s
   ORBIT_SPEEDUP: 5.87,     // real orbital speed sqrt(GM/r), times this: an Earth-size Low orbit takes 15 minutes, not the real 88 (a game choice)
   AP_ORBIT_BLEND: 200,     // the sideways motion fades in over this distance as the ship nears its orbit
   AP_ARRIVE: 30,           // within this distance of the stopping point counts as arrived (autopilot then holds station)

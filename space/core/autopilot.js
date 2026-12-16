@@ -20,7 +20,7 @@ export function floorRange(body, c) {
 // How far above the surface a ring is. ring: 'low', 'medium' or 'high'. Low is the orbital floor; no ring is below it.
 export function orbitRange(body, c, ring = 'medium') {
   const floor = floorRange(body, c), ringRange = body.radius * (c.ORBIT_RINGS[ring] - 1);
-  if (floor === null) return Math.max(c.ORBIT_FLOOR, ringRange);
+  if (floor === null) return Math.max(c.ORBIT_FLOOR, ringRange, (body.orbitMinKm ?? 0) * c.UNITS_PER_AU / AU_KM);   // a pulsar sets its own minimum
   return ring === 'low' ? floor : Math.max(floor, ringRange);
 }
 
@@ -28,7 +28,7 @@ export function orbitRange(body, c, ring = 'medium') {
 // engines' top speed. Not round the star: held to that, its Low orbit would take over six hours.
 export function orbitSpeed(body, c, ring = 'medium', starMass = 1) {
   const suns = body.kind === 'star' && !body.def ? starMass : body.def.massE * EARTH_PER_SUN;   // a companion star has its own mass
-  return Math.min(body.kind === 'star' && !body.def ? Infinity : c.MAX_SPEED, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
+  return Math.min(body.kind === 'star' && !body.def && !body.orbitMinKm ? Infinity : c.MAX_SPEED, c.ORBIT_SPEEDUP * Math.sqrt(gm(suns, c.UNITS_PER_AU) / (body.radius + orbitRange(body, c, ring))));
 }
 
 // How far above the surface the autopilot ends up: on the ring when orbiting, else at the stopping gap.
