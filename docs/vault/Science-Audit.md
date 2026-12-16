@@ -1,6 +1,8 @@
 # Science audit
 2026-12-12. Where the game departs from real science.
 
+**Re-read against the code, 2026-12-16 (end of generator v3).** Checked: sections B (#20, #22), C, D (D1, D2, D7, D9, D13, D14), E, G and the moon rules, against `core/` and the `render/` shaders. Not re-checked: D3, D4, D5, D8, D10, D11, and whether `Credits.md` holds every study used in stages 3 to 8. Updated below: sections D, E and G. The one real gap left is **G4** (orbit speed round a pulsar), which needs the Commander's decision. Section letters: the moons audit is now H (it was a second G).
+
 ## A. The star system gaps: fixed in generator v2 (2026-12-12)
 The audit found 16: no distance scale, wrong sizes, stars too alike and too evenly mixed, the same layout around every star, gas giants and rocky planets on the wrong side of the snow line, two planet types, no moons or belts, and gravity that did not agree with itself. All are addressed by the rebuild at scale B (1 AU = 2,500,000 units). Tests in `space/tests/sim.test.js` hold the main ones.
 
@@ -14,7 +16,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | 19 | No gravity on the ship | Orbits and station keeping are flown by the autopilot under power. |
 | 20 | Faster orbiting | Planets and moons move in real time. The ship circles 5.87 x faster than real gravity would (never over the ship's top speed of 200 km/s, except round the star, where a Low orbit reaches about 2,500 km/s), so a Low orbit of an Earth-size world takes 15 minutes instead of 88 (Commander, 2026-12-13). |
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
-| 22 | Star colours and lighting | Star colours follow Harre & Heller 2021 (fixed 2026-12-13), and tint the starlight. Still a departure: all stars light planets equally strongly. |
+| 22 | Star colours and lighting | Star colours follow Harre & Heller 2021 (fixed 2026-12-13), and tint the starlight. Still a departure: all stars light planets equally strongly. Partly out of date (2026-12-16): planets round both stars of a pair are also lit by a second light scaled by the stars' brightness ratio (Generation-Rules.md, pairs and triples); the rest is unchanged and not re-checked in `render/view.js`. |
 | 23 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
 
 **Approved 2026-12-13 (Commander): the nebula sky** (Sky.md). Real nebula colours, far brighter than the eye would see and placed for looks; no Milky Way.
@@ -45,30 +47,30 @@ Measured over 20,000 generated systems; the plan to fix them is in Backlog.md. P
 | D9 | 24 % of planets with moons are close enough to be locked to the star, where tides would likely have removed them | Fixed 2026-12-14: locked planets have no moons. Simplified: one lock line for all (Generation-Rules.md, Moons) |
 | D10 | Every ice world has Europa's cracked shell, which needs tidal heating | Fixed 2026-12-13: only ice moons close to a giant are cracked |
 | D11 | No eclipses or shadows; no Milky Way | Eclipses fixed 2026-12-13. Milky Way built, then removed: the Commander chose a nebula sky (Sky.md) |
-| D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Spacing fixed 2026-12-13 (mutual Hill radii); moon weight fixed 2026-12-14. Double stars later |
+| D12 | No double stars; 0.1 % of neighbouring planets too close to be stable; 0.7 % of giants with moon systems over five times heavier than the usual 1 in 10,000 (Canup & Ward 2006) | Spacing fixed 2026-12-13 (mutual Hill radii); moon weight fixed 2026-12-14. Double and triple stars built 2026-12-15 (generator v3, pairs and triples) |
 | D13 | Space dust specks exist only to show motion | A game choice, awaiting a yes |
 | D14 | Desert worlds' look has no checked source | Open, stage 5 |
 
 ## E. Audit of 2026-12-13, second pass: planet options and star balance
 Asked by the Commander before other systems are generated. Game figures are measured over 20,000 generated systems. Read: `core/` (not rng.js and world.js beyond their use), `render/view.js`, `surface-kinds.js`. Not re-read: `surface.js`, `nebula.js`, the `ui/` files and `main.js`. The asteroid belt gets its own audit.
 
-**What exists.** Lava, barren, toxic, desert, temperate, jungle, ocean, utopia, ice, ice giant, gas giant, asteroid. There is no "exotic" type ("exotics" is only a resource). Utopia is 0.04 % of planets, about 1 system in 400, never round M or A stars. Star types drive planet count, giant odds, living-world odds and every zone.
+**What existed when this was written (2026-12-13).** Lava, barren, toxic, desert, temperate, jungle, ocean, utopia, ice, ice giant, gas giant, asteroid. There was no "exotic" type ("exotics" is only a resource). Since then (2026-12-15) sub-Neptune and the Exotic kinds Super-puff, Iron, Stripped core, Steam, Hycean and Diamond are built. Utopia is 0.04 % of planets, about 1 system in 400, never round M or A stars. Star types drive planet count, giant odds, living-world odds and every zone.
 
 **Star mix.** M 76 %, K 14 %, G 6 %, F 3 %, A 0.5 %: already the real proportions, so most random systems are red dwarfs. Changing that for play is a departure that needs a yes.
 
 | # | Finding | State |
 |---|---|---|
-| E1 | No sub-Neptunes. Only 1.4 % of planets are 2 to 3.5 Earth radii and none 4.5 to 9, though 2 to 3 Earths is one of the two main groups of close-in small planets (radius gap at 1.5 to 2) | Open, stage 3 |
-| E2 | M stars get fewer planets than G stars (6.0 against 7.0). Surveys find about 3.5 times more small close-in planets round M than round F, G and K (Mulders 2015, read second hand) | Open, stage 3 |
+| E1 | No sub-Neptunes. Only 1.4 % of planets are 2 to 3.5 Earth radii and none 4.5 to 9, though 2 to 3 Earths is one of the two main groups of close-in small planets (radius gap at 1.5 to 2) | Fixed 2026-12-15: sub-Neptunes built (generator v3 stage 5; `BY_STAR[..].subneptune`, `CONFIG.SUBNEPTUNE`) |
+| E2 | M stars get fewer planets than G stars (6.0 against 7.0). Surveys find about 3.5 times more small close-in planets round M than round F, G and K (Mulders 2015, read second hand) | Fixed 2026-12-13: M gets 5 to 9 planets, G and K 4 to 8 (`planets.js`) |
 | E3 | Giant planets far too common: chance per system M 8, K 20, G 35, F 50, A 65 %. Johnson 2010: about 3 % (M) to 14 % (A) | Kept 2026-12-14 as an approved departure. Johnson counts only giants within 2.5 AU, so "far too common" overstated it (Generation-Rules.md) |
-| E4 | Missing kinds of star: white dwarfs, red giants, O and B (brown dwarfs dropped 2026-12-15), and double or multiple stars (about 27 % of M dwarfs, roughly half of Sun-like stars) | Open, decide with the galaxy phase |
+| E4 | Missing kinds of star: white dwarfs, red giants, O and B (brown dwarfs dropped 2026-12-15), and double or multiple stars (about 27 % of M dwarfs, roughly half of Sun-like stars) | Fixed 2026-12-15: white dwarfs, red giants, pulsars, blue giants, pairs and triples built (generator v3 stages 7, 8 and pairs and triples). Not built: a second star's eclipses |
 | E5 | No rings, though all four giants of the Solar System have them (general knowledge) | Fixed 2026-12-14: generator v3 stage 4; faint rings are recorded but not drawn |
-| E6 | A giant close to its star is painted like Jupiter | Open, stage 5 |
+| E6 | A giant close to its star is painted like Jupiter | Open (no rule for it found in the code, 2026-12-16) |
 | E7 | Night sides get a faint fill light (not recorded before); background stars are random dots | Game choices, awaiting a yes |
 
 Candidates for an "Exotic" type: iron world (candidates seen), stripped giant core (candidates), hycean ocean world (hypothetical, disputed), carbon world (theory only).
 
-Section B still matches the code. Section D's open items (D1, D2, D6, D9, D13, D14) are unchanged; D7 was fixed and D12 partly, later the same day.
+Section B still matches the code (re-read 2026-12-16; #22 is partly out of date, see below). Section D's open items are now D1, D2, D13 and D14; D6, D7, D9 and D12 were fixed later.
 
 Sources for E: https://arxiv.org/pdf/1703.10375 (radius gap), https://arxiv.org/pdf/1005.3084 (giants by star mass), https://arxiv.org/pdf/1610.05765 or https://arxiv.org/pdf/1801.08543 (occurrence reviews), https://arxiv.org/pdf/2412.12264 (M dwarf multiples), https://en.wikipedia.org/wiki/List_of_planet_types (exotic candidates).
 
@@ -91,9 +93,9 @@ Found while planning galaxy and faction work. None is built; each is in Backlog.
 |---|---|
 | G1 | Claim unit conflicts: Anomaly-Spec.md and the backlog say claim a planet; the 2026-12-14 goal says claim systems. **Settled 2026-12-14:** both; see Factions.md, Claiming |
 | G2 | Wormholes go past the most distant planet, but some systems may have no planets (O and B giants are "usually none"). **Settled 2026-12-14:** see Generation-Rules.md, Wormholes |
-| G3 | The playable edge is 160 AU. The outer planet limit is 35 AU x star mass, so a 20-Sun star could reach about 700 AU. Wide pairs have the same risk |
-| G4 | A 1.4-Sun neutron star with today's low-orbit floor and speed-up would give about 50,000 km/s (calculated with a 12 km radius). Needs a per-star floor and speed cap |
-| G5 | The habitable zone fit covers 2600 to 7200 K. White dwarfs, red giants and others need sourced zones, temperatures and snow lines before generator stage 7 |
+| G3 | The playable edge is 160 AU. The outer planet limit is 35 AU x star mass, so a 20-Sun star could reach about 700 AU. Wide pairs have the same risk. **Fixed 2026-12-15 (stage 8):** the edge `CONFIG.R` is 1,200 AU |
+| G4 | A 1.4-Sun neutron star with today's low-orbit floor and speed-up would give about 50,000 km/s (calculated with a 12 km radius). Needs a per-star floor and speed cap. **Still open, 2026-12-16, and now live because pulsars are generated:** `orbitSpeed` in `core/autopilot.js` has no cap for a star, and the star's ring floor is the flat `ORBIT_FLOOR`. Checked by reading the code and by arithmetic (about 51,000 km/s, 17 % of light speed), not by running it. Needs the Commander's decision (cap or per-star floor), and it touches autopilot behaviour round stars |
+| G5 | The habitable zone fit covers 2600 to 7200 K. White dwarfs, red giants and others need sourced zones, temperatures and snow lines before generator stage 7. **Addressed 2026-12-15:** white dwarf (Agol 2011), red giant (Lopez et al. 2005) and the pulsar have cited or labelled zones in `core/science.js`. The red giant's 20 solar radii and 4,500 K are still "general knowledge, not checked" |
 | G6 | What the ship does at rings is undecided. Low and tilted orbits can cross them |
 | G7 | Stage 2 lowers giant odds, and exotics come only from gas giants and Utopia. Systems with exotics measured 13.9 % of seeds 1 to 20,000; estimated to fall to roughly 8 or 9 %. **Closed 2026-12-14:** the odds stay as built |
 | G8 | No rules for how non-player factions claim or expand, or whether they do |
@@ -112,7 +114,7 @@ Found while planning galaxy and faction work. None is built; each is in Backlog.
 - Giants are flattened (Spin-and-Tilt.md), but the floor and collisions treat them as a ball as wide as the equator. Not modelled: radiation belts, rings, mountains. The star has no floor yet (heat would set it).
 - The ship is a 22 m frigate, 20 % of the space station's 109 m (a game choice; the station figure is from Claude's general knowledge).
 
-## G. Moons audit (2026-12-14, Commander's request; generator v3 stage 3)
+## H. Moons audit (2026-12-14, Commander's request; generator v3 stage 3)
 No moon outside the Solar System is confirmed (https://arxiv.org/abs/2609.07320, abstract read), so every moon rule rests on the Solar System and on theory. Measured over 20,000 systems with the locked and solid-world rules built.
 
 | Rule | Science | Verdict |
