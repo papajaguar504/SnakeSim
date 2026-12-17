@@ -14,4 +14,4 @@ export const FACTIONS = Object.freeze({
 export const factionName = (system) => FACTIONS[system.faction]?.name ?? 'Unclaimed';
 
 // A catalogue-style designation, the same every time for the same seed.
-export const systemName = (seed) => `SS-${String(deriveSeed(seed, 'designation') % 10000).padStart(4, '0')}`;
+export const systemName = (seed) => `S-${String(deriveSeed(seed, 'designation') % 10000).padStart(4, '0')}`;

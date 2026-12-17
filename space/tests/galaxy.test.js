@@ -26,7 +26,7 @@ test('the master seed is 420 and the galaxy has exactly 8,000 systems, the same 
 
 test('golden: the galaxy for master seed 420 is frozen (version 1)', () => {
   assert.equal(GALAXY.version, 1);
-  assert.deepEqual(GALAXY.systems.slice(0, 3).map((s) => [s.seed, s.name]), [[160249848, 'SS-3660'], [177027467, 'SS-1741'], [193805086, 'SS-0018']]);
+  assert.deepEqual(GALAXY.systems.slice(0, 3).map((s) => [s.seed, s.name]), [[160249848, 'S-3660'], [177027467, 'S-1741'], [193805086, 'S-0018']]);
   assert.deepEqual([GENESIS.index, GENESIS.seed], [3439, 726682375]);
 });
 

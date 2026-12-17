@@ -28,7 +28,7 @@ Systems are connected by naturally occurring wormholes. A wormhole can be kept s
 - **How many:** 1 to 6 per system, depending on how the galaxy is generated.
 - **Links:** one wormhole per linked system, each leading to one other system, so a system links to at most 6 others. Together they are the galaxy's travel network.
 - **Marking:** each has large, stationary, blinking lights, as if the area had been set up for it on purpose. **Invented**.
-- **System List:** each appears as an already known, targetable place. Its description names the linked system, for example "(Jump to SS-1000)".
+- **System List:** each appears as an already known, targetable place. Its description names the linked system, for example "(Jump to S-1000)".
 - **Jump:** wormholes, and only wormholes, get an extra "Jump to (system)" option where they appear in that list (space/CONTROLS.md).
 
 - **What Jump does:** warps the ship to the wormhole, then plays a dramatic transition that covers the loading of the next system. It lasts until that system is generated, and never less than 5 seconds. Then the player is in the new system and can fly anywhere.

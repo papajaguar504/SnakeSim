@@ -95,7 +95,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - DONE 2026-12-16: GAL: guarantee every world and star kind exists in the 8,000 systems (`core/galaxy.js`, master seed 420; Generation-Rules.md, Galaxy). Top-up by re-drawing a seed for an ordinary slot; checked at build and in tests (source: Commander)
 - DONE 2026-12-16: GAL: Genesis, the one unclaimed system with a G star and three large Utopia worlds (`core/genesis.js`; Invented, Science-Audit.md 24) (source: Commander)
 - [L] GAL: five faction name lists of about 8,000 each, about 40,000 names (source: Commander)
-- [S] GAL: designation for unclaimed systems from a naming source that is actually used, replacing "SS". The current SS-0000 to SS-9999 hash repeats (seeds 1 to 8,000 give 5,835 distinct names) (source: Commander)
+- [S] GAL: designation for unclaimed systems from a naming source that is actually used, replacing the placeholder "S-XXXX" (Commander, 2026-12-16: the prefix changed from SS to S, still four digits). The current S-0000 to S-9999 hash repeats (seeds 1 to 8,000 give 5,835 distinct names) (source: Commander)
 - [M] UI: jump transition that covers loading the next system, at least 5 seconds (source: Commander)
 - [S] UI: show on the system map that wormholes are far above or below the plane; seen from above they would look among the planets (source: Claude)
 - [S] FLY: the nose stops at about 83 degrees up or down; check flying to and facing a wormhole nearly overhead (source: Claude)

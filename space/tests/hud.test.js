@@ -31,7 +31,7 @@ test('the readout shows speed relative to the body the ship moves with, named, o
 test('the readout starts with system, star, planets, faction and target, in that order', () => {
   const sim = createSim(42283), { system } = sim.world;
   const lines = readout(sim).split('<br>');
-  assert.match(lines[0], /^System: SS-\d{4}$/);
+  assert.match(lines[0], /^System: S-\d{4}$/);
   assert.match(lines[1], new RegExp(`^Star: ${system.star.type}, \\S+ \\S+ \\S+$`));
   assert.equal(lines[2], `Planets: ${system.planets.length}`);
   assert.equal(lines[3], 'Faction: Unclaimed');
