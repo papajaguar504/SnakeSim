@@ -23,6 +23,9 @@ export const CONFIG = Object.freeze({
   // free parameter in the theory). The lights are drawn by VIEW.WORMHOLE.
   WORMHOLES: Object.freeze({ VERSION: 1, minLinks: 1, maxLinks: 6, degreeWeights: Object.freeze([8, 27, 30, 20, 10, 5]), pairAttempts: 50,
     pastAu: Object.freeze([0.25, 1.0]), minElevationDeg: 45, noPlanetAuPerSun: 1, installationKm: 20000, mouthKm: 4000, color: 0x9fd8ff }),
+  // The jump through a wormhole (Generation-Rules.md, Jump; Commander 2026-12-16): the transition lasts at least minSeconds (ship seconds) and until
+  // the next system is loaded. The ship arrives at rest arriveRadii installation radii from the partner wormhole, on the star's side (game choices).
+  JUMP: Object.freeze({ minSeconds: 5, arriveRadii: 3 }),
   START_SYSTEM: 315,          // the galaxy system the game opens in and Home returns to (a placeholder until the creation sequence exists; Commander 2026-12-16)
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
@@ -220,6 +223,8 @@ export const VIEW = Object.freeze({
     Object.freeze([1.950, 2.030, 0xa89d8b, 0.05]),
     Object.freeze([2.030, 2.270, 0xd3c7b0, 0.5]),
   ]),
+  // The jump transition overlay (ui/jumpfx.js; an artist's choice): streaks of stars in a tunnel, a white flash at each end.
+  JUMP: Object.freeze({ streaks: 140, flashSeconds: 0.6, rampSeconds: 1.5 }),
   LOOK_SENS: 0.005,        // radians per pixel of mouse drag
   RECENTER: 0,             // free-look camera easing back behind the ship (0 = stays where the pilot leaves it)
   CENTER_RATE: 6,          // how fast the C key swings the camera back behind the ship

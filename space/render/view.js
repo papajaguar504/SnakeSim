@@ -16,14 +16,17 @@ import { isOldIce, shadowCasters } from '../core/science.js';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
-export function createView(sim, parent) {
+// renderer: one kept from the last system (a jump builds the scene again but reuses the canvas); dispose() frees the scene and leaves it.
+export function createView(sim, parent, renderer = null) {
   const cfg = sim.cfg;
   // The ship is drawn at its real size. The model and camera are laid out for a 2.6 unit hull, then shrunk by this.
   const shipScale = VIEW.SHIP_LENGTH_M / 1000 * cfg.UNITS_PER_AU / AU_KM / 2.6;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // log depth: near and far objects both render cleanly
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight);
-  parent.appendChild(renderer.domElement);
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });   // log depth: near and far objects both render cleanly
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    parent.appendChild(renderer.domElement);
+  }
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, shipScale, VIEW.CAMERA_FAR);
 
@@ -31,7 +34,8 @@ export function createView(sim, parent) {
 
   scene.background = nebulaSky(renderer, sim.seed);   // infinitely far: it turns with the camera and never moves
   // It lives only on the graphics card: draw it again if the card was reset (three.js has restored itself by then)
-  renderer.domElement.addEventListener('webglcontextrestored', () => { scene.background = nebulaSky(renderer, sim.seed); });
+  const restoreSky = () => { scene.background = nebulaSky(renderer, sim.seed); };
+  renderer.domElement.addEventListener('webglcontextrestored', restoreSky);
 
   // Stars: a distant shell that follows the camera, so they never parallax
   const skyRand = rng(deriveSeed(sim.seed, 'sky'));
@@ -188,11 +192,12 @@ export function createView(sim, parent) {
   let warpLevel = 0, charge = 0, scroll = 0;   // 0..1, eased so effects never pop
 
   renderer.compile(scene, camera);   // build every surface now, so a planet coming into view never stalls the game
-  addEventListener('resize', () => {
+  const onResize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
-  });
+  };
+  addEventListener('resize', onResize);
 
   // Camera state (presentation only)
   let camYaw = 0, camPitch = 0, camInit = false, wasLooking = false, centering = false, zoom = 1;
@@ -219,6 +224,17 @@ export function createView(sim, parent) {
 
   return {
     renderer, dom: renderer.domElement,
+    // Leave the system: remove what was added and free everything on the graphics card, but keep the renderer
+    dispose() {
+      removeEventListener('resize', onResize);
+      renderer.domElement.removeEventListener('webglcontextrestored', restoreSky);
+      scene.traverse((o) => {
+        o.geometry?.dispose();
+        for (const m of [].concat(o.material || [])) m.dispose();   // the noise block and glow texture are shared between systems and kept
+      });
+      scene.background?.dispose?.();
+      bracket.style.display = 'none'; warpFx.style.display = 'none';
+    },
     snap() { camInit = false; camYaw = camPitch = 0; centering = false; },
     // Swing the camera back behind the ship (C key). Looking around again takes over.
     centerCamera() { camYaw = Math.atan2(Math.sin(camYaw), Math.cos(camYaw)); centering = true; },   // wrapped: shortest way back

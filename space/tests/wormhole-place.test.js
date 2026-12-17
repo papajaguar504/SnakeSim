@@ -84,10 +84,10 @@ test('Warp to a wormhole starts a warp, and T cycles through wormholes too', () 
   assert.equal(engageWarp(sim), true);
 });
 
-test('the menu offers Warp to, Fly to and Details on a wormhole, plus Cancel while flying, and no Orbit or Align', () => {
+test('the menu offers Warp to, Fly to, Jump to and Details on a wormhole, plus Cancel while flying, and no Orbit or Align', () => {
   const open = loadSystem(GALAXY, LINKS, 315), w = createWorld(open.seed, C, open.record, open.wormholes).bodies.find((b) => b.kind === 'wormhole');
-  assert.deepEqual(menuItems(w, false).map((i) => i.action), ['warp', 'fly', 'details']);
-  assert.deepEqual(menuItems(w, true).map((i) => i.action), ['warp', 'fly', 'details', 'cancel']);
+  assert.deepEqual(menuItems(w, false).map((i) => i.action), ['warp', 'fly', 'jump', 'details']);
+  assert.deepEqual(menuItems(w, true).map((i) => i.action), ['warp', 'fly', 'jump', 'details', 'cancel']);
   assert.deepEqual(menuItems(w, false, C, true).map((i) => i.action), ['details']);
 });
 

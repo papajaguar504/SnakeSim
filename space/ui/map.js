@@ -220,13 +220,13 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
   // The console for the selected body. Rebuilt only when what it offers changes, so a click is never lost.
   function side() {
     const body = sim.target === null ? null : sim.world.bodies[sim.target];
-    const key = body ? `${body.id} ${!!sim.autopilot} ${sim.warping}` : '';
+    const busy = sim.warping || !!sim.jump, key = body ? `${body.id} ${!!sim.autopilot} ${busy}` : '';
     if (key !== shown) {
       shown = key;
       panel.style.display = body ? 'block' : 'none';
       if (body) {
         const line = (tag, text) => { const n = doc.createElement(tag); n.textContent = text; return n; };
-        const orders = menuItems(body, !!sim.autopilot, sim.cfg, sim.warping).filter((i) => i.action !== 'details').map((item) => {
+        const orders = menuItems(body, !!sim.autopilot, sim.cfg, busy).filter((i) => i.action !== 'details').map((item) => {
           const b = line('button', item.key ? `${item.label}  (${item.key})` : item.label);
           // blur: a focused button would be "pressed" again by Space
           b.addEventListener('click', () => { b.blur(); onOrder(item.action, body.id, item.ring); });
@@ -246,6 +246,7 @@ export function createMap(parent, { onSelect, onOrder }, doc = document, win = w
     isOpen: () => isOpen,
     open(s) { sim = s; view = null; settle(); shown = null; drag = null; isOpen = true; el.style.display = 'block'; },
     close() { isOpen = false; drag = null; el.style.display = 'none'; },
+    restart() { view = null; settle(); shown = null; drag = null; },   // a new system: fit the whole of it again
     reset() { if (view) glideTo(0); },   // back to the whole system (body 0 is the star)
     update(s) { if (!isOpen) return; sim = s; draw(); side(); },
   };

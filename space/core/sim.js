@@ -8,9 +8,11 @@ import { autopilotControl, warpControl, alignControl, endRange, floorRange, orbi
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // record and wormholes: a galaxy system and its wormholes (core/galaxy.js, core/wormholes.js); without them, one system from its seed.
-export function createSim(seed, cfg = CONFIG, record = null, wormholes = []) {
+export function createSim(seed, cfg = CONFIG, record = null, wormholes = [], index = null) {
   const sim = {
-    seed, cfg,
+    seed, cfg, index,             // index: the system's place in the galaxy, or null for one made from a bare seed
+    jump: null,                   // { to, toName, phase: 'travel' | 'transition', t } while jumping through a wormhole, else null
+    worldVersion: 0,              // goes up when the world is replaced (a jump), so the shell knows to rebuild what it draws
     t: 0,                         // ship time in seconds (never warped)
     target: null,                 // id of the selected body (0 = star), or null
     autopilot: null,              // { target, mode, arrived } while flying to a body on its own, else null
@@ -73,6 +75,7 @@ export function resetShip(sim, pose) {
   }
   sim.autopilot = null;
   sim.warping = false;
+  if (sim.jump?.phase === 'travel') sim.jump = null;   // taking the ship back (the Home key) cancels a jump not yet begun
   Object.assign(sim.ship, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0, yawVel: 0, pitchVel: 0 });
   rest(sim);
   Object.assign(sim.prev, { x: pose.x, y: pose.y, z: pose.z, yaw: pose.yaw || 0, pitch: pose.pitch || 0 });
@@ -81,6 +84,7 @@ export function resetShip(sim, pose) {
 // The start of a game (and the Home key): already circling the home planet in low orbit, on its sunlit side,
 // nose along the direction of travel. A space station is to be the start later (docs/vault/Backlog.md).
 export function newGame(sim) {
+  if (sim.jump?.phase === 'transition') return;   // the Home key is ignored while the jump carries the ship
   const c = sim.cfg, p = sim.world.bodies[sim.world.home], h = Math.hypot(p.x, p.z) || 1;
   if (!p.def) return resetShip(sim);   // no planet to circle: see resetShip
   const ux = p.x / h, uz = p.z / h, r = p.radius + orbitRange(p, c, 'low');   // (ux, uz): from the star out to the planet
@@ -154,6 +158,32 @@ export function engageAutopilot(sim) { return engage(sim, 'approach', undefined,
 // Fly to the selected body and then circle it.
 export function engageOrbit(sim, ring = 'medium') { return engage(sim, 'orbit', ring, sim.cfg.AUTO_WARP_MIN); }
 
+// Jump to the selected wormhole: warp to it (or fly, if close), then the transition begins. Returns false if it is not a wormhole.
+// Taking the controls or the Home key before the ship arrives cancels it; once warp has begun there is no abort (the warp rule).
+export function engageJump(sim) {
+  const b = sim.target === null ? null : sim.world.bodies[sim.target];
+  if (!b || b.kind !== 'wormhole' || sim.jump || sim.warping) return false;
+  if (!engage(sim, 'approach', undefined, sim.cfg.WARP_MIN)) return false;
+  sim.jump = { to: b.wormhole.to, toName: b.wormhole.toName, id: b.id, phase: 'travel', t: 0 };
+  return true;
+}
+
+// The transition is over when it has lasted the least time AND the next system is loaded (what core/wormholes.js loadSystem returns).
+// Then the world is replaced and the ship put at rest outside the partner wormhole, the one that leads back, facing the star.
+export function finishJump(sim, loaded) {
+  const j = sim.jump;
+  if (!j || j.phase !== 'transition' || !loaded || loaded.index !== j.to || j.t < sim.cfg.JUMP.minSeconds) return false;
+  const from = sim.index;
+  Object.assign(sim, { seed: loaded.seed, index: loaded.index, world: createWorld(loaded.seed, sim.cfg, loaded.record, loaded.wormholes),
+    worldT: 0, target: null, autopilot: null, warping: false, jump: null, carried: { x: 0, y: 0, z: 0 }, carriedPrev: { x: 0, y: 0, z: 0 } });
+  sim.worldVersion++;
+  const w = sim.world.bodies.find((b) => b.kind === 'wormhole' && b.wormhole.to === from);
+  if (!w) { newGame(sim); return true; }   // no way back (a system with no partner): start as a new game
+  const d = Math.hypot(w.x, w.y, w.z), k = 1 - sim.cfg.JUMP.arriveRadii * w.radius / d;   // the star lies at the origin
+  resetShip(sim, { x: w.x * k, y: w.y * k, z: w.z * k, yaw: Math.atan2(w.x, w.z), pitch: Math.asin(-w.y / d) });
+  return true;
+}
+
 // Any real flying input takes the controls back. Boost is a modifier, so it does not count.
 const isManual = (i) => i.thrust || i.reverse || i.side || i.turn || i.pitch || i.cruise || (i.steering && !i.resting) || i.steerYaw || i.steerPitch;
 
@@ -181,6 +211,10 @@ export function emptyInput() {
 
 export function step(sim, realInput, dt = sim.cfg.STEP) {
   const c = sim.cfg, s = sim.ship, p = sim.prev;
+  if (sim.jump?.phase === 'transition') {   // the controls are dead and the ship is held still while the next system loads
+    sim.jump.t += dt; sim.t += dt;
+    return;
+  }
   let input = realInput, apVel = null, warpVel = null, holdSpeed = false;
   if (sim.autopilot) {
     const body = sim.world.bodies.find((b) => b.id === sim.autopilot.target);
@@ -208,6 +242,15 @@ export function step(sim, realInput, dt = sim.cfg.STEP) {
         apVel = ap.vel;
       }
     }
+  }
+  const a = sim.autopilot;
+  // The jump lasts only while the order to fly to its wormhole does: the pilot taking over, or any other order, ends it
+  if (sim.jump && (!a || a.target !== sim.jump.id || (a.mode !== 'approach' && a.mode !== 'warp'))) sim.jump = null;
+  else if (sim.jump && a.arrived && a.mode === 'approach') {   // arrived: the transition begins
+    sim.jump.phase = 'transition'; sim.jump.t = 0; sim.autopilot = null;
+    rest(sim);
+    p.x = s.x; p.y = s.y; p.z = s.z; p.yaw = s.yaw; p.pitch = s.pitch;
+    return;
   }
   if (sim.warping && !warpVel) {   // warp ended some other way: the bubble collapses, no warp speed is kept
     const sp = Math.hypot(s.vx, s.vy, s.vz);

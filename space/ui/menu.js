@@ -7,10 +7,12 @@ import { fmtDistance } from '../core/science.js';
 const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'High', 'GEO']];
 
 // The entries to offer, with each ring's height above the surface. "Cancel autopilot" only while one is flying.
-export function menuItems(body, autopilotActive, cfg = CONFIG, warping = false) {
-  if (warping) return [{ action: 'details', label: 'Details', key: '' }];   // warp is a direct shot: no orders
+// busy: warping or jumping: no orders then, only Details.
+export function menuItems(body, autopilotActive, cfg = CONFIG, busy = false) {
+  if (busy) return [{ action: 'details', label: 'Details', key: '' }];   // warp is a direct shot: no orders
   const items = [{ action: 'warp', label: 'Warp to', key: '' }, { action: 'fly', label: 'Fly to', key: 'G' }];
-  if (body.kind === 'wormhole') {   // no Orbit or Align: Warp to, Fly to and Details (Jump to comes with the jump transition)
+  if (body.kind === 'wormhole') {   // no Orbit or Align: Warp to, Fly to, Jump to and Details
+    items.push({ action: 'jump', label: `Jump to ${body.wormhole.toName}`, key: '' });
     items.push({ action: 'details', label: 'Details', key: '' });
     if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
     return items;

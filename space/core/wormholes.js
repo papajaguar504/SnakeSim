@@ -77,7 +77,7 @@ export function wormholeLinks(galaxy, cfg = CONFIG) {
 // A galaxy system ready to play: its record (Genesis included), its seed and its placed wormholes, for createSim.
 export function loadSystem(galaxy, links, index, cfg = CONFIG) {
   const record = systemOf(galaxy, index, cfg);
-  return { seed: galaxy.systems[index].seed, record, wormholes: placeWormholes(record, index, galaxy, links, cfg) };
+  return { index, seed: galaxy.systems[index].seed, record, wormholes: placeWormholes(record, index, galaxy, links, cfg) };
 }
 
 // Where each of a system's wormholes sits (Generation-Rules.md, Wormholes). Fixed in the star's frame: they do not orbit. One per link of
