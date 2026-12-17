@@ -20,7 +20,10 @@ Sizes and rules: Process.md. S one sitting, M one session, L to be split first.
 - 2026-12-16 (Commander): browser check of the new seeds done and fine; pulsar orbits fixed (100,000 km, 200 km/s; Science-Audit.md G4); `GENERATOR_VERSION` 3 frozen. Next: wormholes and travel to other systems (Step 3 of the plan: settle the Open galaxy rules one by one).
 - 2026-12-16 (Commander): pulsars also get Fly to stopping 20,000 km away and a single Orbit menu entry (100,000 km). Pulsars only. White dwarfs stay as they are (decided, nothing to fix). No companion pulsars can exist (tested).
 - 2026-12-16 (Commander): the galaxy guarantee and Genesis are built (`core/galaxy.js`, `core/genesis.js`, master seed 420, 200 tests). A Generate Galaxy button with a 72-hour cooldown was proposed and scrapped: not planned.
-- **NEXT PIECE: wormholes and travel to other systems** (Commander, 2026-12-16). Still to settle one at a time with `/spec-feature`: the wormhole graph and locking, where the ship arrives, and names (which designation source; the faction lists must leave out "Genesis").
+- 2026-12-16 (Commander): the wormhole network is built (two-way, connected, 1 to 6 links per system, `core/wormholes.js`). Locking is out for now: it waits for the core-loop decision and for reading the wormhole papers (Science-Audit.md F).
+- **SOON (Commander, 2026-12-16): where the factional systems are spread across the galaxy, and each faction's home world.** The first time the player is in the ship and travelling, they orbit their own faction's home world. Not resolved yet; needs the faction placement rules first (Factions.md). [M] GAL (source: Commander)
+- [L] UI: the menu and character creation sequence that comes before the map loads; it decides the player's faction and so where they start (source: Commander)
+- **NEXT PIECE: wormholes and travel to other systems** (Commander, 2026-12-16), remaining: wormhole positions in a system, the System List entries and Jump, locking. Still to settle one at a time with `/spec-feature`: the wormhole graph and locking, where the ship arrives, and names (which designation source; the faction lists must leave out "Genesis").
 - Open, not to be done unless he says: sub-Neptune spin and flattening; A stars at 15.7 % against 20 %.
 
 - [x] [L] GEN: generator v3, stages 3 to 8 (source: Commander). All built and signed off 2026-12-16 (browser look by the Commander, security review, Science-Audit re-read, version 3 frozen). Stages 3 (moons), 4 (rings), 5 (sub-Neptunes), 6 (exotic worlds) 7 (white dwarfs, red giants) 8 (pulsars, blue giants, Diamond) and pairs and triples done 2026-12-14 and 2026-12-15; details in Generation-Rules.md and git history. Diamond was built in stage 8 (neutron stars only); Iron and Stripped core round white dwarfs and red giants were built in stage 7
@@ -82,7 +85,7 @@ Places that still fall short of the science rule. Details in Science-Audit.md.
 - [S] SCI: fill the gaps in Credits.md: the older sources named in Generation-Rules.md and Science-Audit.md that are not yet looked up (Morris & Thorne 1988, Zeng et al. 2019, the ESA page) (source: Claude)
 
 ### Galaxy, wormholes and territory (added 2026-12-14)
-- [M] GAL: wormhole placement and count; canon in Generation-Rules.md (source: Commander)
+- [M] GAL: wormhole placement and count; canon in Generation-Rules.md (source: Commander). Count and the network of links DONE 2026-12-16 (`core/wormholes.js`); where each sits in its system is still to build
 - [M] UI: blinking wormhole lights (source: Commander)
 - [M] UI: wormholes in the System List with "Jump to" (source: Commander)
 - [L] FAC: territories, Home and HUB systems, obvious borders (source: Commander)

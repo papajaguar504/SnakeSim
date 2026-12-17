@@ -13,6 +13,10 @@ export const CONFIG = Object.freeze({
   // tried for the ordinary rest of the system. exclude: kinds the rest of Genesis never has.
   GENESIS: Object.freeze({ name: 'Genesis', worlds: 3, radiusE: Object.freeze([1.3, 1.5]), edge: Object.freeze([1.04, 0.96]), maxDonors: 5000,
     exclude: Object.freeze(['utopia', 'superpuff', 'iron', 'strippedcore', 'steam', 'hycean', 'diamond']) }),
+  // The wormhole network (Generation-Rules.md, "Wormhole network"; Commander 2026-12-16; Invented, no real-world basis): which of the
+  // galaxy's systems each link to. Two-way, connected, 1 to 6 links per system. degreeWeights: odds of a target of 1, 2, ... 6 links (a game
+  // choice, mean about 3.1; the final counts are measured, tests/wormholes.test.js). pairAttempts: tries to pair a leftover link slot.
+  WORMHOLES: Object.freeze({ VERSION: 1, minLinks: 1, maxLinks: 6, degreeWeights: Object.freeze([8, 27, 30, 20, 10, 5]), pairAttempts: 50 }),
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 3000000000,           // edge of the playable space (1200 AU): far beyond the outermost planet, and the blue giant's gas giant out to 560 AU (stage 8; was 4e8, 160 AU)

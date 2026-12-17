@@ -35,6 +35,14 @@ Systems are connected by naturally occurring wormholes. A wormhole can be kept s
 
 Open: where in the new system the ship arrives.
 
+### Wormhole network (Decided, Commander, 2026-12-16; built 2026-12-16: the links only)
+Code: `core/wormholes.js` (`wormholeLinks`, `linkKey`), numbers in `CONFIG.WORMHOLES`, tests in `tests/wormholes.test.js`. **Invented**: no wormhole has been seen; no source.
+- **Two-way:** a link is one wormhole in each of its two systems, each leading to the other.
+- **Connected:** every system can be reached from every other.
+- **How many:** 1 to 6 links per system. Each draws a target from the weights 1:8, 2:27, 3:30, 4:20, 5:10, 6:5 (a game choice, mean about 3.1). For seed 420 the result is 8.8, 27.1, 29.5, 19.9, 10.5 and 4.7 in 100 systems, mean 3.10, 12,409 links. It does not depend on star kind, and Genesis is treated like any other system.
+- **Built as:** derived from the master seed on its own streams (`links/degree`, `links/order`, `links/tree`, `links/pair`), so the galaxy and its golden test are unchanged: a random tree first (each system links to an earlier one that still wants a link), then the links each system still wants are paired at random, never to itself and never twice. The target is a goal, the limits 1 and 6 are hard: a leftover slot that cannot be paired is dropped, and the tree can give an early system one link more than its target, so the measured counts sit within about 1 point of the weights (tested to 1.5). Fewer than two systems throws.
+- **Not built, still Open:** where each wormhole sits in its system (the placement above is Decided), locking, the System List entries, the Jump transition, and where the player starts (see Backlog: faction home worlds).
+
 ### System names (Decided, Commander, 2026-12-14; not built)
 - Faction-held systems take names from that faction's own list, about 8,000 names for each of the five, so any faction could name every system. Names come from lists, not a generator, and none is used twice.
 - Unclaimed systems keep an ID designation, not "SS", modelled on a naming source that is actually used.
