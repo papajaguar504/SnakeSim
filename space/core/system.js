@@ -168,7 +168,7 @@ function placeMoons(rand, p, star, z, cfg, { count, first, ratio, size }) {
 
 // Drawn from the system's own numbers as each planet is built. For giants and Utopia this is what they get. For solid and
 // ocean worlds it is replaced afterwards (solidMoons): it still runs so that the numbers placing the planets are unchanged.
-function makeMoons(rand, p, star, z, cfg) {
+export function makeMoons(rand, p, star, z, cfg) {
   const int = (lo, hi) => lo + Math.floor(rand() * (hi - lo + 1));
   let count = 0, first = [10, 20], ratio = [1.5, 1.9], size = [0.02, 0.06];
   if (p.type === 'gas') { count = int(3, 6); first = [7.5, 10]; ratio = [1.5, 1.8]; size = [0.12, 0.41]; }

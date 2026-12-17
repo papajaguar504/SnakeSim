@@ -2,6 +2,17 @@
 // CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
 export const CONFIG = Object.freeze({
   HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home, a belt and giants
+  // The galaxy (docs/vault/Generation-Rules.md, "Galaxy"; Commander 2026-12-16): exactly COUNT systems from one fixed master seed (420,
+  // the Commander's pick), the same galaxy for every player. A world or star kind that is missing is fixed by drawing another seed for
+  // an ordinary slot (never Genesis's, never the only holder of another kind), at most MAX_REDRAWS candidates per kind, then an error.
+  GALAXY: Object.freeze({ VERSION: 1, COUNT: 8000, MASTER_SEED: 420, MAX_REDRAWS: 50000, required: null }),   // required: null = every kind in galaxy.js
+  // Genesis (Invented, a departure from the science rule, Commander 2026-12-16): the one system in the galaxy with a Sun-like star and
+  // three large Utopia worlds in its habitable zone, never claimed at generation. radiusE: Utopia's own range is 1 to 1.5, so "large" is
+  // the top of it. edge: where the first and last Utopia sit in the zone (times its inner and outer edge); the worlds end up about 12
+  // mutual Hill radii apart (the usual 30 cannot fit three in the zone; never under SPACING_SMALL.min). maxDonors: how many seeds are
+  // tried for the ordinary rest of the system. exclude: kinds the rest of Genesis never has.
+  GENESIS: Object.freeze({ name: 'Genesis', worlds: 3, radiusE: Object.freeze([1.3, 1.5]), edge: Object.freeze([1.04, 0.96]), maxDonors: 5000,
+    exclude: Object.freeze(['utopia', 'superpuff', 'iron', 'strippedcore', 'steam', 'hycean', 'diamond']) }),
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 3000000000,           // edge of the playable space (1200 AU): far beyond the outermost planet, and the blue giant's gas giant out to 560 AU (stage 8; was 4e8, 160 AU)

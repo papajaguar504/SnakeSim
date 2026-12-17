@@ -18,6 +18,7 @@ The science rule says a departure must be chosen and recorded. Only warp is appr
 | 21 | Lighting | Starlight does not fade with distance, so far planets stay visible. |
 | 22 | Star colours and lighting | Star colours follow Harre & Heller 2021 (fixed 2026-12-13), and tint the starlight. Still a departure: all stars light planets equally strongly. Partly out of date (2026-12-16): planets round both stars of a pair are also lit by a second light scaled by the stars' brightness ratio (Generation-Rules.md, pairs and triples); the rest is unchanged and not re-checked in `render/view.js`. |
 | 23 | Reference frame | Inside a sphere of influence (Laplace, d x (m/M)^0.4) the ship is carried with that body and flying is measured against it, as mission design does (patched conics). Simplified: gravity still does not pull the ship, so a ship at rest hangs beside the planet instead of falling. |
+| 24 | Genesis | The one system with a Sun-like star and three large Utopia worlds in its habitable zone (Invented; Commander, 2026-12-16; Generation-Rules.md, Genesis). Utopia itself is already Invented; this adds a rare find with no real-world basis. The three worlds sit about 12 mutual Hill radii apart (not 30) so they fit the zone. |
 
 **Approved 2026-12-13 (Commander): the nebula sky** (Sky.md). Real nebula colours, far brighter than the eye would see and placed for looks; no Milky Way.
 
