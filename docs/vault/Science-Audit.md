@@ -83,7 +83,7 @@ Systems are connected by naturally occurring wormholes that can be kept stable a
 - Observed: none. Neither paper reports one.
 - **Approved departure:** that they exist, sit in reach of star systems, and can be held stable and locked. The last is game fiction.
 
-The network of links between systems (two-way, connected, 1 to 6 each, mean about 3.1) is Invented too, built 2026-12-16 (Generation-Rules.md, Wormhole network). Both abstracts were read only in part. Read the papers before designing how a wormhole looks or behaves.
+Look (2026-12-16, Invented): a dark sphere ringed by 8 blinking lights; no lensing; sizes are game choices because a throat's size is free in the theory (Morris & Thorne 1988, abstract read). The network of links between systems (two-way, connected, 1 to 6 each, mean about 3.1) is Invented too, built 2026-12-16 (Generation-Rules.md, Wormhole network). Both abstracts were read only in part. Read the papers before designing how a wormhole looks or behaves.
 
 ## G. Gaps in the plan (2026-12-14)
 Found while planning galaxy and faction work. None is built; each is in Backlog.md.

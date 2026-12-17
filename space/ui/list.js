@@ -16,7 +16,7 @@ export function listOrder(bodies, by, dir = 1) {
 const compare = (a, b) => (typeof a === 'string' ? a.localeCompare(b, 'en', { numeric: true }) : a - b);
 
 // Columns are padded with spaces: the rows are in a monospace font and keep them.
-const WIDTHS = [18, 11, 11];
+const WIDTHS = [20, 11, 11];   // 20: "Wormhole to Genesis" fits
 const columns = (name, type, zone, size, range) => `${name.padEnd(WIDTHS[0])}${type.padEnd(WIDTHS[1])}${zone.padEnd(WIDTHS[2])}${size.padStart(5)}  ${range}`;
 
 const rangeTo = (body, ship) => Math.max(0, Math.hypot(body.x - ship.x, body.y - ship.y, body.z - ship.z) - body.radius);
@@ -26,6 +26,7 @@ const zoneOf = (body, world) => zoneShort(body.kind === 'moon' ? world.bodies[bo
 export function rowText(body, world, ship, unitsPerAu) {
   const range = fmtDistance(rangeTo(body, ship), unitsPerAu);
   if (body.kind === 'star') return columns(body.name, 'Star', '', '', range);
+  if (body.kind === 'wormhole') return columns(body.name, 'Wormhole', '', '', range);
   const size = body.def.radiusE;
   return columns(`${body.kind === 'moon' ? '  ' : ''}${body.name}`, TYPES[body.type].short,
     zoneOf(body, world), size.toFixed(size >= 10 ? 1 : 2), range);
@@ -35,7 +36,7 @@ export function rowText(body, world, ship, unitsPerAu) {
 const ZONES = ['Hot', 'Habitable', 'Cold'];
 const SORTS = [
   { label: 'NAME', value: (b) => b.name },
-  { label: 'TYPE', value: (b) => TYPES[b.type]?.short ?? '' },
+  { label: 'TYPE', value: (b) => (b.kind === 'wormhole' ? 'Wormhole' : TYPES[b.type]?.short ?? '') },
   { label: 'ZONE', value: (b, sim) => (b.def ? ZONES.indexOf(zoneOf(b, sim.world)) : -1) },
   { label: 'SIZE', value: (b) => b.def?.radiusE ?? 0 },
   { label: 'RANGE', value: (b, sim) => rangeTo(b, sim.ship) },

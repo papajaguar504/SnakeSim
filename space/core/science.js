@@ -182,6 +182,16 @@ export function fmtSpeed(unitsPerSecond, unitsPerAu) {
 // The rows of the Details window for a body: [label, value] pairs.
 export function bodyDetails(body, world, cfg) {
   const star = STARS[world.system.star.type], z = zones(world.system.star), kmPerUnit = AU_KM / cfg.UNITS_PER_AU;
+  if (body.kind === 'wormhole') {   // Theory: allowed by general relativity, never seen (Generation-Rules.md); the lights are Invented
+    const w = body.wormhole, r = Math.hypot(body.x, body.y, body.z);
+    return [
+      ['Type', 'Wormhole'],
+      ['Leads to', w.toName],
+      ['Distance from the star', `${num(r / cfg.UNITS_PER_AU)} AU`],
+      ['Above or below the plane', `${Math.abs(Math.asin(body.y / r) * 180 / Math.PI).toFixed(0)} degrees ${body.y < 0 ? 'below' : 'above'}`],
+      ['Lit area', `${whole(body.radius * kmPerUnit)} km across the lights, blinking beacons set up on purpose`],
+    ];
+  }
   if (body.kind === 'star' && body.def) {   // a companion or third star
     const s = STARS[body.def.starType];
     return [

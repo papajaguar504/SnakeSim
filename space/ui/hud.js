@@ -32,7 +32,7 @@ export function createHud(el, banner) {
       const apName = sim.autopilot ? sim.world.bodies.find((b) => b.id === sim.autopilot.target).name : '';   // the selection can differ from this
       const star = system.star, ti = targetInfo(sim), U = sim.cfg.UNITS_PER_AU, far = (v) => fmtDistance(v, U);
       el.innerHTML =
-        `System: ${systemName(system.seed)}<br>` +
+        `System: ${system.name || systemName(system.seed)}<br>` +
         `Star: ${star.type}, ${STARS[star.type].short}${system.companions.length ? ` + ${system.companions.map((c) => c.starType).join(' + ')}` : ''}<br>` +
         `Planets: ${system.planets.length}<br>` +
         `Faction: ${factionName(system)}<br>` +

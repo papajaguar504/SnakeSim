@@ -10,6 +10,11 @@ const RINGS = [['low', 'Low', 'LEO'], ['medium', 'Medium', 'GPS'], ['high', 'Hig
 export function menuItems(body, autopilotActive, cfg = CONFIG, warping = false) {
   if (warping) return [{ action: 'details', label: 'Details', key: '' }];   // warp is a direct shot: no orders
   const items = [{ action: 'warp', label: 'Warp to', key: '' }, { action: 'fly', label: 'Fly to', key: 'G' }];
+  if (body.kind === 'wormhole') {   // no Orbit or Align: Warp to, Fly to and Details (Jump to comes with the jump transition)
+    items.push({ action: 'details', label: 'Details', key: '' });
+    if (autopilotActive) items.push({ action: 'cancel', label: 'Cancel autopilot', key: '' });
+    return items;
+  }
   if (body.orbitMinKm) {   // a pulsar has one ring, whatever the rings would be
     items.push({ action: 'orbit', ring: 'medium', label: `Orbit: ${fmtDistance(orbitRange(body, cfg, 'medium'), cfg.UNITS_PER_AU)} up`, key: 'O' });
   } else for (const [ring, name, like] of RINGS) {

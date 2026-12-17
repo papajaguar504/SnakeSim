@@ -1,7 +1,7 @@
 // All tuning numbers live here. Units are arbitrary "units", seconds, and radians.
 // CONFIG is read by the simulation (core/). VIEW is only used by drawing and input code.
 export const CONFIG = Object.freeze({
-  HOME_SEED: 42283,          // the system a game opens without ?seed= : a Sun-like star, an Earth-like home, a belt and giants
+  HOME_SEED: 42283,          // the old home system, kept for the tests and ?seed=42283 (the game opens in START_SYSTEM now): a Sun-like star, an Earth-like home, a belt and giants
   // The galaxy (docs/vault/Generation-Rules.md, "Galaxy"; Commander 2026-12-16): exactly COUNT systems from one fixed master seed (420,
   // the Commander's pick), the same galaxy for every player. A world or star kind that is missing is fixed by drawing another seed for
   // an ordinary slot (never Genesis's, never the only holder of another kind), at most MAX_REDRAWS candidates per kind, then an error.
@@ -16,7 +16,14 @@ export const CONFIG = Object.freeze({
   // The wormhole network (Generation-Rules.md, "Wormhole network"; Commander 2026-12-16; Invented, no real-world basis): which of the
   // galaxy's systems each link to. Two-way, connected, 1 to 6 links per system. degreeWeights: odds of a target of 1, 2, ... 6 links (a game
   // choice, mean about 3.1; the final counts are measured, tests/wormholes.test.js). pairAttempts: tries to pair a leftover link slot.
-  WORMHOLES: Object.freeze({ VERSION: 1, minLinks: 1, maxLinks: 6, degreeWeights: Object.freeze([8, 27, 30, 20, 10, 5]), pairAttempts: 50 }),
+  // Where each wormhole sits in its system (Generation-Rules.md, Wormholes; Decided 2026-12-14, built 2026-12-16): pastAu is how far past the
+  // outermost planet or the belt's outer edge, minElevationDeg the least angle above or below the system's plane (up to straight over or
+  // under), noPlanetAuPerSun the distance it starts from with no planet. installationKm: the radius of the whole lit installation, which is
+  // what the ship keeps out of and stops outside (a game choice); mouthKm: the dark sphere at its centre (a game choice, a throat's size is a
+  // free parameter in the theory). The lights are drawn by VIEW.WORMHOLE.
+  WORMHOLES: Object.freeze({ VERSION: 1, minLinks: 1, maxLinks: 6, degreeWeights: Object.freeze([8, 27, 30, 20, 10, 5]), pairAttempts: 50,
+    pastAu: Object.freeze([0.25, 1.0]), minElevationDeg: 45, noPlanetAuPerSun: 1, installationKm: 20000, mouthKm: 4000, color: 0x9fd8ff }),
+  START_SYSTEM: 315,          // the galaxy system the game opens in and Home returns to (a placeholder until the creation sequence exists; Commander 2026-12-16)
   STEP: 1 / 60,            // fixed simulation step, seconds
   MAX_STEPS_PER_FRAME: 5,  // catch-up limit after a slow frame
   R: 3000000000,           // edge of the playable space (1200 AU): far beyond the outermost planet, and the blue giant's gas giant out to 560 AU (stage 8; was 4e8, 160 AU)
@@ -196,6 +203,11 @@ export const CONFIG = Object.freeze({
 });
 
 export const VIEW = Object.freeze({
+  // A wormhole's lights (Generation-Rules.md, Wormholes; Invented, the Commander asked for "large, stationary, blinking lights, as if the area
+  // had been set up for it on purpose"; every number is an artist's choice): a ring of `lights` beacons at ringFrac of the installation's
+  // radius, facing the star, one bright light chasing round the ring every cycleSeconds, the rest at `idle`. lightKm: a light's real size;
+  // minScreen: its least size as a share of the screen's height, so it can be seen from millions of kilometres.
+  WORMHOLE: Object.freeze({ lights: 8, ringFrac: 0.85, lightKm: 1500, minScreen: 0.03, cycleSeconds: 2.4, idle: 0.22, color: 0xffe9a8, mouthColor: 0x04040a }),
   // Bright rings copy Saturn's (NASA, https://nssdc.gsfc.nasa.gov/planetary/factsheet/satringfact.html): the C, B, Cassini
   // Division and A rings, as [inner, outer] in planet radii, color, opacity. Opacity is 1 - e^-depth for a mid-range optical
   // depth; a brighter color stands for a higher albedo. The exact colors are an artist's choice. Faint rings are not drawn:

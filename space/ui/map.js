@@ -47,10 +47,11 @@ export function glideView(from, to, point, e, w, h) {
 }
 
 // A moon is drawn once its orbit is big enough on screen to stand clear of its planet.
-export function visibleBodies(bodies, view) { return bodies.filter((b) => b.kind !== 'moon' || b.def.a * view.scale >= VIEW.MAP_MOON_MIN_PX); }
+// Wormholes are left off the map for now: they sit far above or below its flat plane (Backlog: show that on the map).
+export function visibleBodies(bodies, view) { return bodies.filter((b) => b.kind !== 'wormhole' && (b.kind !== 'moon' || b.def.a * view.scale >= VIEW.MAP_MOON_MIN_PX)); }
 
 // True size, but never smaller than a dot that can be seen.
-export function dotRadius(body, scale) { return Math.max(VIEW.MAP_DOT[body.kind], body.radius * scale); }
+export function dotRadius(body, scale) { return Math.max(VIEW.MAP_DOT[body.kind] ?? 4, body.radius * scale); }
 
 export function pickBody(bodies, view, w, h, sx, sy) {
   let best = null, bestD = Infinity;

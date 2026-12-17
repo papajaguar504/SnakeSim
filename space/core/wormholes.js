@@ -3,6 +3,7 @@
 // own streams, so the galaxy itself is unchanged. Where a wormhole sits in its system, and locking, are not decided here. Pure.
 import { CONFIG } from './config.js';
 import { rng, deriveSeed } from './rng.js';
+import { systemOf } from './galaxy.js';
 
 // A set of numbers with O(1) add, remove and random pick.
 function pool() {
@@ -71,4 +72,31 @@ export function wormholeLinks(galaxy, cfg = CONFIG) {
     }
   }
   return { version: W.VERSION, links: adj.map((s) => [...s].sort((a, b) => a - b)) };
+}
+
+// A galaxy system ready to play: its record (Genesis included), its seed and its placed wormholes, for createSim.
+export function loadSystem(galaxy, links, index, cfg = CONFIG) {
+  const record = systemOf(galaxy, index, cfg);
+  return { seed: galaxy.systems[index].seed, record, wormholes: placeWormholes(record, index, galaxy, links, cfg) };
+}
+
+// Where each of a system's wormholes sits (Generation-Rules.md, Wormholes). Fixed in the star's frame: they do not orbit. One per link of
+// this system, in the order of its links. Past the outermost planet or the belt's outer edge (with no planet: 1 AU for each Sun of star
+// mass), at least 45 degrees above or below the system's plane, spread round the star. Positions are in units. Pure.
+export function placeWormholes(system, index, galaxy, links, cfg = CONFIG) {
+  const W = cfg.WORMHOLES, U = cfg.UNITS_PER_AU, to = links.links[index], n = to.length;
+  let outer = system.star.mass * W.noPlanetAuPerSun;
+  if (system.planets.length) {
+    outer = Math.max(...system.planets.map((p) => p.au));
+    if (system.belt) outer = Math.max(outer, system.belt.outer / U);
+  }
+  const rand = rng(deriveSeed(galaxy.masterSeed, `wormhole/pos/${index}`)), TAU = Math.PI * 2, minElev = W.minElevationDeg * Math.PI / 180;
+  const start = rand() * TAU;
+  return to.map((other, k) => {
+    const az = start + (k + (rand() - 0.5) * 0.5) * TAU / n;   // evenly spaced round the star, a little loose
+    const elev = (minElev + rand() * (Math.PI / 2 - minElev)) * (rand() < 0.5 ? -1 : 1);   // above or below the plane
+    const r = (outer + W.pastAu[0] + rand() * (W.pastAu[1] - W.pastAu[0])) * U;   // straight-line distance from the star
+    return { key: linkKey(index, other), to: other, toName: galaxy.systems[other].name,
+      x: r * Math.cos(elev) * Math.cos(az), y: r * Math.sin(elev), z: r * Math.cos(elev) * Math.sin(az), au: r / U };
+  });
 }

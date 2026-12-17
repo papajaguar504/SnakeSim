@@ -10,9 +10,16 @@ import { createList } from './ui/list.js';
 import { createMap, mapSwitch } from './ui/map.js';
 import { bodyDetails } from './core/science.js';
 import { seedFromQuery } from './core/rng.js';
+import { generateGalaxy } from './core/galaxy.js';
+import { wormholeLinks, loadSystem } from './core/wormholes.js';
 
-// ?seed=123 in the address opens that system; otherwise the home system
-const sim = createSim(seedFromQuery(location.search, CONFIG.HOME_SEED));
+// The galaxy and its wormhole network (Generation-Rules.md, Galaxy). The game opens in CONFIG.START_SYSTEM, which is the home system.
+// ?seed=123 opens that system instead; one that is in the galaxy comes with its wormholes, any other has none.
+const galaxy = generateGalaxy(), links = wormholeLinks(galaxy);
+const homeSeed = galaxy.systems[CONFIG.START_SYSTEM].seed;
+const wanted = galaxy.systems.find((e) => e.seed === seedFromQuery(location.search, homeSeed));
+const open = wanted ? loadSystem(galaxy, links, wanted.index) : null;
+const sim = open ? createSim(open.seed, CONFIG, open.record, open.wormholes) : createSim(seedFromQuery(location.search, homeSeed));
 newGame(sim);
 const view = createView(sim, document.body);
 const controls = createControls(view.dom, document.getElementById('pad'));
@@ -42,7 +49,7 @@ const startOver = () => { newGame(sim); view.snap(); menu.close(); };
 // Home button: from another system, reload without ?seed= ; already there, start over like the Home key
 document.getElementById('homebutton').addEventListener('click', (e) => {
   e.currentTarget.blur();
-  if (sim.seed === CONFIG.HOME_SEED) startOver(); else location.assign(location.pathname);
+  if (sim.seed === homeSeed) startOver(); else location.assign(location.pathname);
 });
 
 let acc = 0, last = performance.now();

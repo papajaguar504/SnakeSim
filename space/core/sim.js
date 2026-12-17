@@ -7,7 +7,8 @@ import { autopilotControl, warpControl, alignControl, endRange, floorRange, orbi
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-export function createSim(seed, cfg = CONFIG) {
+// record and wormholes: a galaxy system and its wormholes (core/galaxy.js, core/wormholes.js); without them, one system from its seed.
+export function createSim(seed, cfg = CONFIG, record = null, wormholes = []) {
   const sim = {
     seed, cfg,
     t: 0,                         // ship time in seconds (never warped)
@@ -16,7 +17,7 @@ export function createSim(seed, cfg = CONFIG) {
     warping: false,               // true while actually travelling in warp
     worldT: 0,                    // world time in seconds: drives the planets
     carried: { x: 0, y: 0, z: 0 }, carriedPrev: { x: 0, y: 0, z: 0 },   // distance moved along with a body
-    world: createWorld(seed, cfg),
+    world: createWorld(seed, cfg, record, wormholes),
     ship: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, pitch: 0, yawVel: 0, pitchVel: 0 },
     prev: { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 },   // last step's pose, for smooth drawing between steps
   };
@@ -123,6 +124,7 @@ export function cancelAutopilot(sim) { if (!sim.warping) sim.autopilot = null; }
 function engage(sim, then, ring, warpOver) {
   if (sim.warping || sim.target === null) return false;
   const b = sim.world.bodies.find((x) => x.id === sim.target), s = sim.ship, c = sim.cfg;
+  if (b.kind === 'wormhole' && then === 'orbit') return false;   // a wormhole is flown to, not circled (Commander, 2026-12-16)
   // The order keeps its own body: selecting something else afterwards only looks at it (Commander, 2026-12-12).
   // A new ring round the same body stays in the plane already being flown
   const plane = sim.autopilot?.target === sim.target ? sim.autopilot.plane : undefined;

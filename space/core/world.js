@@ -1,12 +1,14 @@
 // What exists in the current star system, as plain data. The renderer draws it; nothing here knows about three.js.
 import { generateSystem, planetAt } from './system.js';
 import { spinOf, flattening, GIANTS } from './spin.js';
+import { AU_KM } from './science.js';
 
 // The lean of an orbit's plane, in the form used for leaning things over: axial tilt and day are measured from it.
 export const orbitPlane = (def) => ({ tilt: def.incl, node: -def.node });
 
-export function createWorld(seed, cfg) {
-  const system = generateSystem(seed, cfg);
+// record: a system already built (Genesis cannot be rebuilt from its seed alone). wormholes: placed by placeWormholes (core/wormholes.js).
+export function createWorld(seed, cfg, record = null, wormholes = []) {
+  const system = record || generateSystem(seed, cfg);
   const at = () => ({ x: 0, y: 0, z: 0, prev: { x: 0, y: 0, z: 0 } });
   // A body's id is its place in this list. Order: star, planets, moons, asteroid, so parents always come first.
   const bodies = [{ id: 0, kind: 'star', type: 'star', name: system.star.name || `${system.star.type}-type star`, radius: system.star.radius, color: system.star.color, parent: null, ...(system.star.type === 'NS' ? { orbitMinKm: cfg.PULSAR_ORBIT_KM } : {}), ...at() }];
@@ -14,7 +16,10 @@ export function createWorld(seed, cfg) {
   for (const p of system.planets) add('planet', p, 0);
   for (let i = 0; i < system.planets.length; i++) for (const m of system.planets[i].moons) add('moon', m, i + 1);
   if (system.asteroid) add('asteroid', system.asteroid, 0);
-  for (const c of system.companions) add('star', c, 0);   // last, so planet and moon ids stay where they were
+  for (const c of system.companions) add('star', c, 0);   // after these, so planet and moon ids stay where they were
+  // A wormhole does not orbit: it has no `def` and stays where it is placed (Generation-Rules.md, Wormholes). `radius` is the lit installation.
+  for (const w of wormholes) bodies.push({ id: bodies.length, kind: 'wormhole', type: 'wormhole', name: `Wormhole to ${w.toName}`, radius: cfg.WORMHOLES.installationKm * cfg.UNITS_PER_AU / AU_KM,
+    color: cfg.WORMHOLES.color, parent: 0, wormhole: w, ...at(), x: w.x, y: w.y, z: w.z, prev: { x: w.x, y: w.y, z: w.z } });
   for (const o of bodies) {
     if (!o.def || o.kind === 'star') continue;   // a companion star has an orbit but no spin or flattening
     o.spin = spinOf(seed, o.id, o.kind, o.def, system.star.mass, cfg);

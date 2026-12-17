@@ -10,6 +10,7 @@ import { targetInfo, speedOf } from '../core/sim.js';
 import { hasSurface, surfaceMaterial } from './surface.js';
 import { nebulaSky } from './nebula.js';
 import { ringMesh } from './rings.js';
+import { wormholeLights } from './wormhole.js';
 import { isOldIce, shadowCasters } from '../core/science.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -112,6 +113,16 @@ export function createView(sim, parent) {
     objects.set(b, m);
     if (b.kind === 'planet') orbitLine(b.def, 2048, 0x2a5a78, 0.45);   // many points: these circles are millions of units across
     if (b.kind === 'moon') moonLines.push([orbitLine(b.def, 256, 0x3a6a66, 0.35), bodies[b.parent]]);
+  }
+
+  // Wormholes: fixed, a dark sphere ringed by blinking lights; selectable like any body
+  const wormholes = [];
+  for (const b of bodies) {
+    if (b.kind !== 'wormhole') continue;
+    const w = wormholeLights(b, VIEW.WORMHOLE, cfg);
+    scene.add(w.group);
+    objects.set(b, w.group);
+    wormholes.push(w);
   }
 
   const casting = new Map([...meshes.keys()].map((b) => [b, shadowCasters(b, bodies)]));
@@ -292,6 +303,7 @@ export function createView(sim, parent) {
       const fov = 60 + Math.min(speed / VIEW.SPEED_FEEL_REF, 1.8) * 12 + warpLevel * VIEW.WARP_FOV;
       if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * ease(4, dt); camera.updateProjectionMatrix(); }
 
+      for (const w of wormholes) w.update(camera, sim.t);
       // Dots are placed relative to the camera, so they stay steady millions of units out
       dots.position.copy(camera.position);
       bodies.forEach((b, i) => {
